@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+
+
+@theme {
+  /* Couleurs de marque */
+  --color-primary: #1a2536;
+  --color-primary-foreground: #f8fafc;
+  --color-secondary: #00a896;
+  --color-secondary-foreground: #ffffff;
+  --color-accent: #ff5a5f;
+  --color-accent-foreground: #ffffff;
+
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Montserrat', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Styles de base (accessibilité & cohérence globale)                         */
+/* -------------------------------------------------------------------------- */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    @apply border-border;
+  }
+
+  html {
+    @apply scroll-smooth antialiased;
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply min-h-dvh bg-surface font-sans text-surface-foreground;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    @apply font-semibold tracking-tight text-primary;
+  }
+
+  a {
+    @apply text-secondary underline-offset-4 transition-colors;
+  }
+
+  a:hover {
+    @apply text-primary;
+  }
+
+  :focus {
+    @apply outline-none;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-secondary;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-secondary) 25%, transparent);
+    color: var(--color-primary);
+  }
+}
