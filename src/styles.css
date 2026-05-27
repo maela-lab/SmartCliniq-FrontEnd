@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 
-@theme {
+:root {
   /* Couleurs de marque */
   --color-primary: #1a2536;
   --color-primary-foreground: #f8fafc;
@@ -22,18 +22,25 @@
   *,
   *::before,
   *::after {
-    @apply border-border;
+    box-sizing: border-box;
+    border-color: #d9e6f3;
   }
 
   html {
-    @apply scroll-smooth antialiased;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
 
   body {
-    @apply min-h-dvh bg-surface font-sans text-surface-foreground;
+    background: #f8fcff;
+    color: #1a2536;
+    font-family: var(--font-sans);
+    margin: 0;
+    min-height: 100dvh;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     line-height: 1.5;
   }
@@ -45,23 +52,28 @@
   h5,
   h6 {
     font-family: var(--font-heading);
-    @apply font-semibold tracking-tight text-primary;
+    color: #1a2536;
+    font-weight: 600;
+    letter-spacing: -0.015em;
   }
 
   a {
-    @apply text-secondary underline-offset-4 transition-colors;
+    color: #0a4f8c;
+    text-underline-offset: 4px;
+    transition: color 120ms ease;
   }
 
   a:hover {
-    @apply text-primary;
+    color: #1a2536;
   }
 
   :focus {
-    @apply outline-none;
+    outline: none;
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-secondary;
+    outline: 2px solid #2a8df6;
+    outline-offset: 2px;
   }
 
   ::selection {
@@ -69,3 +81,6 @@
     color: var(--color-primary);
   }
 }
+
+/* Scrollbar globale: plus fine et couleur de marque */
+

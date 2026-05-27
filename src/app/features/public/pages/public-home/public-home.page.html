@@ -1,0 +1,72 @@
+<div class="min-h-dvh bg-[#b7e2ff]">
+  <!-- Bandeau fixe : masque le contenu qui remonte au scroll -->
+  <div class="pointer-events-none fixed inset-x-0 top-0 z-40">
+    <div class="pointer-events-auto bg-[#b7e2ff]">
+      <header class="mx-auto flex w-full max-w-7xl items-center justify-between px-4 pb-4 pt-5 sm:px-6">
+        <div class="flex items-center gap-3">
+          <div class="grid h-12 w-12 place-items-center rounded-2xl bg-[#0a4f8c] text-xl font-bold text-white shadow-[0_10px_20px_rgba(10,79,140,0.2)]">
+            +
+          </div>
+          <div>
+            <p class="text-2xl font-black tracking-tight text-[#0b355a]">SmartCliniq+</p>
+            <p class="text-xs font-medium uppercase tracking-[0.16em] text-[#326184]">Centre de sante</p>
+          </div>
+        </div>
+
+        <a
+          routerLink="/auth/connexion"
+          class="inline-flex items-center gap-2 rounded-full bg-[#0a4f8c] px-5 py-2.5 text-sm font-semibold text-white no-underline shadow-[0_10px_25px_rgba(10,79,140,0.25)] transition hover:bg-[#083d6c]"
+        >
+          <fa-icon [icon]="icons.user" class="text-base" />
+          Login
+        </a>
+      </header>
+    </div>
+  </div>
+
+  <!-- Contenu scrollable -->
+  <section class="relative overflow-hidden bg-[#b7e2ff]">
+    <div class="absolute -left-20 top-24 h-64 w-64 rounded-full bg-white/30 blur-3xl"></div>
+    <div class="absolute right-0 top-0 h-72 w-72 rounded-full bg-[#8fcbff]/60 blur-3xl"></div>
+
+    <div class="mx-auto w-full max-w-7xl px-4 pb-16 pt-28 sm:px-6 sm:pt-30 lg:pb-20 lg:pt-32">
+      <div class="relative grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr]">
+        <div class="relative mx-auto w-full max-w-md">
+          <div class="absolute -left-8 -top-6 h-16 w-16 rotate-12 rounded-2xl bg-white/80"></div>
+          <div class="absolute -right-8 top-1/2 h-20 w-20 -translate-y-1/2 rounded-full bg-white/70"></div>
+          <div class="rounded-[2.2rem] bg-white p-6 shadow-[0_25px_60px_rgba(33,84,124,0.25)]">
+            <div class="grid h-72 place-items-center rounded-3xl bg-linear-to-br from-[#dcf0ff] to-[#f3f9ff]">
+              <div class="grid place-items-center gap-3">
+                <div class="grid h-24 w-24 place-items-center rounded-3xl bg-[#0a4f8c] text-4xl text-white shadow-lg">+</div>
+                <p class="text-center text-sm font-semibold text-[#315a79]">Plateforme medicale intelligente</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <p class="inline-flex rounded-full bg-white/70 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#0a4f8c]">
+            SmartCliniq+
+          </p>
+          <h1 class="mt-5 max-w-2xl text-3xl font-black leading-tight text-[#0b355a] sm:text-6xl">
+            Prise de rendez-vous medical et suivi patient, tout-en-un.
+          </h1>
+          <p class="mt-4 max-w-xl text-lg text-[#2d5b7c]">
+            Une experience simple pour les patients et efficace pour l'equipe soignante.
+          </p>
+
+          <div class="mt-8">
+            <a
+              routerLink="/auth/connexion"
+              class="inline-flex h-12 items-center justify-center rounded-xl bg-[#0a4f8c] px-6 text-sm font-semibold text-white no-underline shadow-[0_14px_30px_rgba(10,79,140,0.3)] transition hover:bg-[#083d6c]"
+            >
+              Acceder maintenant
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="h-14 w-full rounded-t-[100%] bg-[#f9fcff]"></div>
+  </section>
+</div>

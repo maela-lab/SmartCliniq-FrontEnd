@@ -1,0 +1,164 @@
+<div class="flex min-h-dvh items-center bg-[#b7e2ff] py-8">
+  <main class="mx-auto w-full max-w-7xl px-4 sm:px-6">
+    <div class="grid items-stretch gap-8 lg:grid-cols-[3fr_2fr] lg:gap-10">
+      <!-- Panneau patient -->
+      <section class="relative hidden overflow-hidden rounded-4xl bg-[#0a4f8c] p-8 text-white shadow-[0_25px_60px_rgba(10,79,140,0.35)] lg:block lg:p-10">
+        <div class="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl"></div>
+        <div class="absolute -bottom-20 left-1/4 h-56 w-56 rounded-full bg-[#2a8df6]/30 blur-3xl"></div>
+
+        <div class="relative">
+          <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <a
+              routerLink="/"
+              class="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-white/90 no-underline transition hover:text-white"
+            >
+              <fa-icon [icon]="icons.arrowLeft" class="text-xs" />
+              Accueil
+            </a>
+
+            <p class="inline-flex shrink-0 items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em]">
+              <fa-icon [icon]="icons.user" class="text-sm" />
+              Espace patient
+            </p>
+          </div>
+
+          <h1 class="text-3xl font-black leading-tight sm:text-4xl">
+            Bienvenue sur votre espace sante
+          </h1>
+          <p class="mt-4 max-w-md text-base text-white/85">
+            Connectez-vous pour suivre vos rendez-vous, consulter vos informations medicales et rester en lien avec
+            votre centre SmartCliniq+.
+          </p>
+
+          <ul class="mt-10 space-y-4">
+            <li class="flex gap-4 rounded-2xl bg-white/10 p-4 backdrop-blur-sm">
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/20">
+                <fa-icon [icon]="icons.calendarCheck" class="text-lg" />
+              </span>
+              <span>
+                <strong class="block font-semibold">Rendez-vous</strong>
+                <span class="mt-0.5 block text-sm text-white/80">Consultez et gerez vos prochains rendez-vous.</span>
+              </span>
+            </li>
+            <li class="flex gap-4 rounded-2xl bg-white/10 p-4 backdrop-blur-sm">
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/20">
+                <fa-icon [icon]="icons.fileMedical" class="text-lg" />
+              </span>
+              <span>
+                <strong class="block font-semibold">Dossier medical</strong>
+                <span class="mt-0.5 block text-sm text-white/80">Accedez a votre historique de consultations.</span>
+              </span>
+            </li>
+            <li class="flex gap-4 rounded-2xl bg-white/10 p-4 backdrop-blur-sm">
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/20">
+                <fa-icon [icon]="icons.bell" class="text-lg" />
+              </span>
+              <span>
+                <strong class="block font-semibold">Notifications</strong>
+                <span class="mt-0.5 block text-sm text-white/80">Recevez les rappels et messages importants.</span>
+              </span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Formulaire connexion -->
+      <section class="flex w-full flex-col justify-center rounded-4xl border border-[#d9e6f3] bg-white p-6 shadow-[0_22px_60px_rgba(24,76,123,0.12)] sm:p-8 lg:p-10">
+        <a
+          routerLink="/"
+          class="mb-6 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-[#0a4f8c] no-underline hover:underline lg:hidden"
+        >
+          <fa-icon [icon]="icons.arrowLeft" class="text-xs" />
+          Accueil
+        </a>
+
+        <div class="mb-8">
+          <h2 class="text-2xl font-bold text-[#0d3358] sm:text-3xl">Connexion patient</h2>
+          <p class="mt-2 text-[#4f677b]">
+            Saisissez vos identifiants pour acceder a votre espace personnel.
+          </p>
+        </div>
+
+        <form class="space-y-5" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+          <div>
+            <label for="email" class="mb-2 block text-sm font-medium text-[#244766]">Adresse email</label>
+            <div class="relative">
+              <fa-icon
+                [icon]="icons.envelope"
+                class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#5b7388]"
+              />
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                class="w-full rounded-2xl border border-[#c5daec] bg-[#f9fcff] py-3 pl-11 pr-4 text-[#0d3358] outline-none transition focus:border-[#2a8df6] focus:bg-white focus:ring-2 focus:ring-[#2a8df64d]"
+                placeholder="vous@exemple.com"
+                autocomplete="email"
+                [attr.aria-invalid]="loginForm.controls.email.touched && loginForm.controls.email.invalid"
+              />
+            </div>
+            @if (loginForm.controls.email.touched && loginForm.controls.email.hasError('required')) {
+              <p class="mt-1.5 text-sm text-[#c33636]" role="alert">L'adresse email est obligatoire.</p>
+            } @else if (loginForm.controls.email.touched && loginForm.controls.email.hasError('email')) {
+              <p class="mt-1.5 text-sm text-[#c33636]" role="alert">Veuillez saisir une adresse email valide.</p>
+            }
+          </div>
+
+          <div>
+            <label for="password" class="mb-2 block text-sm font-medium text-[#244766]">Mot de passe</label>
+            <div class="relative">
+              <fa-icon
+                [icon]="icons.lock"
+                class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#5b7388]"
+              />
+              <input
+                id="password"
+                type="password"
+                formControlName="password"
+                class="w-full rounded-2xl border border-[#c5daec] bg-[#f9fcff] py-3 pl-11 pr-4 text-[#0d3358] outline-none transition focus:border-[#2a8df6] focus:bg-white focus:ring-2 focus:ring-[#2a8df64d]"
+                placeholder="Votre mot de passe"
+                autocomplete="current-password"
+                [attr.aria-invalid]="loginForm.controls.password.touched && loginForm.controls.password.invalid"
+              />
+            </div>
+            @if (loginForm.controls.password.touched && loginForm.controls.password.hasError('required')) {
+              <p class="mt-1.5 text-sm text-[#c33636]" role="alert">Le mot de passe est obligatoire.</p>
+            } @else if (loginForm.controls.password.touched && loginForm.controls.password.hasError('minlength')) {
+              <p class="mt-1.5 text-sm text-[#c33636]" role="alert">
+                Le mot de passe doit contenir au moins 8 caracteres.
+              </p>
+            }
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <label class="inline-flex cursor-pointer items-center gap-2 text-sm text-[#4f677b]">
+              <input
+                type="checkbox"
+                formControlName="rememberMe"
+                class="h-4 w-4 rounded border-[#b7cfe6] text-[#0a4f8c] focus:ring-[#2a8df6]"
+              />
+              Se souvenir de moi
+            </label>
+            <a href="#" class="text-sm font-semibold text-[#0a4f8c] underline-offset-4 hover:underline">
+              Mot de passe oublie ?
+            </a>
+          </div>
+
+          <button
+            type="submit"
+            [disabled]="loginForm.invalid"
+            class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-transparent bg-linear-to-br from-[#2a8df6] to-[#1570d8] px-5 py-3 text-base font-semibold text-white shadow-[0_10px_20px_rgba(21,112,216,0.22)] transition duration-150 ease-out hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2a8df6] disabled:cursor-not-allowed disabled:opacity-65"
+          >
+            <fa-icon [icon]="icons.user" />
+            Se connecter
+          </button>
+        </form>
+
+        <p class="mt-8 text-center text-sm text-[#4f677b]">
+          Pas encore connecte ?
+          <a href="#" class="font-semibold text-[#0a4f8c] underline-offset-4 hover:underline">S'inscrire</a>
+        </p>
+      </section>
+    </div>
+  </main>
+</div>
