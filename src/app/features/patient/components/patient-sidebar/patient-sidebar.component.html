@@ -1,0 +1,70 @@
+<aside
+  class="flex h-dvh w-24 shrink-0 flex-col items-center border-r border-[#e8eef5] bg-[#f9fcff] px-2 py-6"
+  aria-label="Navigation principale"
+>
+  <a
+    routerLink="/portail/patient"
+    class="mb-6 grid h-11 w-11 place-items-center rounded-2xl bg-[#0a4f8c] text-lg font-bold text-white shadow-md"
+    aria-label="SmartCliniq+"
+  >
+    +
+  </a>
+
+  <nav class="flex w-full flex-1 flex-col items-stretch gap-1" aria-label="Navigation patient">
+    @for (item of navItems; track item.label) {
+      @if (item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="bg-[#eef7ff] text-[#0a4f8c] [&_.nav-icon]:bg-[#0a4f8c] [&_.nav-icon]:text-white [&_.nav-icon]:shadow-md"
+          [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+          class="flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-[#5b7388] transition hover:bg-[#eef7ff] hover:text-[#0a4f8c] hover:[&_.nav-icon]:bg-[#0a4f8c] hover:[&_.nav-icon]:text-white"
+          [attr.aria-label]="item.label"
+        >
+          <span class="nav-icon grid h-10 w-10 place-items-center rounded-full transition">
+            <fa-icon [icon]="item.icon" />
+          </span>
+          <span class="nav-label text-center text-[10px] leading-tight font-medium">{{ item.label }}</span>
+        </a>
+      } @else {
+        <a
+          href="#"
+          class="flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-[#5b7388] transition hover:bg-[#eef7ff] hover:text-[#0a4f8c] hover:[&_.nav-icon]:bg-[#0a4f8c] hover:[&_.nav-icon]:text-white"
+          [attr.aria-label]="item.label"
+        >
+          <span class="nav-icon grid h-10 w-10 place-items-center rounded-full transition">
+            <fa-icon [icon]="item.icon" />
+          </span>
+          <span class="nav-label text-center text-[10px] leading-tight font-medium">{{ item.label }}</span>
+        </a>
+      }
+    }
+  </nav>
+
+  <footer class="mt-auto flex w-full flex-col gap-1 border-t border-[#e8eef5] pt-3" aria-label="Compte">
+    @for (item of bottomNavItems; track item.label) {
+      @if (item.label === 'Déconnexion') {
+        <button
+          type="button"
+          class="flex w-full flex-col items-center gap-1 rounded-xl px-1 py-2 text-[#5b7388] transition hover:bg-[#fff0f0] hover:text-[#c0392b] hover:[&_.nav-icon]:bg-[#ff5a5f] hover:[&_.nav-icon]:text-white"
+          [attr.aria-label]="item.label"
+        >
+          <span class="nav-icon grid h-10 w-10 place-items-center rounded-full transition">
+            <fa-icon [icon]="item.icon" />
+          </span>
+          <span class="nav-label text-center text-[10px] leading-tight font-medium">{{ item.label }}</span>
+        </button>
+      } @else {
+        <a
+          href="#"
+          class="flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-[#5b7388] transition hover:bg-[#eef7ff] hover:text-[#0a4f8c] hover:[&_.nav-icon]:bg-[#0a4f8c] hover:[&_.nav-icon]:text-white"
+          [attr.aria-label]="item.label"
+        >
+          <span class="nav-icon grid h-10 w-10 place-items-center rounded-full transition">
+            <fa-icon [icon]="item.icon" />
+          </span>
+          <span class="nav-label text-center text-[10px] leading-tight font-medium">{{ item.label }}</span>
+        </a>
+      }
+    }
+  </footer>
+</aside>

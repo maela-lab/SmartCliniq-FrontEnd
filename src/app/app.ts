@@ -5,6 +5,9 @@ import { RouterOutlet } from '@angular/router';
   selector: 'app-root',
   imports: [RouterOutlet],
   templateUrl: './app.html',
+  host: {
+    class: 'block min-h-dvh w-full',
+  },
 })
 export class App {
   protected readonly title = signal('SmartCliniq');

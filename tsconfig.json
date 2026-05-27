@@ -19,7 +19,6 @@
       "@shared/*": ["./src/app/shared/*"],
       "@data/*": ["./src/app/data/*"],
       "@features/*": ["./src/app/features/*"],
-      "@layout/*": ["./src/app/layout/*"],
       "@environments/*": ["./src/environments/*"],
       "@assets/*": ["./src/assets/*"]
     }

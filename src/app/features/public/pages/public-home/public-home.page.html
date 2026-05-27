@@ -18,7 +18,7 @@
           class="inline-flex items-center gap-2 rounded-full bg-[#0a4f8c] px-5 py-2.5 text-sm font-semibold text-white no-underline shadow-[0_10px_25px_rgba(10,79,140,0.25)] transition hover:bg-[#083d6c]"
         >
           <fa-icon [icon]="icons.user" class="text-base" />
-          Login
+          Connexion
         </a>
       </header>
     </div>
@@ -31,17 +31,15 @@
 
     <div class="mx-auto w-full max-w-7xl px-4 pb-16 pt-28 sm:px-6 sm:pt-30 lg:pb-20 lg:pt-32">
       <div class="relative grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr]">
-        <div class="relative mx-auto w-full max-w-md">
-          <div class="absolute -left-8 -top-6 h-16 w-16 rotate-12 rounded-2xl bg-white/80"></div>
-          <div class="absolute -right-8 top-1/2 h-20 w-20 -translate-y-1/2 rounded-full bg-white/70"></div>
-          <div class="rounded-[2.2rem] bg-white p-6 shadow-[0_25px_60px_rgba(33,84,124,0.25)]">
-            <div class="grid h-72 place-items-center rounded-3xl bg-linear-to-br from-[#dcf0ff] to-[#f3f9ff]">
-              <div class="grid place-items-center gap-3">
-                <div class="grid h-24 w-24 place-items-center rounded-3xl bg-[#0a4f8c] text-4xl text-white shadow-lg">+</div>
-                <p class="text-center text-sm font-semibold text-[#315a79]">Plateforme medicale intelligente</p>
-              </div>
-            </div>
-          </div>
+        <div class="relative mx-auto flex w-full max-w-[700px] items-end justify-center">
+          <img
+            ngSrc="/assets/images/doctor-portrait.png"
+            width="500"
+            height="500"
+            priority
+            alt="Portrait d'un medecin SmartCliniq+"
+            class="h-auto max-h-[min(80vh,700px)] w-full max-w-[700px] object-contain object-bottom drop-shadow-[0_20px_35px_rgba(10,79,140,0.2)]"
+          />
         </div>
 
         <div>
@@ -55,7 +53,7 @@
             Une experience simple pour les patients et efficace pour l'equipe soignante.
           </p>
 
-          <div class="mt-8">
+          <div class="mt-6">
             <a
               routerLink="/auth/connexion"
               class="inline-flex h-12 items-center justify-center rounded-xl bg-[#0a4f8c] px-6 text-sm font-semibold text-white no-underline shadow-[0_14px_30px_rgba(10,79,140,0.3)] transition hover:bg-[#083d6c]"

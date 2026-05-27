@@ -2,10 +2,19 @@ import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import {
   faArrowLeft,
   faBell,
+  faBook,
   faCalendarCheck,
+  faCalendarDays,
+  faComment,
   faEnvelope,
   faFileMedical,
+  faGear,
+  faGrip,
   faLock,
+  faMagnifyingGlass,
+  faPlus,
+  faRightFromBracket,
+  faStethoscope,
   faUser,
   faUserDoctor,
 } from '@fortawesome/free-solid-svg-icons';
@@ -20,6 +29,15 @@ export const icons = {
   calendarCheck: faCalendarCheck,
   fileMedical: faFileMedical,
   bell: faBell,
+  grip: faGrip,
+  calendarDays: faCalendarDays,
+  comment: faComment,
+  stethoscope: faStethoscope,
+  book: faBook,
+  gear: faGear,
+  magnifyingGlass: faMagnifyingGlass,
+  plus: faPlus,
+  rightFromBracket: faRightFromBracket,
 } satisfies Record<string, IconDefinition>;
 
 export function registerFontAwesomeIcons(library: FaIconLibrary): void {
@@ -32,5 +50,14 @@ export function registerFontAwesomeIcons(library: FaIconLibrary): void {
     faCalendarCheck,
     faFileMedical,
     faBell,
+    faGrip,
+    faCalendarDays,
+    faComment,
+    faStethoscope,
+    faBook,
+    faGear,
+    faMagnifyingGlass,
+    faPlus,
+    faRightFromBracket,
   );
 }

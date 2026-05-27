@@ -1,0 +1,34 @@
+<div class="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+  <header
+    class="z-20 grid h-16 shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 border-b border-[#e8eef5] bg-white px-6"
+  >
+    <h1 class="shrink-0 text-xl font-bold whitespace-nowrap text-[#0d3358] lg:text-2xl">Mes rendez-vous</h1>
+
+    <div class="relative mx-auto w-full max-w-xl justify-self-center px-2">
+      <fa-icon
+        [icon]="icons.magnifyingGlass"
+        class="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-[#5b7388]"
+      />
+      <label for="patient-search" class="sr-only">Rechercher</label>
+      <input
+        id="patient-search"
+        type="search"
+        placeholder="Rechercher un rendez-vous, un médecin..."
+        class="w-full rounded-full border border-[#dce7f3] bg-[#f7fbff] py-2.5 pl-11 pr-4 text-sm text-[#0d3358] outline-none focus:border-[#2a8df6] focus:ring-2 focus:ring-[#2a8df64d]"
+      />
+    </div>
+
+    <div class="flex shrink-0 items-center gap-2 rounded-full border border-[#dce7f3] bg-[#f7fbff] px-2 py-1.5">
+      <button type="button" class="relative grid h-9 w-9 place-items-center rounded-full text-[#0a4f8c]" aria-label="Notifications">
+        <fa-icon [icon]="icons.bell" />
+        <span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#ff5a5f]"></span>
+      </button>
+      <button type="button" class="grid h-9 w-9 place-items-center rounded-full text-[#0a4f8c]" aria-label="Paramètres">
+        <fa-icon [icon]="icons.gear" />
+      </button>
+      <span class="grid h-9 w-9 place-items-center rounded-full bg-[#0a4f8c] text-xs font-bold text-white">MP</span>
+    </div>
+  </header>
+
+  <main class="min-h-0 flex-1 overflow-y-auto overscroll-contain" aria-label="Contenu du tableau de bord"></main>
+</div>
