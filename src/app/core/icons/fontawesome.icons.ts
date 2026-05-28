@@ -5,6 +5,10 @@ import {
   faBook,
   faCalendarCheck,
   faCalendarDays,
+  faCircleCheck,
+  faCircleExclamation,
+  faCircleInfo,
+  faCircleXmark,
   faComment,
   faEnvelope,
   faFileMedical,
@@ -15,6 +19,7 @@ import {
   faPlus,
   faRightFromBracket,
   faStethoscope,
+  faXmark,
   faUser,
   faUserDoctor,
 } from '@fortawesome/free-solid-svg-icons';
@@ -27,6 +32,10 @@ export const icons = {
   envelope: faEnvelope,
   lock: faLock,
   calendarCheck: faCalendarCheck,
+  circleCheck: faCircleCheck,
+  circleExclamation: faCircleExclamation,
+  circleInfo: faCircleInfo,
+  circleXmark: faCircleXmark,
   fileMedical: faFileMedical,
   bell: faBell,
   grip: faGrip,
@@ -38,6 +47,7 @@ export const icons = {
   magnifyingGlass: faMagnifyingGlass,
   plus: faPlus,
   rightFromBracket: faRightFromBracket,
+  xmark: faXmark,
 } satisfies Record<string, IconDefinition>;
 
 export function registerFontAwesomeIcons(library: FaIconLibrary): void {
@@ -48,6 +58,10 @@ export function registerFontAwesomeIcons(library: FaIconLibrary): void {
     faEnvelope,
     faLock,
     faCalendarCheck,
+    faCircleCheck,
+    faCircleExclamation,
+    faCircleInfo,
+    faCircleXmark,
     faFileMedical,
     faBell,
     faGrip,
@@ -59,5 +73,6 @@ export function registerFontAwesomeIcons(library: FaIconLibrary): void {
     faMagnifyingGlass,
     faPlus,
     faRightFromBracket,
+    faXmark,
   );
 }

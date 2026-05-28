@@ -1,0 +1,60 @@
+export enum UserRole {
+  Patient = 'patient',
+  Medecin = 'medecin',
+  Admin = 'admin',
+}
+
+export interface TokenDto {
+  access_token: string;
+  refresh_token: string;
+  token_type: string;
+}
+
+export interface UtilisateurDto {
+  nom: string;
+  prenom: string;
+  email: string;
+  telephone: string;
+  role: UserRole;
+  birthday?: string | null;
+  specialite?: string | null;
+  numero_ordre?: string | null;
+  created_at: string;
+  updated_at?: string | null;
+}
+
+export interface ResponseBaseDto {
+  success: boolean;
+  message?: string | null;
+}
+
+export interface LogoutRequestDto {
+  refresh_token: string;
+}
+
+export interface LoginRequestDto {
+  email: string;
+  mot_de_passe: string;
+}
+
+export interface LoginResponseDto {
+  success: boolean;
+  message?: string | null;
+  token?: TokenDto | null;
+  user?: UtilisateurDto | null;
+  requires_two_factor?: boolean;
+  verify_token?: string | null;
+  redirect_to?: string | null;
+}
+
+export interface VerifyTwoFactorRequestDto {
+  email: string;
+  verify_token: string;
+  code: string;
+}
+
+export interface AuthSession {
+  accessToken: string;
+  refreshToken: string;
+  user: UtilisateurDto;
+}

@@ -45,6 +45,7 @@
       @if (item.label === 'Déconnexion') {
         <button
           type="button"
+          (click)="logout()"
           class="flex w-full flex-col items-center gap-1 rounded-xl px-1 py-2 text-[#5b7388] transition hover:bg-[#fff0f0] hover:text-[#c0392b] hover:[&_.nav-icon]:bg-[#ff5a5f] hover:[&_.nav-icon]:text-white"
           [attr.aria-label]="item.label"
         >

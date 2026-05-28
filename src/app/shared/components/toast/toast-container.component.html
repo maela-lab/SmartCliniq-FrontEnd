@@ -1,0 +1,33 @@
+<div
+  class="pointer-events-none fixed top-4 right-4 z-[100] flex w-[min(100%,17.5rem)] flex-col gap-2 sm:top-6 sm:right-6"
+  aria-live="polite"
+  aria-relevant="additions"
+  aria-atomic="false"
+>
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div
+      class="pointer-events-auto flex items-center gap-2.5 rounded-xl border px-3 py-2.5 shadow-[0_8px_24px_rgba(24,76,123,0.12)] transition"
+      [class]="toastClass(toast.type)"
+      [attr.role]="toast.type === 'error' ? 'alert' : 'status'"
+    >
+      <span
+        class="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm"
+        [class]="iconWrapperClass(toast.type)"
+        aria-hidden="true"
+      >
+        <fa-icon [icon]="toastIcon(toast.type)" />
+      </span>
+
+      <p class="min-w-0 flex-1 text-xs font-medium leading-snug">{{ toast.message }}</p>
+
+      <button
+        type="button"
+        class="grid h-6 w-6 shrink-0 place-items-center rounded-md text-sm opacity-60 transition hover:bg-black/5 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2"
+        (click)="dismiss(toast.id)"
+        [attr.aria-label]="'Fermer : ' + toast.message"
+      >
+        <fa-icon [icon]="icons.xmark" />
+      </button>
+    </div>
+  }
+</div>
