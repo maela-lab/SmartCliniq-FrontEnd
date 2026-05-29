@@ -53,6 +53,11 @@ export interface VerifyTwoFactorRequestDto {
   code: string;
 }
 
+export interface ResendTwoFactorRequestDto {
+  email: string;
+  verify_token: string;
+}
+
 export interface AuthSession {
   accessToken: string;
   refreshToken: string;

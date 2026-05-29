@@ -10,6 +10,7 @@ import {
   ResponseBaseDto,
   UserRole,
   UtilisateurDto,
+  ResendTwoFactorRequestDto,
   VerifyTwoFactorRequestDto,
 } from '@core/models/auth.models';
 import { AuthTokenService } from '@core/services/auth/auth-token.service';
@@ -53,6 +54,23 @@ export class AuthService {
 
     return this.http.post<LoginResponseDto>(`${environment.API_URL}/auth/verify-two-factor`, body).pipe(
       map((response) => this.handleVerifiedLoginResponse(response)),
+      catchError((error: unknown) => throwError(() => this.toAuthError(error))),
+    );
+  }
+
+  resendTwoFactorCode(): Observable<string> {
+    const context = this.getTwoFactorContext();
+    if (!context) {
+      return throwError(() => new Error('Verification expirée. Veuillez vous reconnecter.'));
+    }
+
+    const body: ResendTwoFactorRequestDto = {
+      email: context.email,
+      verify_token: context.verifyToken,
+    };
+
+    return this.http.post<LoginResponseDto>(`${environment.API_URL}/auth/resend-two-factor`, body).pipe(
+      map((response) => this.handleResendTwoFactorResponse(response, context.email)),
       catchError((error: unknown) => throwError(() => this.toAuthError(error))),
     );
   }
@@ -175,6 +193,24 @@ export class AuthService {
     };
   }
 
+  private handleResendTwoFactorResponse(response: LoginResponseDto, email: string): string {
+    if (!response.success) {
+      throw new Error(response.message ?? 'Impossible de renvoyer le code de verification.');
+    }
+
+    const verifyToken = response.verify_token?.trim();
+    if (!verifyToken) {
+      throw new Error(response.message ?? 'Reponse de renvoi invalide.');
+    }
+
+    this.setTwoFactorContext({
+      email,
+      verifyToken,
+    });
+
+    return response.message ?? 'Nouveau code de verification envoye par e-mail.';
+  }
+
   private handleVerifiedLoginResponse(response: LoginResponseDto): UtilisateurDto {
     if (!response.success) {
       throw new Error(response.message ?? 'Connexion impossible.');
@@ -253,13 +289,7 @@ export class AuthService {
 
   private toAuthError(error: unknown): Error {
     if (error instanceof HttpErrorResponse) {
-      const backendMessage =
-        typeof error.error === 'object' &&
-        error.error !== null &&
-        'message' in error.error &&
-        typeof error.error.message === 'string'
-          ? error.error.message
-          : null;
+      const backendMessage = this.extractBackendErrorMessage(error);
 
       if (backendMessage) {
         return new Error(backendMessage);
@@ -277,6 +307,32 @@ export class AuthService {
     }
 
     return new Error('Une erreur est survenue. Réessayez plus tard.');
+  }
+
+  private extractBackendErrorMessage(error: HttpErrorResponse): string | null {
+    const body = error.error;
+    if (typeof body !== 'object' || body === null) {
+      return null;
+    }
+
+    if ('message' in body && typeof body.message === 'string') {
+      return body.message;
+    }
+
+    if ('detail' in body) {
+      const { detail } = body;
+      if (typeof detail === 'string') {
+        return detail;
+      }
+      if (Array.isArray(detail) && detail.length > 0) {
+        const first = detail[0];
+        if (typeof first === 'object' && first !== null && 'msg' in first && typeof first.msg === 'string') {
+          return first.msg;
+        }
+      }
+    }
+
+    return null;
   }
 }
 

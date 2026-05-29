@@ -20,6 +20,7 @@ export class Verify2FacteurPage {
 
   protected readonly icons = icons;
   protected readonly isSubmitting = signal(false);
+  protected readonly isResending = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
 
   protected readonly verifyForm = new FormGroup({
@@ -47,6 +48,25 @@ export class Verify2FacteurPage {
         next: (user) => {
           this.toastService.success('Connexion reussie.');
           this.authService.navigateToRoleHome(user.role);
+        },
+        error: (error: Error) => {
+          this.errorMessage.set(error.message);
+          this.toastService.error(error.message);
+        },
+      });
+  }
+
+  protected onResendCode(): void {
+    this.errorMessage.set(null);
+    this.isResending.set(true);
+
+    this.authService
+      .resendTwoFactorCode()
+      .pipe(finalize(() => this.isResending.set(false)))
+      .subscribe({
+        next: (message) => {
+          this.verifyForm.controls.code.reset();
+          this.toastService.success(message);
         },
         error: (error: Error) => {
           this.errorMessage.set(error.message);

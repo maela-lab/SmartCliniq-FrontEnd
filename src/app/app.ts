@@ -12,5 +12,5 @@ import { ToastContainerComponent } from '@shared/components/toast/toast-containe
   },
 })
 export class App {
-  protected readonly title = signal('SmartCliniq');
+  protected readonly title = signal('SmartCliniq+');
 }

@@ -111,7 +111,7 @@
 
           <button
             type="submit"
-            [disabled]="verifyForm.invalid || isSubmitting()"
+            [disabled]="verifyForm.invalid || isSubmitting() || isResending()"
             class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-transparent bg-linear-to-br from-[#2a8df6] to-[#1570d8] px-5 py-3 text-base font-semibold text-white shadow-[0_10px_20px_rgba(21,112,216,0.22)] transition duration-150 ease-out hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2a8df6] disabled:cursor-not-allowed disabled:opacity-65"
           >
             <fa-icon [icon]="icons.lock" />
@@ -121,6 +121,22 @@
               Valider le code
             }
           </button>
+
+          <p class="text-center text-sm text-[#4f677b]">
+            Vous n'avez pas recu le code ?
+            <button
+              type="button"
+              (click)="onResendCode()"
+              [disabled]="isSubmitting() || isResending()"
+              class="font-semibold text-[#1570d8] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2a8df6] disabled:cursor-not-allowed disabled:opacity-65"
+            >
+              @if (isResending()) {
+                Envoi en cours...
+              } @else {
+                Renvoyer le code
+              }
+            </button>
+          </p>
         </form>
       </section>
     </div>

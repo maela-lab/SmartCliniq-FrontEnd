@@ -3,30 +3,32 @@ import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth.guard';
 import { roleGuard } from '@core/guards/role.guard';
 import { UserRole } from '@core/models/auth.models';
-import { PatientShellComponent } from '@features/patient/layout/patient-shell/patient-shell.component';
-import { PatientDashboardPage } from '@features/patient/pages/patient-dashboard/patient-dashboard.page';
-import { PatientNotificationsPage } from '@features/patient/pages/patient-notifications/patient-notifications.page';
-import { PatientProfilePage } from '@features/patient/pages/patient-profile/patient-profile.page';
 
 export const patientRoutes: Routes = [
   {
     path: '',
     canActivate: [authGuard, roleGuard([UserRole.Patient])],
-    component: PatientShellComponent,
+    loadComponent: () =>
+      import('./layout/patient-shell/patient-shell.component').then((m) => m.PatientShellComponent),
     children: [
       {
         path: '',
-        component: PatientDashboardPage,
+        loadComponent: () =>
+          import('./pages/patient-dashboard/patient-dashboard.page').then((m) => m.PatientDashboardPage),
         title: 'SmartCliniq+ | Mes rendez-vous',
       },
       {
         path: 'profil',
-        component: PatientProfilePage,
+        loadComponent: () =>
+          import('./pages/patient-profile/patient-profile.page').then((m) => m.PatientProfilePage),
         title: 'SmartCliniq+ | Mon profil',
       },
       {
         path: 'notifications',
-        component: PatientNotificationsPage,
+        loadComponent: () =>
+          import('./pages/patient-notifications/patient-notifications.page').then(
+            (m) => m.PatientNotificationsPage,
+          ),
         title: 'SmartCliniq+ | Notifications',
       },
     ],

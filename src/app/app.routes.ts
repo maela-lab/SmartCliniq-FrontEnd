@@ -1,26 +1,21 @@
 import { Routes } from '@angular/router';
 
-import { adminRoutes } from '@features/admin/admin.routes';
-import { medecinRoutes } from '@features/medecin/medecin.routes';
-import { patientRoutes } from '@features/patient/patient.routes';
-import { publicRoutes } from '@features/public/public.routes';
-
 export const routes: Routes = [
   {
     path: '',
-    loadChildren: () => publicRoutes,
+    loadChildren: () => import('@features/public/public.routes').then((m) => m.publicRoutes),
   },
   {
     path: 'portail/patient',
-    loadChildren: () => patientRoutes,
+    loadChildren: () => import('@features/patient/patient.routes').then((m) => m.patientRoutes),
   },
   {
     path: 'portail/medecin',
-    loadChildren: () => medecinRoutes,
+    loadChildren: () => import('@features/medecin/medecin.routes').then((m) => m.medecinRoutes),
   },
   {
     path: 'portail/admin',
-    loadChildren: () => adminRoutes,
+    loadChildren: () => import('@features/admin/admin.routes').then((m) => m.adminRoutes),
   },
   {
     path: '**',
