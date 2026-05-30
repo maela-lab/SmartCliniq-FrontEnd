@@ -58,8 +58,27 @@ export interface ResendTwoFactorRequestDto {
   verify_token: string;
 }
 
+export interface ForgotPasswordRequestDto {
+  email: string;
+}
+
+export interface ResetPasswordRequestDto {
+  token: string;
+  new_password: string;
+}
+
 export interface AuthSession {
   accessToken: string;
   refreshToken: string;
   user: UtilisateurDto;
+}
+
+export class AuthPortalMismatchError extends Error {
+  readonly actualRole: UserRole;
+
+  constructor(actualRole: UserRole, message: string) {
+    super(message);
+    this.name = 'AuthPortalMismatchError';
+    this.actualRole = actualRole;
+  }
 }

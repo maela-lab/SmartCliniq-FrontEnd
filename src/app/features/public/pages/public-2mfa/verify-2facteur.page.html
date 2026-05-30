@@ -8,72 +8,59 @@
         <div class="relative">
           <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
             <a
-              routerLink="/"
+              [routerLink]="portalView().loginRoute"
               class="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-white/90 no-underline transition hover:text-white"
             >
               <fa-icon [icon]="icons.arrowLeft" class="text-xs" />
-              Accueil
+              Retour à la connexion
             </a>
 
             <p class="inline-flex shrink-0 items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em]">
-              <fa-icon [icon]="icons.user" class="text-sm" />
-              Espace patient
+              <fa-icon [icon]="portalView().badgeIcon" class="text-sm" />
+              {{ portalView().badgeLabel }}
             </p>
           </div>
 
           <h1 class="text-3xl font-black leading-tight sm:text-4xl">
-            Bienvenue sur votre espace sante
+            {{ portalView().title }}
           </h1>
           <p class="mt-4 max-w-md text-base text-white/85">
-            Connectez-vous pour suivre vos rendez-vous, consulter vos informations medicales et rester en lien avec
-            votre centre SmartCliniq+.
+            {{ portalView().description }}
           </p>
 
           <ul class="mt-10 space-y-4">
-            <li class="flex gap-4 rounded-2xl bg-white/10 p-4 backdrop-blur-sm">
-              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/20">
-                <fa-icon [icon]="icons.calendarCheck" class="text-lg" />
-              </span>
-              <span>
-                <strong class="block font-semibold">Rendez-vous</strong>
-                <span class="mt-0.5 block text-sm text-white/80">Consultez et gerez vos prochains rendez-vous.</span>
-              </span>
-            </li>
-            <li class="flex gap-4 rounded-2xl bg-white/10 p-4 backdrop-blur-sm">
-              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/20">
-                <fa-icon [icon]="icons.fileMedical" class="text-lg" />
-              </span>
-              <span>
-                <strong class="block font-semibold">Dossier medical</strong>
-                <span class="mt-0.5 block text-sm text-white/80">Accedez a votre historique de consultations.</span>
-              </span>
-            </li>
-            <li class="flex gap-4 rounded-2xl bg-white/10 p-4 backdrop-blur-sm">
-              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/20">
-                <fa-icon [icon]="icons.bell" class="text-lg" />
-              </span>
-              <span>
-                <strong class="block font-semibold">Notifications</strong>
-                <span class="mt-0.5 block text-sm text-white/80">Recevez les rappels et messages importants.</span>
-              </span>
-            </li>
+            @for (feature of portalView().features; track feature.title) {
+              <li class="flex gap-4 rounded-2xl bg-white/10 p-4 backdrop-blur-sm">
+                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/20">
+                  <fa-icon [icon]="feature.icon" class="text-lg" />
+                </span>
+                <span>
+                  <strong class="block font-semibold">{{ feature.title }}</strong>
+                  <span class="mt-0.5 block text-sm text-white/80">{{ feature.description }}</span>
+                </span>
+              </li>
+            }
           </ul>
         </div>
       </section>
 
       <section class="flex w-full flex-col justify-center rounded-4xl border border-[#d9e6f3] bg-white p-6 shadow-[0_22px_60px_rgba(24,76,123,0.12)] sm:p-8 lg:p-10">
         <a
-          routerLink="/auth/connexion"
+          [routerLink]="portalView().loginRoute"
           class="mb-6 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-[#0a4f8c] no-underline hover:underline lg:hidden"
         >
           <fa-icon [icon]="icons.arrowLeft" class="text-xs" />
-          Retour a la connexion
+          Retour à la connexion
         </a>
 
         <div class="mb-8">
-          <h2 class="text-2xl font-bold text-[#0d3358] sm:text-3xl">Code de verification</h2>
+          <p class="mb-2 inline-flex items-center gap-2 rounded-full bg-[#eef6fc] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#0a4f8c] lg:hidden">
+            <fa-icon [icon]="portalView().badgeIcon" class="text-sm" />
+            {{ portalView().badgeLabel }}
+          </p>
+          <h2 class="text-2xl font-bold text-[#0d3358] sm:text-3xl">Code de vérification</h2>
           <p class="mt-2 text-[#4f677b]">
-            Saisissez le code de verification envoye sur votre adresse e-mail.
+            Saisissez le code de vérification envoyé sur votre adresse e-mail.
           </p>
         </div>
 
@@ -85,7 +72,7 @@
 
         <form class="space-y-5" [formGroup]="verifyForm" (ngSubmit)="onSubmit()" novalidate>
           <div>
-            <label for="code" class="mb-2 block text-sm font-medium text-[#244766]">Code (8 caracteres)</label>
+            <label for="code" class="mb-2 block text-sm font-medium text-[#244766]">Code (8 caractères)</label>
             <div class="relative">
               <fa-icon
                 [icon]="icons.lock"
@@ -103,9 +90,9 @@
               />
             </div>
             @if (verifyForm.controls.code.touched && verifyForm.controls.code.hasError('required')) {
-              <p class="mt-1.5 text-sm text-[#c33636]" role="alert">Le code de verification est obligatoire.</p>
+              <p class="mt-1.5 text-sm text-[#c33636]" role="alert">Le code de vérification est obligatoire.</p>
             } @else if (verifyForm.controls.code.touched && (verifyForm.controls.code.hasError('minlength') || verifyForm.controls.code.hasError('maxlength'))) {
-              <p class="mt-1.5 text-sm text-[#c33636]" role="alert">Le code doit contenir exactement 8 caracteres.</p>
+              <p class="mt-1.5 text-sm text-[#c33636]" role="alert">Le code doit contenir exactement 8 caractères.</p>
             }
           </div>
 
@@ -114,16 +101,16 @@
             [disabled]="verifyForm.invalid || isSubmitting() || isResending()"
             class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-transparent bg-linear-to-br from-[#2a8df6] to-[#1570d8] px-5 py-3 text-base font-semibold text-white shadow-[0_10px_20px_rgba(21,112,216,0.22)] transition duration-150 ease-out hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2a8df6] disabled:cursor-not-allowed disabled:opacity-65"
           >
-            <fa-icon [icon]="icons.lock" />
+            <fa-icon [icon]="portalView().submitIcon" />
             @if (isSubmitting()) {
-              Verification en cours...
+              Vérification en cours...
             } @else {
               Valider le code
             }
           </button>
 
           <p class="text-center text-sm text-[#4f677b]">
-            Vous n'avez pas recu le code ?
+            Vous n'avez pas reçu le code ?
             <button
               type="button"
               (click)="onResendCode()"

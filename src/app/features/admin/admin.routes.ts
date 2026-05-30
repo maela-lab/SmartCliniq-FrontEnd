@@ -8,7 +8,21 @@ export const adminRoutes: Routes = [
   {
     path: '',
     canActivate: [authGuard, roleGuard([UserRole.Admin])],
-    loadComponent: () => import('./pages/admin-home/admin-home.page').then((m) => m.AdminHomePage),
-    title: 'SmartCliniq+ | Portail administrateur',
+    loadComponent: () =>
+      import('./layout/admin-shell/admin-shell.component').then((m) => m.AdminShellComponent),
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./pages/admin-dashboard/admin-dashboard.page').then((m) => m.AdminDashboardPage),
+        title: 'SmartCliniq+ | Administration',
+      },
+      {
+        path: 'profil',
+        loadComponent: () =>
+          import('./pages/admin-profile/admin-profile.page').then((m) => m.AdminProfilePage),
+        title: 'SmartCliniq+ | Mon profil',
+      },
+    ],
   },
 ];

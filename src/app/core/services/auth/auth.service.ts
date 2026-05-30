@@ -4,9 +4,12 @@ import { Router } from '@angular/router';
 import { Observable, catchError, finalize, map, of, throwError } from 'rxjs';
 
 import {
+  AuthPortalMismatchError,
+  ForgotPasswordRequestDto,
   LoginRequestDto,
   LoginResponseDto,
   LogoutRequestDto,
+  ResetPasswordRequestDto,
   ResponseBaseDto,
   UserRole,
   UtilisateurDto,
@@ -28,14 +31,14 @@ export class AuthService {
   private readonly authTokenService = inject(AuthTokenService);
   private readonly toastService = inject(ToastService);
 
-  login(email: string, motDePasse: string): Observable<LoginResult> {
+  login(email: string, motDePasse: string, expectedRole?: UserRole): Observable<LoginResult> {
     const body: LoginRequestDto = {
       email,
       mot_de_passe: motDePasse,
     };
 
     return this.http.post<LoginResponseDto>(`${environment.API_URL}/auth/login`, body).pipe(
-      map((response) => this.handleLoginResponse(response, email)),
+      map((response) => this.handleLoginResponse(response, email, expectedRole)),
       catchError((error: unknown) => throwError(() => this.toAuthError(error))),
     );
   }
@@ -43,7 +46,7 @@ export class AuthService {
   verifyTwoFactorLogin(code: string): Observable<UtilisateurDto> {
     const context = this.getTwoFactorContext();
     if (!context) {
-      return throwError(() => new Error('Verification expirée. Veuillez vous reconnecter.'));
+      return throwError(() => new Error('Vérification expirée. Veuillez vous reconnecter.'));
     }
 
     const body: VerifyTwoFactorRequestDto = {
@@ -53,7 +56,30 @@ export class AuthService {
     };
 
     return this.http.post<LoginResponseDto>(`${environment.API_URL}/auth/verify-two-factor`, body).pipe(
-      map((response) => this.handleVerifiedLoginResponse(response)),
+      map((response) => this.handleVerifiedLoginResponse(response, context.expectedRole)),
+      catchError((error: unknown) => throwError(() => this.toAuthError(error))),
+    );
+  }
+
+  forgotPassword(email: string): Observable<string> {
+    const body: ForgotPasswordRequestDto = {
+      email: email.trim().toLowerCase(),
+    };
+
+    return this.http.post<ResponseBaseDto>(`${environment.API_URL}/auth/forgot-password`, body).pipe(
+      map((response) => this.handleResponseBaseMessage(response)),
+      catchError((error: unknown) => throwError(() => this.toAuthError(error))),
+    );
+  }
+
+  resetPassword(token: string, newPassword: string): Observable<string> {
+    const body: ResetPasswordRequestDto = {
+      token: token.trim(),
+      new_password: newPassword,
+    };
+
+    return this.http.post<ResponseBaseDto>(`${environment.API_URL}/auth/reset-password`, body).pipe(
+      map((response) => this.handleResponseBaseMessage(response)),
       catchError((error: unknown) => throwError(() => this.toAuthError(error))),
     );
   }
@@ -61,7 +87,7 @@ export class AuthService {
   resendTwoFactorCode(): Observable<string> {
     const context = this.getTwoFactorContext();
     if (!context) {
-      return throwError(() => new Error('Verification expirée. Veuillez vous reconnecter.'));
+      return throwError(() => new Error('Vérification expirée. Veuillez vous reconnecter.'));
     }
 
     const body: ResendTwoFactorRequestDto = {
@@ -75,7 +101,11 @@ export class AuthService {
     );
   }
 
-  prepareTwoFactorFromRedirect(verifyToken: string | null, email: string | null): boolean {
+  prepareTwoFactorFromRedirect(
+    verifyToken: string | null,
+    email: string | null,
+    role: string | null = null,
+  ): boolean | AuthPortalMismatchError {
     if (!verifyToken || !email) {
       return false;
     }
@@ -92,11 +122,26 @@ export class AuthService {
       return false;
     }
 
+    const roleFromRedirect = this.parseExpectedRole(role);
+
+    if (existing?.expectedRole && roleFromRedirect && existing.expectedRole !== roleFromRedirect) {
+      this.clearAuthState();
+      return new AuthPortalMismatchError(
+        roleFromRedirect,
+        this.getPortalMismatchMessage(roleFromRedirect),
+      );
+    }
+
     this.setTwoFactorContext({
       email: normalizedEmail,
       verifyToken: normalizedToken,
+      expectedRole: roleFromRedirect ?? existing?.expectedRole,
     });
     return true;
+  }
+
+  getTwoFactorExpectedRole(): UserRole | null {
+    return this.getTwoFactorContext()?.expectedRole ?? null;
   }
 
   hasPendingTwoFactorContext(): boolean {
@@ -162,7 +207,44 @@ export class AuthService {
     }
   }
 
-  private handleLoginResponse(response: LoginResponseDto, fallbackEmail: string): LoginResult {
+  getRoleLoginRoute(role: UserRole): string {
+    switch (role) {
+      case UserRole.Patient:
+        return '/auth/connexion';
+      case UserRole.Medecin:
+        return '/auth/portail/medecin';
+      case UserRole.Admin:
+        return '/auth/portail/administration';
+    }
+  }
+
+  isPortalMismatchError(error: unknown): error is AuthPortalMismatchError {
+    return error instanceof AuthPortalMismatchError;
+  }
+
+  redirectPortalMismatch(error: unknown): boolean {
+    if (!this.isPortalMismatchError(error)) {
+      return false;
+    }
+
+    this.toastService.warning(error.message);
+    void this.router.navigateByUrl(this.getRoleLoginRoute(error.actualRole), { replaceUrl: true });
+    return true;
+  }
+
+  private handleResponseBaseMessage(response: ResponseBaseDto): string {
+    if (!response.success) {
+      throw new Error(response.message ?? 'Opération impossible.');
+    }
+
+    return response.message ?? 'Opération réussie.';
+  }
+
+  private handleLoginResponse(
+    response: LoginResponseDto,
+    fallbackEmail: string,
+    expectedRole?: UserRole,
+  ): LoginResult {
     if (!response.success) {
       throw new Error(response.message ?? 'Connexion impossible.');
     }
@@ -173,12 +255,20 @@ export class AuthService {
       const email = response.user?.email ?? fallbackEmail;
 
       if (!verifyToken || !redirectTo || !email) {
-        throw new Error(response.message ?? 'Verification a deux facteurs indisponible.');
+        throw new Error(response.message ?? 'Vérification à deux facteurs indisponible.');
+      }
+
+      const actualRole =
+        this.parseExpectedRole(response.user?.role) ?? this.extractRoleFromRedirectUrl(redirectTo);
+
+      if (actualRole) {
+        this.assertExpectedRole(actualRole, expectedRole);
       }
 
       this.setTwoFactorContext({
         email: email.trim().toLowerCase(),
         verifyToken,
+        expectedRole: expectedRole ?? actualRole,
       });
 
       return {
@@ -189,29 +279,32 @@ export class AuthService {
 
     return {
       status: 'authenticated',
-      user: this.handleVerifiedLoginResponse(response),
+      user: this.handleVerifiedLoginResponse(response, expectedRole),
     };
   }
 
   private handleResendTwoFactorResponse(response: LoginResponseDto, email: string): string {
     if (!response.success) {
-      throw new Error(response.message ?? 'Impossible de renvoyer le code de verification.');
+      throw new Error(response.message ?? 'Impossible de renvoyer le code de vérification.');
     }
 
     const verifyToken = response.verify_token?.trim();
     if (!verifyToken) {
-      throw new Error(response.message ?? 'Reponse de renvoi invalide.');
+      throw new Error(response.message ?? 'Réponse de renvoi invalide.');
     }
+
+    const existing = this.getTwoFactorContext();
 
     this.setTwoFactorContext({
       email,
       verifyToken,
+      expectedRole: existing?.expectedRole,
     });
 
-    return response.message ?? 'Nouveau code de verification envoye par e-mail.';
+    return response.message ?? 'Nouveau code de vérification envoyé par e-mail.';
   }
 
-  private handleVerifiedLoginResponse(response: LoginResponseDto): UtilisateurDto {
+  private handleVerifiedLoginResponse(response: LoginResponseDto, expectedRole?: UserRole): UtilisateurDto {
     if (!response.success) {
       throw new Error(response.message ?? 'Connexion impossible.');
     }
@@ -228,6 +321,8 @@ export class AuthService {
       throw new Error('Rôle utilisateur non reconnu.');
     }
 
+    this.assertExpectedRole(user.role, expectedRole);
+
     this.authTokenService.setSession({
       accessToken,
       refreshToken,
@@ -236,6 +331,43 @@ export class AuthService {
     this.clearTwoFactorContext();
 
     return user;
+  }
+
+  private assertExpectedRole(actualRole: UserRole, expectedRole?: UserRole): void {
+    if (!expectedRole || actualRole === expectedRole) {
+      return;
+    }
+
+    this.clearAuthState();
+    throw new AuthPortalMismatchError(actualRole, this.getPortalMismatchMessage(actualRole));
+  }
+
+  private getPortalMismatchMessage(actualRole: UserRole): string {
+    switch (actualRole) {
+      case UserRole.Patient:
+        return 'Ce portail ne correspond pas à votre profil patient. Vous allez être redirigé vers votre espace de connexion.';
+      case UserRole.Medecin:
+        return 'Ce portail ne correspond pas à votre profil médecin. Vous allez être redirigé vers votre espace de connexion.';
+      case UserRole.Admin:
+        return 'Ce portail ne correspond pas à votre profil administrateur. Vous allez être redirigé vers votre espace de connexion.';
+    }
+  }
+
+  private clearAuthState(): void {
+    this.authTokenService.clearSession();
+    this.clearTwoFactorContext();
+  }
+
+  private extractRoleFromRedirectUrl(redirectTo: string): UserRole | undefined {
+    try {
+      const url = redirectTo.includes('://')
+        ? new URL(redirectTo)
+        : new URL(redirectTo, 'http://localhost');
+
+      return this.parseExpectedRole(url.searchParams.get('role'));
+    } catch {
+      return undefined;
+    }
   }
 
   private handleMeResponse(user: UtilisateurDto): UtilisateurDto {
@@ -277,10 +409,19 @@ export class AuthService {
       return {
         email: parsed.email,
         verifyToken: parsed.verifyToken,
+        expectedRole: this.parseExpectedRole(parsed.expectedRole),
       };
     } catch {
       return null;
     }
+  }
+
+  private parseExpectedRole(value: unknown): UserRole | undefined {
+    if (typeof value !== 'string') {
+      return undefined;
+    }
+
+    return Object.values(UserRole).includes(value as UserRole) ? (value as UserRole) : undefined;
   }
 
   private clearTwoFactorContext(): void {
@@ -339,6 +480,7 @@ export class AuthService {
 interface TwoFactorContext {
   email: string;
   verifyToken: string;
+  expectedRole?: UserRole;
 }
 
 export type LoginResult = { status: 'authenticated'; user: UtilisateurDto } | { status: 'two-factor-required'; redirectTo: string };

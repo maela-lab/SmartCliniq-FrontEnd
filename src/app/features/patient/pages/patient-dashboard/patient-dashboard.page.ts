@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -6,10 +6,11 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { icons } from '@core/icons/fontawesome.icons';
 import { UtilisateurDto } from '@core/models/auth.models';
 import { AuthService } from '@core/services/auth/auth.service';
+import { PortalProfileMenuComponent } from '@shared/components/portal-profile-menu/portal-profile-menu.component';
 
 @Component({
   selector: 'app-patient-dashboard-page',
-  imports: [FaIconComponent],
+  imports: [FaIconComponent, PortalProfileMenuComponent],
   templateUrl: './patient-dashboard.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -23,29 +24,20 @@ export class PatientDashboardPage {
 
   protected readonly icons = icons;
   protected readonly user = signal<UtilisateurDto | null>(this.authService.getCurrentUser());
+  private readonly profileMenu = viewChild(PortalProfileMenuComponent);
   protected readonly isNotificationsOpen = signal(false);
   protected readonly fakeNotifications = [
     {
       id: 'notif-1',
       title: 'Rappel de rendez-vous',
-      message: 'Vous avez un rendez-vous demain a 09:30.',
+      message: 'Vous avez un rendez-vous demain à 09:30.',
     },
     {
       id: 'notif-2',
       title: 'Nouveau message',
-      message: 'Votre medecin a ajoute une reponse dans votre dossier.',
+      message: 'Votre médecin a ajouté une réponse dans votre dossier.',
     },
   ];
-  protected readonly userInitials = computed(() => {
-    const currentUser = this.user();
-    if (!currentUser) {
-      return 'PT';
-    }
-
-    const first = currentUser.prenom.charAt(0).toUpperCase();
-    const last = currentUser.nom.charAt(0).toUpperCase();
-    return `${first}${last}`;
-  });
 
   constructor() {
     this.authService
@@ -57,12 +49,19 @@ export class PatientDashboardPage {
   }
 
   protected toggleNotificationsDropdown(): void {
-    this.isNotificationsOpen.update((isOpen) => !isOpen);
+    const nextOpen = !this.isNotificationsOpen();
+
+    if (nextOpen) {
+      this.profileMenu()?.close();
+    }
+
+    this.isNotificationsOpen.set(nextOpen);
   }
 
-  protected openProfilePage(): void {
-    this.isNotificationsOpen.set(false);
-    void this.router.navigateByUrl('/portail/patient/profil');
+  protected onProfileMenuOpenChange(isOpen: boolean): void {
+    if (isOpen) {
+      this.isNotificationsOpen.set(false);
+    }
   }
 
   protected openNotificationsPage(): void {

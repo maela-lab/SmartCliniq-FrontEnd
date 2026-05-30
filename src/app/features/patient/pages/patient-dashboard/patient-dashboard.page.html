@@ -18,7 +18,7 @@
       />
     </div>
 
-    <div class="relative flex shrink-0 items-center gap-2 rounded-full border border-[#dce7f3] bg-[#f7fbff] px-2 py-1.5">
+    <div class="relative flex shrink-0 items-center gap-2 rounded-full px-2 py-1.5">
       <button
         type="button"
         class="relative grid h-9 w-9 place-items-center rounded-full text-[#0a4f8c]"
@@ -28,34 +28,13 @@
         <fa-icon [icon]="icons.bell" />
         <span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#ff5a5f]"></span>
       </button>
-      <button type="button" class="grid h-9 w-9 place-items-center rounded-full text-[#0a4f8c]" aria-label="Paramètres">
-        <fa-icon [icon]="icons.gear" />
-      </button>
-      @if (user(); as currentUser) {
-        <button
-          type="button"
-          class="flex items-center gap-2 rounded-full pl-1 pr-0.5 text-left transition hover:bg-[#eaf4ff]"
-          (click)="openProfilePage()"
-          aria-label="Acceder au profil"
-        >
-          <div class="hidden text-right md:block">
-            <p class="text-xs font-semibold text-[#0d3358]">{{ currentUser.prenom }} {{ currentUser.nom }}</p>
-            <p class="text-[11px] text-[#5b7388]">{{ currentUser.email }}</p>
-          </div>
-          <span class="grid h-9 w-9 place-items-center rounded-full bg-[#0a4f8c] text-xs font-bold text-white">
-            {{ userInitials() }}
-          </span>
-        </button>
-      } @else {
-        <button
-          type="button"
-          class="grid h-9 w-9 place-items-center rounded-full bg-[#0a4f8c] text-xs font-bold text-white transition hover:opacity-90"
-          (click)="openProfilePage()"
-          aria-label="Acceder au profil"
-        >
-          PT
-        </button>
-      }
+
+      <app-portal-profile-menu
+        [user]="user()"
+        profileRoute="/portail/patient/profil"
+        roleLabel="Patient"
+        (menuOpenChange)="onProfileMenuOpenChange($event)"
+      />
 
       @if (isNotificationsOpen()) {
         <div

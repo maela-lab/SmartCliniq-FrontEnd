@@ -5,6 +5,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { finalize } from 'rxjs';
 
 import { icons } from '@core/icons/fontawesome.icons';
+import { UserRole } from '@core/models/auth.models';
 import { AuthService } from '@core/services/auth/auth.service';
 import { ToastService } from '@shared/components/toast/toast.service';
 
@@ -47,20 +48,24 @@ export class PublicLoginPage {
     this.isSubmitting.set(true);
 
     this.authService
-      .login(email, password)
+      .login(email, password, UserRole.Patient)
       .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
         next: (result) => {
           if (result.status === 'two-factor-required') {
-            this.toastService.info('Un code de verification vient d etre envoye a votre adresse email.');
+            this.toastService.info('Un code de vérification vient d\'être envoyé à votre adresse e-mail.');
             void this.router.navigateByUrl(result.redirectTo, { replaceUrl: true });
             return;
           }
 
-          this.toastService.success('Authentification reussie.');
+          this.toastService.success('Authentification réussie.');
           this.authService.navigateToRoleHome(result.user.role);
         },
         error: (error: Error) => {
+          if (this.authService.redirectPortalMismatch(error)) {
+            return;
+          }
+
           this.errorMessage.set(error.message);
           this.toastService.error(error.message);
         },

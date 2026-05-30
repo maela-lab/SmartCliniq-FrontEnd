@@ -23,10 +23,10 @@
           </div>
 
           <h1 class="text-3xl font-black leading-tight sm:text-4xl">
-            Bienvenue sur votre espace sante
+            Bienvenue sur votre espace santé
           </h1>
           <p class="mt-4 max-w-md text-base text-white/85">
-            Connectez-vous pour suivre vos rendez-vous, consulter vos informations medicales et rester en lien avec
+            Connectez-vous pour suivre vos rendez-vous, consulter vos informations médicales et rester en lien avec
             votre centre SmartCliniq+.
           </p>
 
@@ -37,7 +37,7 @@
               </span>
               <span>
                 <strong class="block font-semibold">Rendez-vous</strong>
-                <span class="mt-0.5 block text-sm text-white/80">Consultez et gerez vos prochains rendez-vous.</span>
+                <span class="mt-0.5 block text-sm text-white/80">Consultez et gérez vos prochains rendez-vous.</span>
               </span>
             </li>
             <li class="flex gap-4 rounded-2xl bg-white/10 p-4 backdrop-blur-sm">
@@ -45,8 +45,8 @@
                 <fa-icon [icon]="icons.fileMedical" class="text-lg" />
               </span>
               <span>
-                <strong class="block font-semibold">Dossier medical</strong>
-                <span class="mt-0.5 block text-sm text-white/80">Accedez a votre historique de consultations.</span>
+                <strong class="block font-semibold">Dossier médical</strong>
+                <span class="mt-0.5 block text-sm text-white/80">Accédez à votre historique de consultations.</span>
               </span>
             </li>
             <li class="flex gap-4 rounded-2xl bg-white/10 p-4 backdrop-blur-sm">
@@ -75,7 +75,7 @@
         <div class="mb-8">
           <h2 class="text-2xl font-bold text-[#0d3358] sm:text-3xl">Connexion patient</h2>
           <p class="mt-2 text-[#4f677b]">
-            Saisissez vos identifiants pour acceder a votre espace personnel.
+            Saisissez vos identifiants pour accéder à votre espace personnel.
           </p>
         </div>
 
@@ -131,7 +131,7 @@
               <p class="mt-1.5 text-sm text-[#c33636]" role="alert">Le mot de passe est obligatoire.</p>
             } @else if (loginForm.controls.password.touched && loginForm.controls.password.hasError('minlength')) {
               <p class="mt-1.5 text-sm text-[#c33636]" role="alert">
-                Le mot de passe doit contenir au moins 8 caracteres.
+                Le mot de passe doit contenir au moins 8 caractères.
               </p>
             }
           </div>
@@ -145,8 +145,8 @@
               />
               Se souvenir de moi
             </label>
-            <a href="#" class="text-sm font-semibold text-[#0a4f8c] underline-offset-4 hover:underline">
-              Mot de passe oublie ?
+            <a routerLink="/auth/mot-de-passe-oublie" [queryParams]="{ from: 'patient' }" class="text-sm font-semibold text-[#0a4f8c] underline-offset-4 hover:underline">
+              Mot de passe oublié ?
             </a>
           </div>
 
@@ -163,11 +163,6 @@
             }
           </button>
         </form>
-
-        <p class="mt-8 text-center text-sm text-[#4f677b]">
-          Pas encore connecte ?
-          <a href="#" class="font-semibold text-[#0a4f8c] underline-offset-4 hover:underline">S'inscrire</a>
-        </p>
       </section>
     </div>
   </main>

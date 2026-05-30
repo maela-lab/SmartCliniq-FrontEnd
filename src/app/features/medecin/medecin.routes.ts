@@ -9,7 +9,20 @@ export const medecinRoutes: Routes = [
     path: '',
     canActivate: [authGuard, roleGuard([UserRole.Medecin])],
     loadComponent: () =>
-      import('./pages/medecin-home/medecin-home.page').then((m) => m.MedecinHomePage),
-    title: 'SmartCliniq+ | Portail médecin',
+      import('./layout/medecin-shell/medecin-shell.component').then((m) => m.MedecinShellComponent),
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./pages/medecin-dashboard/medecin-dashboard.page').then((m) => m.MedecinDashboardPage),
+        title: 'SmartCliniq+ | Mon agenda',
+      },
+      {
+        path: 'profil',
+        loadComponent: () =>
+          import('./pages/medecin-profile/medecin-profile.page').then((m) => m.MedecinProfilePage),
+        title: 'SmartCliniq+ | Mon profil',
+      },
+    ],
   },
 ];
