@@ -9,6 +9,7 @@ import { AuthService } from '@core/services/auth/auth.service';
 interface AdminNavItem {
   label: string;
   icon: IconDefinition;
+  showOnMobile?: boolean;
   route?: string;
   exact?: boolean;
 }
@@ -25,12 +26,15 @@ export class AdminSidebarComponent {
   protected readonly icons = icons;
 
   protected readonly navItems: AdminNavItem[] = [
-    { label: 'Accueil', route: '/portail/admin', icon: icons.grip, exact: true },
-    { label: 'Centre', icon: icons.gear },
-    { label: 'Équipe', icon: icons.user },
-    { label: 'Activité', icon: icons.calendarDays },
-    { label: 'Paramètres', icon: icons.gear },
+    { label: 'Accueil', route: '/portail/admin', icon: icons.grip, exact: true, showOnMobile: true },
+    { label: 'Centre', icon: icons.gear, showOnMobile: true },
+    { label: 'Équipe', icon: icons.user, showOnMobile: true },
+    { label: 'Activité', icon: icons.calendarDays, showOnMobile: true },
+    { label: 'Paramètres', icon: icons.gear, showOnMobile: true },
   ];
+  protected readonly mobileNavItems: AdminNavItem[] = this.navItems
+    .filter((item) => item.showOnMobile)
+    .slice(0, 5);
 
   protected readonly bottomNavItems: AdminNavItem[] = [
     { label: 'Déconnexion', icon: icons.rightFromBracket },

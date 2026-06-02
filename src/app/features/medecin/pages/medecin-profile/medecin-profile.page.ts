@@ -9,7 +9,7 @@ import { AuthService } from '@core/services/auth/auth.service';
   templateUrl: './medecin-profile.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'flex h-full min-h-0 flex-1 flex-col overflow-hidden',
+    class: 'block',
   },
 })
 export class MedecinProfilePage {

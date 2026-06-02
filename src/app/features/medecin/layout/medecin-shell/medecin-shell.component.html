@@ -1,6 +1,9 @@
 <div class="flex h-dvh w-full overflow-hidden bg-white">
   <app-medecin-sidebar />
   <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-    <router-outlet />
+    <app-medecin-topbar />
+    <main class="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#f7fbff] p-3 pb-20 md:p-4 md:pb-4 lg:p-6" aria-label="Contenu de la page">
+      <router-outlet />
+    </main>
   </div>
 </div>

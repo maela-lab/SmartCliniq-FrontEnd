@@ -1,0 +1,44 @@
+<footer class="shrink-0 border-t border-[#e8eef5] bg-white px-4 py-3">
+  @if (selectedFileName()) {
+    <p class="mb-2 truncate text-xs font-medium text-[#2a8df6]">
+      Fichier joint : {{ selectedFileName() }}
+    </p>
+  }
+
+  <form class="flex items-end gap-2" (submit)="$event.preventDefault(); sendMessage()">
+    <input
+      id="message-file-input"
+      type="file"
+      class="sr-only"
+      (change)="onFileSelected($event)"
+    />
+    <label
+      for="message-file-input"
+      class="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full text-[#8aa3b8] transition hover:bg-[#f7fbff] hover:text-[#2a8df6]"
+      aria-label="Joindre un fichier"
+    >
+      <fa-icon [icon]="icons.paperclip" class="text-sm" />
+    </label>
+
+    <label class="sr-only" for="message-draft">Votre message</label>
+    <textarea
+      #draftArea
+      id="message-draft"
+      rows="1"
+      [formControl]="draftControl"
+      placeholder="Écrire un message..."
+      class="scrollbar-hidden min-h-11 min-w-0 flex-1 resize-none overflow-y-hidden rounded-2xl border border-[#e8eef5] bg-[#f7fbff] px-4 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap text-[#0d3358] outline-none focus:border-[#2a8df6] focus:ring-2 focus:ring-[#2a8df64d]"
+      (input)="resizeTextarea(draftArea)"
+      (keydown)="onDraftKeydown($event)"
+    ></textarea>
+
+    <button
+      type="submit"
+      class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#2a8df6] text-white transition hover:bg-[#1570d8] disabled:cursor-not-allowed disabled:opacity-50"
+      aria-label="Envoyer le message"
+      [disabled]="draftControl.invalid"
+    >
+      <fa-icon [icon]="icons.envelope" class="text-xs" />
+    </button>
+  </form>
+</footer>

@@ -1,10 +1,10 @@
 <aside
-  class="flex h-dvh w-24 shrink-0 flex-col items-center border-r border-[#e8eef5] bg-[#f9fcff] px-2 py-6"
+  class="hidden h-dvh w-16 shrink-0 flex-col items-center border-r border-[#e8eef5] bg-[#f9fcff] px-1.5 py-5 md:flex lg:w-24 lg:px-2 lg:py-6"
   aria-label="Navigation principale"
 >
   <a
     routerLink="/portail/patient"
-    class="mb-6 grid h-11 w-11 place-items-center rounded-2xl bg-[#0a4f8c] text-lg font-bold text-white shadow-md"
+    class="mb-5 grid h-10 w-10 place-items-center rounded-2xl bg-[#0a4f8c] text-lg font-bold text-white shadow-md lg:mb-6 lg:h-11 lg:w-11"
     aria-label="SmartCliniq+"
   >
     +
@@ -20,10 +20,10 @@
           class="flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-[#5b7388] transition hover:bg-[#eef7ff] hover:text-[#0a4f8c] hover:[&_.nav-icon]:bg-[#0a4f8c] hover:[&_.nav-icon]:text-white"
           [attr.aria-label]="item.label"
         >
-          <span class="nav-icon grid h-10 w-10 place-items-center rounded-full transition">
+          <span class="nav-icon grid h-9 w-9 place-items-center rounded-full transition lg:h-10 lg:w-10">
             <fa-icon [icon]="item.icon" />
           </span>
-          <span class="nav-label text-center text-[10px] leading-tight font-medium">{{ item.label }}</span>
+          <span class="nav-label hidden text-center text-[10px] leading-tight font-medium lg:block">{{ item.label }}</span>
         </a>
       } @else {
         <a
@@ -31,10 +31,10 @@
           class="flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-[#5b7388] transition hover:bg-[#eef7ff] hover:text-[#0a4f8c] hover:[&_.nav-icon]:bg-[#0a4f8c] hover:[&_.nav-icon]:text-white"
           [attr.aria-label]="item.label"
         >
-          <span class="nav-icon grid h-10 w-10 place-items-center rounded-full transition">
+          <span class="nav-icon grid h-9 w-9 place-items-center rounded-full transition lg:h-10 lg:w-10">
             <fa-icon [icon]="item.icon" />
           </span>
-          <span class="nav-label text-center text-[10px] leading-tight font-medium">{{ item.label }}</span>
+          <span class="nav-label hidden text-center text-[10px] leading-tight font-medium lg:block">{{ item.label }}</span>
         </a>
       }
     }
@@ -49,10 +49,10 @@
           class="flex w-full flex-col items-center gap-1 rounded-xl px-1 py-2 text-[#5b7388] transition hover:bg-[#fff0f0] hover:text-[#c0392b] hover:[&_.nav-icon]:bg-[#ff5a5f] hover:[&_.nav-icon]:text-white"
           [attr.aria-label]="item.label"
         >
-          <span class="nav-icon grid h-10 w-10 place-items-center rounded-full transition">
+          <span class="nav-icon grid h-9 w-9 place-items-center rounded-full transition lg:h-10 lg:w-10">
             <fa-icon [icon]="item.icon" />
           </span>
-          <span class="nav-label text-center text-[10px] leading-tight font-medium">{{ item.label }}</span>
+          <span class="nav-label hidden text-center text-[10px] leading-tight font-medium lg:block">{{ item.label }}</span>
         </button>
       } @else {
         <a
@@ -60,12 +60,45 @@
           class="flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-[#5b7388] transition hover:bg-[#eef7ff] hover:text-[#0a4f8c] hover:[&_.nav-icon]:bg-[#0a4f8c] hover:[&_.nav-icon]:text-white"
           [attr.aria-label]="item.label"
         >
-          <span class="nav-icon grid h-10 w-10 place-items-center rounded-full transition">
+          <span class="nav-icon grid h-9 w-9 place-items-center rounded-full transition lg:h-10 lg:w-10">
             <fa-icon [icon]="item.icon" />
           </span>
-          <span class="nav-label text-center text-[10px] leading-tight font-medium">{{ item.label }}</span>
+          <span class="nav-label hidden text-center text-[10px] leading-tight font-medium lg:block">{{ item.label }}</span>
         </a>
       }
     }
   </footer>
 </aside>
+
+<nav
+  class="fixed inset-x-0 bottom-0 z-30 flex items-stretch justify-around border-t border-[#e8eef5] bg-[#f9fcff] px-2 py-2 md:hidden"
+  aria-label="Navigation mobile"
+>
+  @for (item of mobileNavItems; track item.label) {
+    @if (item.route) {
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="text-[#0a4f8c] [&_.mobile-nav-icon]:bg-[#0a4f8c] [&_.mobile-nav-icon]:text-white"
+        [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+        class="flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-1 text-[#5b7388]"
+        [attr.aria-label]="item.label"
+      >
+        <span class="mobile-nav-icon grid h-9 w-9 place-items-center rounded-full transition">
+          <fa-icon [icon]="item.icon" class="text-sm" />
+        </span>
+        <span class="max-w-full truncate text-[9px] font-medium">{{ item.label }}</span>
+      </a>
+    } @else {
+      <a
+        href="#"
+        class="flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-1 text-[#5b7388]"
+        [attr.aria-label]="item.label"
+      >
+        <span class="mobile-nav-icon grid h-9 w-9 place-items-center rounded-full transition">
+          <fa-icon [icon]="item.icon" class="text-sm" />
+        </span>
+        <span class="max-w-full truncate text-[9px] font-medium">{{ item.label }}</span>
+      </a>
+    }
+  }
+</nav>

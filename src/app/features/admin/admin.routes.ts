@@ -16,12 +16,20 @@ export const adminRoutes: Routes = [
         loadComponent: () =>
           import('./pages/admin-dashboard/admin-dashboard.page').then((m) => m.AdminDashboardPage),
         title: 'SmartCliniq+ | Administration',
+        data: {
+          pageTitle: 'Administration',
+          searchPlaceholder: 'Rechercher un utilisateur, une activité...',
+        },
       },
       {
         path: 'profil',
         loadComponent: () =>
           import('./pages/admin-profile/admin-profile.page').then((m) => m.AdminProfilePage),
         title: 'SmartCliniq+ | Mon profil',
+        data: {
+          pageTitle: 'Mon profil',
+          searchPlaceholder: 'Rechercher dans mon profil...',
+        },
       },
     ],
   },

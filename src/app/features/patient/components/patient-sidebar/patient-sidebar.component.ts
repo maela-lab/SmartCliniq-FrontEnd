@@ -9,6 +9,7 @@ import { AuthService } from '@core/services/auth/auth.service';
 interface PatientNavItem {
   label: string;
   icon: IconDefinition;
+  showOnMobile?: boolean;
   route?: string;
   exact?: boolean;
 }
@@ -25,12 +26,15 @@ export class PatientSidebarComponent {
   protected readonly icons = icons;
 
   protected readonly navItems: PatientNavItem[] = [
-    { label: 'Accueil', route: '/portail/patient', icon: icons.grip, exact: true },
-    { label: 'RDV', icon: icons.calendarDays },
-    { label: 'Messages', icon: icons.comment },
-    { label: 'Dossier', icon: icons.stethoscope },
-    { label: 'Ressources', icon: icons.book },
+    { label: 'Accueil', route: '/portail/patient', icon: icons.grip, exact: true, showOnMobile: true },
+    { label: 'RDV', icon: icons.calendarDays, showOnMobile: true },
+    { label: 'Messages', icon: icons.comment, route: '/portail/patient/messages', showOnMobile: true },
+    { label: 'Dossier', icon: icons.stethoscope, showOnMobile: true },
+    { label: 'Ressources', icon: icons.book, showOnMobile: true },
   ];
+  protected readonly mobileNavItems: PatientNavItem[] = this.navItems
+    .filter((item) => item.showOnMobile)
+    .slice(0, 5);
 
   protected readonly bottomNavItems: PatientNavItem[] = [
     { label: 'Déconnexion', icon: icons.rightFromBracket },

@@ -16,12 +16,20 @@ export const medecinRoutes: Routes = [
         loadComponent: () =>
           import('./pages/medecin-dashboard/medecin-dashboard.page').then((m) => m.MedecinDashboardPage),
         title: 'SmartCliniq+ | Mon agenda',
+        data: {
+          pageTitle: 'Mon agenda',
+          searchPlaceholder: 'Rechercher un patient, un rendez-vous...',
+        },
       },
       {
         path: 'profil',
         loadComponent: () =>
           import('./pages/medecin-profile/medecin-profile.page').then((m) => m.MedecinProfilePage),
         title: 'SmartCliniq+ | Mon profil',
+        data: {
+          pageTitle: 'Mon profil',
+          searchPlaceholder: 'Rechercher dans mon profil...',
+        },
       },
     ],
   },

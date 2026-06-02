@@ -1,0 +1,46 @@
+<div class="flex h-full flex-col overflow-hidden">
+  @if (contact(); as currentContact) {
+    <div class="flex shrink-0 flex-col items-center border-b border-[#e8eef5] pb-4">
+      <span
+        class="grid h-16 w-16 place-items-center rounded-full bg-linear-to-br from-[#7eb8ff] to-[#2a8df6] text-sm font-bold text-white"
+        aria-hidden="true"
+      >
+        {{ contactInitials() }}
+      </span>
+      <h2 class="mt-2 text-center text-base font-bold text-[#0d3358]">{{ currentContact.name }}</h2>
+      @if (currentContact.role) {
+        <p class="mt-0.5 text-center text-xs text-[#8aa3b8]">{{ currentContact.role }}</p>
+      }
+      <p class="mt-1 text-center text-[11px] text-[#8aa3b8]">{{ lastActivityLabel() }}</p>
+    </div>
+
+    @if (currentContact.doctorDetails?.phone; as phone) {
+      <div class="mt-4 flex shrink-0 items-center gap-2.5 rounded-xl bg-[#f7fbff] px-3 py-2.5">
+        <fa-icon [icon]="icons.phone" class="w-3.5 text-[#8aa3b8]" />
+        <span class="text-sm text-[#0d3358]">{{ phone }}</span>
+      </div>
+    }
+
+    @if (currentContact.upcomingAppointment; as appointment) {
+      <section class="mt-4 shrink-0">
+        <h3 class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#8aa3b8]">
+          Rendez-vous
+        </h3>
+        <article class="rounded-2xl border border-[#e8eef5] bg-[#f7fbff] p-3">
+          <p class="text-sm font-semibold text-[#0d3358]">
+            {{ appointment.startsAt | date: 'dd/MM/yyyy · HH:mm' }}
+          </p>
+          @if (appointment.location) {
+            <p class="mt-1 text-xs text-[#8aa3b8]">{{ appointment.location }}</p>
+          }
+        </article>
+      </section>
+    } @else if (!currentContact.doctorDetails?.phone) {
+      <p class="mt-4 text-sm text-[#8aa3b8]">Aucun détail disponible.</p>
+    }
+  } @else {
+    <div class="grid flex-1 place-items-center text-center">
+      <p class="text-sm text-[#8aa3b8]">Sélectionnez une conversation pour voir les détails.</p>
+    </div>
+  }
+</div>

@@ -1,0 +1,57 @@
+<header
+  class="z-20 grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-[#e8eef5] bg-white px-4 md:h-16 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-4 md:px-6"
+>
+  <h1 class="shrink-0 text-lg font-bold whitespace-nowrap text-[#0d3358] md:text-xl lg:text-2xl">{{ pageTitle() }}</h1>
+
+  <div class="relative mx-auto hidden w-full max-w-xl justify-self-center px-2 md:block">
+    <fa-icon
+      [icon]="icons.magnifyingGlass"
+      class="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-[#5b7388]"
+    />
+    <label for="medecin-search" class="sr-only">Rechercher</label>
+    <input
+      id="medecin-search"
+      type="search"
+      [placeholder]="searchPlaceholder()"
+      class="w-full rounded-full border border-[#dce7f3] bg-[#f7fbff] py-2.5 pl-11 pr-4 text-sm text-[#0d3358] outline-none focus:border-[#2a8df6] focus:ring-2 focus:ring-[#2a8df64d]"
+    />
+  </div>
+
+  <div class="relative flex shrink-0 items-center gap-2 rounded-full px-2 py-1.5">
+    <button
+      type="button"
+      class="relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#0a4f8c] transition hover:bg-[#eaf4ff] md:h-12 md:w-12"
+      aria-label="Notifications"
+      (click)="toggleNotificationsDropdown()"
+    >
+      <fa-icon [icon]="icons.bell" class="text-base md:text-lg" />
+      <span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#ff5a5f]"></span>
+    </button>
+
+    <app-portal-profile-menu
+      [user]="user()"
+      profileRoute="/portail/medecin/profil"
+      namePrefix="Dr "
+      roleLabel="Médecin"
+      (menuOpenChange)="onProfileMenuOpenChange($event)"
+    />
+
+    @if (isNotificationsOpen()) {
+      <div
+        class="absolute right-0 top-[calc(100%+0.5rem)] z-30 w-80 rounded-2xl border border-[#dce7f3] bg-white p-3 shadow-[0_16px_30px_rgba(13,51,88,0.16)]"
+        role="menu"
+        aria-label="Notifications récentes"
+      >
+        <p class="mb-2 px-1 text-xs font-semibold uppercase tracking-widest text-[#5b7388]">Notifications</p>
+        <div class="space-y-2">
+          @for (notification of fakeNotifications; track notification.id) {
+            <article class="rounded-xl border border-[#e8eef5] bg-[#f8fbff] px-3 py-2.5">
+              <p class="text-sm font-semibold text-[#0d3358]">{{ notification.title }}</p>
+              <p class="mt-1 text-xs text-[#5b7388]">{{ notification.message }}</p>
+            </article>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</header>

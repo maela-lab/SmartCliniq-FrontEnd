@@ -1,0 +1,36 @@
+@if (message().direction === 'incoming') {
+  <div class="flex items-end gap-2">
+    <span
+      class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#7eb8ff] to-[#2a8df6] text-[10px] font-bold text-white"
+      aria-hidden="true"
+    >
+      {{ senderInitials() }}
+    </span>
+    <article class="max-w-[min(100%,22rem)] rounded-2xl rounded-bl-md bg-white px-4 py-3 shadow-[0_2px_8px_rgba(13,51,88,0.06)]">
+      <p class="text-sm leading-relaxed break-words whitespace-pre-wrap text-[#0d3358]">{{ message().content }}</p>
+      <time
+        class="mt-1.5 block text-[10px] font-medium text-[#8aa3b8]"
+        [dateTime]="message().sentAt.toISOString()"
+      >
+        {{ message().sentAt | date: 'HH:mm' }}
+      </time>
+    </article>
+  </div>
+} @else {
+  <div class="flex justify-end">
+    <article class="max-w-[min(100%,22rem)] rounded-2xl rounded-br-md bg-[#dbeafe] px-4 py-3">
+      <p class="text-sm leading-relaxed break-words whitespace-pre-wrap text-[#0d3358]">{{ message().content }}</p>
+      <div class="mt-1.5 flex items-center justify-end gap-1.5">
+        <time
+          class="text-[10px] font-medium text-[#8aa3b8]"
+          [dateTime]="message().sentAt.toISOString()"
+        >
+          {{ message().sentAt | date: 'HH:mm' }}
+        </time>
+        @if (message().isRead !== false) {
+          <fa-icon [icon]="icons.checkDouble" class="text-[10px] text-[#2a8df6]" />
+        }
+      </div>
+    </article>
+  </div>
+}

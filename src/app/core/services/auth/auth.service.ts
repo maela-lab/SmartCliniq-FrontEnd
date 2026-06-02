@@ -15,6 +15,7 @@ import {
   UtilisateurDto,
   ResendTwoFactorRequestDto,
   VerifyTwoFactorRequestDto,
+  TokenDto,
 } from '@core/models/auth.models';
 import { AuthTokenService } from '@core/services/auth/auth-token.service';
 import { environment } from '@environments/environment';
@@ -80,6 +81,23 @@ export class AuthService {
 
     return this.http.post<ResponseBaseDto>(`${environment.API_URL}/auth/reset-password`, body).pipe(
       map((response) => this.handleResponseBaseMessage(response)),
+      catchError((error: unknown) => throwError(() => this.toAuthError(error))),
+    );
+  }
+
+
+  refresh(): Observable<void> {
+    const refreshToken = this.authTokenService.getRefreshToken();
+    if (!refreshToken) {
+      this.logout();
+      return throwError(() => new Error('Session expirée. Veuillez vous reconnecter.'));
+    }
+
+    return this.http.post<TokenDto>(
+      `${environment.API_URL}/auth/refresh`,
+      { refresh_token: refreshToken },
+    ).pipe(
+      map((response) => this.handleRefreshTokenResponse(response)),
       catchError((error: unknown) => throwError(() => this.toAuthError(error))),
     );
   }
@@ -230,6 +248,29 @@ export class AuthService {
     this.toastService.warning(error.message);
     void this.router.navigateByUrl(this.getRoleLoginRoute(error.actualRole), { replaceUrl: true });
     return true;
+  }
+
+  private handleRefreshTokenResponse(response: TokenDto) {
+
+    if(!response.access_token || !response.refresh_token) {
+      throw new Error('Réponse de rafraîchissement invalide.');
+    }
+
+    const user = this.authTokenService.getUser();
+
+    if (!user) {
+      this.logout();
+      throw new Error('Session expirée. Veuillez vous reconnecter.');
+    }
+
+    const accessToken = response.access_token;
+    const refreshToken = response.refresh_token;
+
+    this.authTokenService.setSession({
+      accessToken,
+      refreshToken,
+      user,
+    });
   }
 
   private handleResponseBaseMessage(response: ResponseBaseDto): string {

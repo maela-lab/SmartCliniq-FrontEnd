@@ -9,6 +9,7 @@ import { AuthService } from '@core/services/auth/auth.service';
 interface MedecinNavItem {
   label: string;
   icon: IconDefinition;
+  showOnMobile?: boolean;
   route?: string;
   exact?: boolean;
 }
@@ -25,12 +26,15 @@ export class MedecinSidebarComponent {
   protected readonly icons = icons;
 
   protected readonly navItems: MedecinNavItem[] = [
-    { label: 'Accueil', route: '/portail/medecin', icon: icons.grip, exact: true },
-    { label: 'Agenda', icon: icons.calendarDays },
-    { label: 'Patients', icon: icons.user },
-    { label: 'Messages', icon: icons.comment },
-    { label: 'Consultations', icon: icons.stethoscope },
+    { label: 'Accueil', route: '/portail/medecin', icon: icons.grip, exact: true, showOnMobile: true },
+    { label: 'Agenda', icon: icons.calendarDays, showOnMobile: true },
+    { label: 'Patients', icon: icons.user, showOnMobile: true },
+    { label: 'Messages', icon: icons.comment, showOnMobile: true },
+    { label: 'Consultations', icon: icons.stethoscope, showOnMobile: true },
   ];
+  protected readonly mobileNavItems: MedecinNavItem[] = this.navItems
+    .filter((item) => item.showOnMobile)
+    .slice(0, 5);
 
   protected readonly bottomNavItems: MedecinNavItem[] = [
     { label: 'Déconnexion', icon: icons.rightFromBracket },

@@ -1,0 +1,90 @@
+<section class="flex h-full min-h-0 gap-3 md:gap-4 lg:gap-5 xl:grid xl:grid-cols-[18rem_minmax(0,1fr)_24rem] xl:gap-5 2xl:grid-cols-[20rem_minmax(0,1fr)_26rem]">
+  <aside
+    class="flex h-full min-h-0 w-full shrink-0 flex-col overflow-hidden rounded-2xl border border-[#e8eef5] bg-white shadow-[0_4px_20px_rgba(13,51,88,0.05)] md:w-56 lg:w-64 xl:w-auto"
+    [class.max-md:hidden]="mobilePanel() === 'thread'"
+  >
+    <header class="flex shrink-0 items-center justify-between px-4 pb-3 pt-4 md:pb-4 md:pt-5">
+      <p class="text-base font-bold text-[#0d3358]">Inbox</p>
+      <button
+        type="button"
+        class="grid h-8 w-8 place-items-center rounded-full bg-[#2a8df6] text-white transition hover:bg-[#1570d8]"
+        aria-label="Nouvelle discussion"
+      >
+        <fa-icon [icon]="icons.plus" class="text-sm" />
+      </button>
+    </header>
+
+    <div class="scrollbar-hidden flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain px-2 pb-3">
+      @for (contact of contacts; track contact.id) {
+        <app-one-message
+          [contact]="contact"
+          [selected]="selectedConversationId() === contact.id"
+          (contactSelect)="selectConversation($event)"
+        />
+      } @empty {
+        <p class="px-3 py-6 text-center text-sm text-[#8aa3b8]">Aucune conversation.</p>
+      }
+    </div>
+  </aside>
+
+  <div
+    class="flex h-full min-h-0 min-w-0 w-full flex-1 flex-col overflow-hidden rounded-2xl border border-[#e8eef5] bg-white shadow-[0_4px_20px_rgba(13,51,88,0.05)] md:rounded-3xl xl:min-w-0 xl:w-auto"
+    [class.max-md:hidden]="mobilePanel() === 'inbox'"
+  >
+    @if (selectedContact(); as contact) {
+      <header class="flex shrink-0 items-center gap-2 border-b border-[#e8eef5] px-3 py-3 md:gap-3 md:px-5 md:py-3.5">
+        <button
+          type="button"
+          class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#8aa3b8] transition hover:bg-[#f7fbff] hover:text-[#2a8df6] md:hidden"
+          aria-label="Retour à la liste des conversations"
+          (click)="backToInbox()"
+        >
+          <fa-icon [icon]="icons.arrowLeft" class="text-sm" />
+        </button>
+        <h2 class="min-w-0 flex-1 truncate text-base font-bold text-[#0d3358]">{{ contact.name }}</h2>
+        <button
+          type="button"
+          class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#8aa3b8] transition hover:bg-[#f7fbff] hover:text-[#2a8df6]"
+          aria-label="Plus d'options"
+        >
+          <fa-icon [icon]="icons.ellipsisVertical" class="text-sm" />
+        </button>
+      </header>
+
+      <div class="scrollbar-hidden flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain bg-[#f3f6fa] px-3 py-4 md:px-5 md:py-5">
+        @for (message of threadMessages(); track message.id) {
+          <app-thread-message-bubble
+            [message]="message"
+            [senderInitials]="selectedContactInitials()"
+          />
+        }
+      </div>
+
+      <app-message-compose-bar
+        (messageSend)="sendMessage($event)"
+        (fileAttach)="attachFile($event)"
+      />
+    } @else {
+      <div class="grid flex-1 place-items-center p-6 text-center">
+        <p class="text-sm text-[#8aa3b8]">Sélectionnez une conversation pour afficher le fil.</p>
+      </div>
+    }
+  </div>
+
+  <aside
+    class="hidden h-full min-h-0 shrink-0 flex-col overflow-hidden rounded-3xl border border-[#e8eef5] bg-white p-4 shadow-[0_4px_20px_rgba(13,51,88,0.05)] xl:flex xl:w-auto"
+  >
+    <header class="mb-4 flex shrink-0 items-center justify-between">
+      <p class="text-sm font-bold text-[#0d3358]">Details</p>
+      <button
+        type="button"
+        class="grid h-7 w-7 place-items-center rounded-full text-[#8aa3b8] transition hover:bg-[#f7fbff]"
+        aria-label="Agrandir le panneau"
+      >
+        <fa-icon [icon]="icons.chevronRight" class="text-xs" />
+      </button>
+    </header>
+
+    <app-conversation-details-panel [contact]="selectedContact()" />
+  </aside>
+</section>

@@ -1,0 +1,75 @@
+<button
+  type="button"
+  class="flex w-full items-start gap-3 rounded-2xl px-3 py-3.5 text-left transition"
+  [class.bg-[#eef7ff]]="selected()"
+  [class.hover:bg-[#f7fbff]]="!selected()"
+  [attr.aria-current]="selected() ? 'true' : null"
+  (click)="selectContact()"
+>
+  @if (contact().avatarUrl; as avatarUrl) {
+    <img
+      [ngSrc]="avatarUrl"
+      width="44"
+      height="44"
+      [alt]="'Photo de ' + contact().name"
+      class="h-11 w-11 shrink-0 rounded-full object-cover"
+    />
+  } @else {
+    <span
+      class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#7eb8ff] to-[#2a8df6] text-xs font-bold text-white"
+      aria-hidden="true"
+    >
+      {{ contactInitials() }}
+    </span>
+  }
+
+  <span class="min-w-0 flex-1">
+    <span class="flex items-center justify-between gap-2">
+      <span
+        class="truncate text-sm text-[#0d3358]"
+        [class]="contact().unreadCount > 0 ? 'font-bold' : 'font-semibold'"
+      >
+        {{ contact().name }}
+      </span>
+      <time
+        class="shrink-0 text-[11px] font-medium text-[#8aa3b8]"
+        [dateTime]="contact().lastMessageAt.toISOString()"
+      >
+        {{ contact().lastMessageAt | date: 'HH:mm' }}
+      </time>
+    </span>
+
+    <span class="mt-1 flex items-center gap-1.5">
+      <span
+        class="min-w-0 flex-1 truncate text-xs leading-snug text-[#8aa3b8]"
+        [class.font-semibold]="contact().unreadCount > 0"
+        [class.text-[#0d3358]]="contact().unreadCount > 0"
+      >
+        {{ contact().lastMessagePreview }}
+      </span>
+
+      @if (contact().lastMessageDirection === 'outgoing') {
+        @if (contact().lastMessageIsRead !== false) {
+          <fa-icon
+            [icon]="icons.checkDouble"
+            class="shrink-0 text-[11px] text-[#2a8df6]"
+            aria-label="Message lu"
+          />
+        } @else {
+          <fa-icon
+            [icon]="icons.check"
+            class="shrink-0 text-[11px] text-[#8aa3b8]"
+            aria-label="Message envoyé"
+          />
+        }
+      } @else if (contact().unreadCount > 0) {
+        <span
+          class="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-[#2a8df6] px-1.5 text-[10px] font-bold text-white"
+          [attr.aria-label]="contact().unreadCount + ' messages non lus'"
+        >
+          {{ contact().unreadCount }}
+        </span>
+      }
+    </span>
+  </span>
+</button>
