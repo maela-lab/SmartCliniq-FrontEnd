@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 import { icons } from '@core/icons/fontawesome.icons';
-import { PatientConversationContact } from '@features/patient/models/message.models';
+import { ConversationContact } from '@shared/models/message.models';
 
 @Component({
   selector: 'app-one-message',
@@ -12,7 +12,7 @@ import { PatientConversationContact } from '@features/patient/models/message.mod
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OneMessageComponent {
-  readonly contact = input.required<PatientConversationContact>();
+  readonly contact = input.required<ConversationContact>();
   readonly selected = input(false);
 
   readonly contactSelect = output<string>();

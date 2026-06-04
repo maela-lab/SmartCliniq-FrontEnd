@@ -31,6 +31,18 @@ export const medecinRoutes: Routes = [
           searchPlaceholder: 'Rechercher dans mon profil...',
         },
       },
+      {
+        path: 'messages',
+        loadComponent: () =>
+          import('@shared/components/messages/portal-message-page/portal-message-page.component').then(
+            (m) => m.PortalMessagePageComponent,
+          ),
+        title: 'SmartCliniq+ | Messagerie',
+        data: {
+          pageTitle: 'Messagerie',
+          searchPlaceholder: 'Rechercher une conversation, un patient...',
+        },
+      },
     ],
   },
 ];

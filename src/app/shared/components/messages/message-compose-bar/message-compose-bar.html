@@ -1,8 +1,16 @@
 <footer class="shrink-0 border-t border-[#e8eef5] bg-white px-4 py-3">
-  @if (selectedFileName()) {
-    <p class="mb-2 truncate text-xs font-medium text-[#2a8df6]">
-      Fichier joint : {{ selectedFileName() }}
-    </p>
+  @if (pendingFile(); as file) {
+    <div class="mb-2 flex items-center gap-2 rounded-xl bg-[#f7fbff] px-3 py-2">
+      <fa-icon [icon]="icons.paperclip" class="shrink-0 text-sm text-[#2a8df6]" />
+      <span class="min-w-0 flex-1 truncate text-xs font-medium text-[#0d3358]">{{ file.name }}</span>
+      <button
+        type="button"
+        class="shrink-0 text-xs font-semibold text-[#8aa3b8] transition hover:text-[#c33636]"
+        (click)="removePendingFile()"
+      >
+        Retirer
+      </button>
+    </div>
   }
 
   <form class="flex items-end gap-2" (submit)="$event.preventDefault(); sendMessage()">
@@ -36,7 +44,7 @@
       type="submit"
       class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#2a8df6] text-white transition hover:bg-[#1570d8] disabled:cursor-not-allowed disabled:opacity-50"
       aria-label="Envoyer le message"
-      [disabled]="draftControl.invalid"
+      [disabled]="!canSend()"
     >
       <fa-icon [icon]="icons.envelope" class="text-xs" />
     </button>

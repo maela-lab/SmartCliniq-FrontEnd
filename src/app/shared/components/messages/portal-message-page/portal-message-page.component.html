@@ -15,14 +15,18 @@
     </header>
 
     <div class="scrollbar-hidden flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain px-2 pb-3">
-      @for (contact of contacts; track contact.id) {
-        <app-one-message
-          [contact]="contact"
-          [selected]="selectedConversationId() === contact.id"
-          (contactSelect)="selectConversation($event)"
-        />
-      } @empty {
-        <p class="px-3 py-6 text-center text-sm text-[#8aa3b8]">Aucune conversation.</p>
+      @if (isLoadingInbox()) {
+        <p class="px-3 py-6 text-center text-sm text-[#8aa3b8]">Chargement des conversations…</p>
+      } @else {
+        @for (contact of contacts(); track contact.id) {
+          <app-one-message
+            [contact]="contact"
+            [selected]="selectedContactUserId() === contact.id"
+            (contactSelect)="selectConversation($event)"
+          />
+        } @empty {
+          <p class="px-3 py-6 text-center text-sm text-[#8aa3b8]">Aucune conversation.</p>
+        }
       }
     </div>
   </aside>
@@ -52,17 +56,23 @@
       </header>
 
       <div class="scrollbar-hidden flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain bg-[#f3f6fa] px-3 py-4 md:px-5 md:py-5">
-        @for (message of threadMessages(); track message.id) {
-          <app-thread-message-bubble
-            [message]="message"
-            [senderInitials]="selectedContactInitials()"
-          />
+        @if (isLoadingThread()) {
+          <p class="py-6 text-center text-sm text-[#8aa3b8]">Chargement du fil…</p>
+        } @else {
+          @for (message of threadMessages(); track message.id) {
+            <app-thread-message-bubble
+              [message]="message"
+              [senderInitials]="selectedContactInitials()"
+            />
+          } @empty {
+            <p class="py-6 text-center text-sm text-[#8aa3b8]">Aucun message. Envoyez le premier.</p>
+          }
         }
       </div>
 
       <app-message-compose-bar
+        [disabled]="isSending()"
         (messageSend)="sendMessage($event)"
-        (fileAttach)="attachFile($event)"
       />
     } @else {
       <div class="grid flex-1 place-items-center p-6 text-center">

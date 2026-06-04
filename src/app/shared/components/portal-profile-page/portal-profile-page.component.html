@@ -1,0 +1,283 @@
+@if (user(); as currentUser) {
+  <header class="mb-6 flex flex-col gap-4 md:mb-8 md:flex-row md:items-center md:justify-between">
+    <div>
+      <nav aria-label="Fil d'Ariane" class="mb-2">
+        <ol class="flex flex-wrap items-center gap-2 text-sm md:text-base">
+          <li>
+            <a
+              [routerLink]="breadcrumbHome().route"
+              class="font-semibold text-[#2a8df6] transition hover:text-[#0a4f8c] hover:underline"
+            >
+              {{ breadcrumbHome().label }}
+            </a>
+          </li>
+          <li class="select-none text-[#b8c9d9]" aria-hidden="true">/</li>
+          <li>
+            <span class="font-bold text-[#0d3358]" aria-current="page">Profil</span>
+          </li>
+        </ol>
+      </nav>
+      <p class="text-sm text-[#5b7388] md:text-base">{{ introText() }}</p>
+    </div>
+  </header>
+
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <div class="space-y-6 lg:col-span-2">
+      <article class="rounded-3xl border border-[#e8eef5] bg-white p-6 shadow-[0_4px_20px_rgba(13,51,88,0.05)]">
+        <div class="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:text-left">
+          <span
+            class="grid h-24 w-24 shrink-0 place-items-center rounded-full border-4 border-[#2a8df6] bg-linear-to-br from-[#7eb8ff] to-[#0a4f8c] text-3xl font-bold text-white shadow-lg sm:h-28 sm:w-28 sm:text-4xl"
+          >
+            {{ userInitials() }}
+          </span>
+          <div class="min-w-0 text-center sm:text-left">
+            <h2 class="text-xl font-bold text-[#0d3358] md:text-2xl">{{ displayName() }}</h2>
+            <p class="mt-1 break-all text-sm text-[#5b7388] md:text-base">{{ currentUser.email }}</p>
+            <span
+              class="mt-3 inline-flex rounded-full bg-[#eef7ff] px-3 py-1 text-xs font-semibold text-[#0a4f8c]"
+            >
+              {{ roleLabel() }}
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <article class="rounded-3xl border border-[#e8eef5] bg-white p-6 shadow-[0_4px_20px_rgba(13,51,88,0.05)]">
+        <h2 class="mb-6 flex items-center text-lg font-bold text-[#0d3358]">
+          <fa-icon [icon]="icons.user" class="mr-3 text-[#0a4f8c]" />
+          Informations personnelles
+        </h2>
+
+        <form [formGroup]="personalInfoForm" (ngSubmit)="submitPersonalInfo()">
+          <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div>
+              <label for="profile-prenom" class="mb-2 block text-sm font-semibold text-[#244766]">
+                Prénom <span class="text-[#c33636]">*</span>
+              </label>
+              <input
+                id="profile-prenom"
+                type="text"
+                formControlName="prenom"
+                class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f7fbff] px-4 py-3 text-sm text-[#0d3358] outline-none transition focus:border-[#2a8df6]"
+              />
+            </div>
+
+            <div>
+              <label for="profile-nom" class="mb-2 block text-sm font-semibold text-[#244766]">
+                Nom <span class="text-[#c33636]">*</span>
+              </label>
+              <input
+                id="profile-nom"
+                type="text"
+                formControlName="nom"
+                class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f7fbff] px-4 py-3 text-sm text-[#0d3358] outline-none transition focus:border-[#2a8df6]"
+              />
+            </div>
+
+            <div>
+              <label for="profile-email" class="mb-2 block text-sm font-semibold text-[#244766]">
+                E-mail <span class="text-[#c33636]">*</span>
+              </label>
+              <input
+                id="profile-email"
+                type="email"
+                formControlName="email"
+                class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f7fbff] px-4 py-3 text-sm text-[#0d3358] outline-none transition focus:border-[#2a8df6]"
+              />
+            </div>
+
+            <div>
+              <label for="profile-telephone" class="mb-2 block text-sm font-semibold text-[#244766]">
+                Téléphone
+              </label>
+              <input
+                id="profile-telephone"
+                type="tel"
+                formControlName="telephone"
+                placeholder="+33 XXX XXX XXX"
+                class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f7fbff] px-4 py-3 text-sm text-[#0d3358] outline-none transition focus:border-[#2a8df6]"
+              />
+            </div>
+
+            @if (role() === UserRole.Patient) {
+              <div class="md:col-span-2">
+                <label for="profile-birthday" class="mb-2 block text-sm font-semibold text-[#244766]">
+                  Date de naissance
+                </label>
+                <p
+                  id="profile-birthday"
+                  class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f3f6fa] px-4 py-3 text-sm text-[#5b7388] md:max-w-sm"
+                >
+                  @if (currentUser.birthday) {
+                    {{ currentUser.birthday | date: 'dd/MM/yyyy' }}
+                  } @else {
+                    Non renseignée
+                  }
+                </p>
+              </div>
+            } @else if (role() === UserRole.Medecin) {
+              <div>
+                <label for="profile-specialite" class="mb-2 block text-sm font-semibold text-[#244766]">
+                  Spécialité
+                </label>
+                <input
+                  id="profile-specialite"
+                  type="text"
+                  formControlName="specialite"
+                  class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f7fbff] px-4 py-3 text-sm text-[#0d3358] outline-none transition focus:border-[#2a8df6]"
+                />
+              </div>
+              <div>
+                <label for="profile-numero-ordre" class="mb-2 block text-sm font-semibold text-[#244766]">
+                  N° ordre
+                </label>
+                <input
+                  id="profile-numero-ordre"
+                  type="text"
+                  formControlName="numeroOrdre"
+                  class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f7fbff] px-4 py-3 text-sm text-[#0d3358] outline-none transition focus:border-[#2a8df6]"
+                />
+              </div>
+            }
+          </div>
+
+          <div class="mt-6 flex justify-end">
+            <button
+              type="submit"
+              class="inline-flex items-center gap-2 rounded-2xl bg-[#2a8df6] px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#1570d8] disabled:cursor-not-allowed disabled:opacity-50"
+              [disabled]="isSavingProfile()"
+            >
+              <fa-icon [icon]="icons.circleCheck" class="text-sm" />
+              Enregistrer les modifications
+            </button>
+          </div>
+        </form>
+      </article>
+    </div>
+
+    <aside class="space-y-6">
+      <article class="rounded-3xl border border-[#e8eef5] bg-white p-6 shadow-[0_4px_20px_rgba(13,51,88,0.05)]">
+        <h3 class="mb-4 flex items-center text-lg font-bold text-[#0d3358]">
+          <fa-icon [icon]="icons.circleInfo" class="mr-2 text-[#0a4f8c]" />
+          Informations
+        </h3>
+
+        <div class="space-y-3">
+          <div class="rounded-xl bg-[#f9fcff] p-3">
+            <p class="mb-1 text-xs text-[#5b7388]">Membre depuis</p>
+            <p class="text-sm font-semibold text-[#0d3358]">
+              {{ currentUser.created_at | date: 'dd/MM/yyyy' }}
+            </p>
+          </div>
+
+          <div class="rounded-xl bg-[#f9fcff] p-3">
+            <p class="mb-1 text-xs text-[#5b7388]">Téléphone</p>
+            <p class="text-sm font-semibold text-[#0d3358]">{{ currentUser.telephone }}</p>
+          </div>
+
+          <div class="rounded-xl bg-[#f9fcff] p-3">
+            <p class="mb-1 text-xs text-[#5b7388]">Dernière connexion</p>
+            <p class="text-sm font-semibold text-[#0d3358]">
+              @if (lastLoginAt(); as lastLogin) {
+                {{ lastLogin | date: 'dd/MM/yyyy à HH:mm' }}
+              } @else {
+                Non disponible
+              }
+            </p>
+          </div>
+
+          <div class="rounded-xl bg-[#f9fcff] p-3">
+            <p class="mb-1 text-xs text-[#5b7388]">Statut</p>
+            <span class="inline-flex items-center rounded-full bg-[#e8f8ef] px-3 py-1 text-xs font-semibold text-[#1a7f4b]">
+              <fa-icon [icon]="icons.circleCheck" class="mr-1 text-[10px]" />
+              Actif
+            </span>
+          </div>
+        </div>
+      </article>
+      
+      <article class="rounded-3xl border border-[#e8eef5] bg-white p-6 shadow-[0_4px_20px_rgba(13,51,88,0.05)]">
+        <h2 class="mb-6 flex items-center text-lg font-bold text-[#0d3358]">
+          <fa-icon [icon]="icons.lock" class="mr-3 text-[#0a4f8c]" />
+          Changer le mot de passe
+        </h2>
+
+        <form [formGroup]="passwordForm" (ngSubmit)="submitPasswordChange()">
+          <div class="grid grid-cols-1 gap-4">
+            <div>
+              <label for="current-password" class="mb-2 block text-sm font-semibold text-[#244766]">
+                Mot de passe actuel <span class="text-[#c33636]">*</span>
+              </label>
+              <input
+                id="current-password"
+                type="password"
+                formControlName="currentPassword"
+                autocomplete="current-password"
+                placeholder="Entrez votre mot de passe actuel"
+                class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f7fbff] px-4 py-3 text-sm text-[#0d3358] outline-none transition focus:border-[#2a8df6]"
+              />
+              @if (
+                passwordForm.controls.currentPassword.touched &&
+                passwordForm.controls.currentPassword.hasError('required')
+              ) {
+                <p class="mt-1.5 text-sm text-[#c33636]">Champ obligatoire.</p>
+              }
+            </div>
+
+            <div>
+              <label for="new-password" class="mb-2 block text-sm font-semibold text-[#244766]">
+                Nouveau mot de passe <span class="text-[#c33636]">*</span>
+              </label>
+              <input
+                id="new-password"
+                type="password"
+                formControlName="newPassword"
+                autocomplete="new-password"
+                placeholder="Minimum 8 caractères"
+                class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f7fbff] px-4 py-3 text-sm text-[#0d3358] outline-none transition focus:border-[#2a8df6]"
+              />
+              @if (
+                passwordForm.controls.newPassword.touched &&
+                passwordForm.controls.newPassword.hasError('minlength')
+              ) {
+                <p class="mt-1.5 text-sm text-[#c33636]">Minimum 8 caractères.</p>
+              }
+            </div>
+
+            <div>
+              <label for="confirm-password" class="mb-2 block text-sm font-semibold text-[#244766]">
+                Confirmer le nouveau mot de passe <span class="text-[#c33636]">*</span>
+              </label>
+              <input
+                id="confirm-password"
+                type="password"
+                formControlName="confirmPassword"
+                autocomplete="new-password"
+                placeholder="Confirmez le nouveau mot de passe"
+                class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f7fbff] px-4 py-3 text-sm text-[#0d3358] outline-none transition focus:border-[#2a8df6]"
+              />
+              @if (passwordForm.controls.confirmPassword.touched && passwordForm.hasError('passwordMismatch')) {
+                <p class="mt-1.5 text-sm text-[#c33636]">Les mots de passe ne correspondent pas.</p>
+              }
+            </div>
+          </div>
+
+          <div class="mt-6">
+            <button
+              type="submit"
+              class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#2a8df6] px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#1570d8] disabled:cursor-not-allowed disabled:opacity-50"
+              [disabled]="isSavingPassword()"
+            >
+              <fa-icon [icon]="icons.lock" class="text-sm" />
+              Changer le mot de passe
+            </button>
+          </div>
+        </form>
+      </article>
+
+      
+    </aside>
+  </div>
+} @else {
+  <p class="text-sm text-[#5b7388]">Chargement du profil...</p>
+}

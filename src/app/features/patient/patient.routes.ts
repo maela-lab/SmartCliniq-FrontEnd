@@ -46,7 +46,9 @@ export const patientRoutes: Routes = [
       {
         path: 'messages',
         loadComponent: () =>
-          import('./pages/patient-message/message.page').then((m) => m.PatientMessagePage),
+          import('@shared/components/messages/portal-message-page/portal-message-page.component').then(
+            (m) => m.PortalMessagePageComponent,
+          ),
         title: 'SmartCliniq+ | Messagerie',
         data: {
           pageTitle: 'Messagerie',

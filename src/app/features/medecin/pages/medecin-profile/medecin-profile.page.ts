@@ -1,36 +1,14 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { UtilisateurDto } from '@core/models/auth.models';
-import { AuthService } from '@core/services/auth/auth.service';
+import { UserRole } from '@core/models/auth.models';
+import { PortalProfilePageComponent } from '@shared/components/portal-profile-page/portal-profile-page.component';
 
 @Component({
   selector: 'app-medecin-profile-page',
-  templateUrl: './medecin-profile.page.html',
+  imports: [PortalProfilePageComponent],
+  template: `<app-portal-profile-page [role]="UserRole.Medecin" namePrefix="Dr " />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    class: 'block',
-  },
 })
 export class MedecinProfilePage {
-  private readonly authService = inject(AuthService);
-  private readonly destroyRef = inject(DestroyRef);
-
-  protected readonly user = signal<UtilisateurDto | null>(this.authService.getCurrentUser());
-  protected readonly userInitials = computed(() => {
-    const currentUser = this.user();
-    if (!currentUser) {
-      return 'MD';
-    }
-    return `${currentUser.prenom.charAt(0).toUpperCase()}${currentUser.nom.charAt(0).toUpperCase()}`;
-  });
-
-  constructor() {
-    this.authService
-      .getMe()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (me) => this.user.set(me),
-      });
-  }
+  protected readonly UserRole = UserRole;
 }

@@ -11,6 +11,8 @@ import {
   LogoutRequestDto,
   ResetPasswordRequestDto,
   ResponseBaseDto,
+  UpdatePasswordRequestDto,
+  UpdateUtilisateurDto,
   UserRole,
   UtilisateurDto,
   ResendTwoFactorRequestDto,
@@ -18,6 +20,7 @@ import {
   TokenDto,
 } from '@core/models/auth.models';
 import { AuthTokenService } from '@core/services/auth/auth-token.service';
+import { WebSocketService } from '@core/services/websocket/websocket.service';
 import { environment } from '@environments/environment';
 import { ToastService } from '@shared/components/toast/toast.service';
 
@@ -31,6 +34,7 @@ export class AuthService {
   private readonly router = inject(Router);
   private readonly authTokenService = inject(AuthTokenService);
   private readonly toastService = inject(ToastService);
+  private readonly webSocketService = inject(WebSocketService);
 
   login(email: string, motDePasse: string, expectedRole?: UserRole): Observable<LoginResult> {
     const body: LoginRequestDto = {
@@ -167,6 +171,8 @@ export class AuthService {
   }
 
   logout(): void {
+    this.webSocketService.disconnect();
+
     const refreshToken = this.authTokenService.getRefreshToken();
     const body: LogoutRequestDto | null = refreshToken ? { refresh_token: refreshToken } : null;
 
@@ -202,6 +208,25 @@ export class AuthService {
   getMe(): Observable<UtilisateurDto> {
     return this.http.get<UtilisateurDto>(`${environment.API_URL}/auth/me`).pipe(
       map((user) => this.handleMeResponse(user)),
+      catchError((error: unknown) => throwError(() => this.toAuthError(error))),
+    );
+  }
+
+  updateProfile(data: UpdateUtilisateurDto): Observable<UtilisateurDto> {
+    return this.http.post<UtilisateurDto>(`${environment.API_URL}/auth/profile/update`, data).pipe(
+      map((user) => this.handleMeResponse(user)),
+      catchError((error: unknown) => throwError(() => this.toAuthError(error))),
+    );
+  }
+
+  modifyPassword(oldPassword: string, newPassword: string): Observable<string> {
+    const body: UpdatePasswordRequestDto = {
+      old_password: oldPassword,
+      new_password: newPassword,
+    };
+
+    return this.http.post<ResponseBaseDto>(`${environment.API_URL}/auth/modify-password`, body).pipe(
+      map((response) => this.handleResponseBaseMessage(response)),
       catchError((error: unknown) => throwError(() => this.toAuthError(error))),
     );
   }
@@ -271,6 +296,7 @@ export class AuthService {
       refreshToken,
       user,
     });
+    this.webSocketService.reconnectWithFreshToken();
   }
 
   private handleResponseBaseMessage(response: ResponseBaseDto): string {
@@ -370,6 +396,7 @@ export class AuthService {
       user,
     });
     this.clearTwoFactorContext();
+    this.webSocketService.connect();
 
     return user;
   }

@@ -67,6 +67,18 @@ export interface ResetPasswordRequestDto {
   new_password: string;
 }
 
+export interface UpdateUtilisateurDto {
+  nom?: string;
+  prenom?: string;
+  email?: string;
+  telephone?: string;
+}
+
+export interface UpdatePasswordRequestDto {
+  old_password: string;
+  new_password: string;
+}
+
 export interface AuthSession {
   accessToken: string;
   refreshToken: string;

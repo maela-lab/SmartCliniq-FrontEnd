@@ -1,0 +1,82 @@
+@if (message().direction === 'incoming') {
+  <div class="flex items-end gap-2">
+    <span
+      class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#7eb8ff] to-[#2a8df6] text-[10px] font-bold text-white"
+      aria-hidden="true"
+    >
+      {{ senderInitials() }}
+    </span>
+    <article class="max-w-[min(100%,22rem)] rounded-2xl rounded-bl-md bg-white px-4 py-3 shadow-[0_2px_8px_rgba(13,51,88,0.06)]">
+      @if (message().content.trim()) {
+        <p class="text-sm leading-relaxed break-words whitespace-pre-wrap text-[#0d3358]">{{ message().content }}</p>
+      }
+      @if (message().attachment; as attachment) {
+        <div [class.mt-2]="message().content.trim()">
+          @if (imagePreviewUrl(); as previewUrl) {
+            <img
+              [src]="previewUrl"
+              [alt]="attachment.fileName"
+              class="max-h-48 max-w-full rounded-xl object-cover"
+            />
+          }
+          <button
+            type="button"
+            class="mt-1.5 flex w-full items-center gap-2 rounded-xl bg-[#f7fbff] px-3 py-2 text-left text-xs font-semibold text-[#2a8df6] transition hover:bg-[#eef7ff]"
+            (click)="downloadAttachment()"
+          >
+            <fa-icon [icon]="icons.paperclip" class="text-sm" />
+            <span class="truncate">{{ attachment.fileName }}</span>
+          </button>
+        </div>
+      }
+      <time
+        class="mt-1.5 block text-[10px] font-medium text-[#8aa3b8]"
+        [dateTime]="message().sentAt.toISOString()"
+      >
+        {{ message().sentAt | date: 'HH:mm' }}
+      </time>
+    </article>
+  </div>
+} @else {
+  <div class="flex justify-end">
+    <article class="max-w-[min(100%,22rem)] rounded-2xl rounded-br-md bg-[#dbeafe] px-4 py-3">
+      @if (message().content.trim()) {
+        <p class="text-sm leading-relaxed break-words whitespace-pre-wrap text-[#0d3358]">{{ message().content }}</p>
+      }
+      @if (message().attachment; as attachment) {
+        <div [class.mt-2]="message().content.trim()">
+          @if (imagePreviewUrl(); as previewUrl) {
+            <img
+              [src]="previewUrl"
+              [alt]="attachment.fileName"
+              class="max-h-48 max-w-full rounded-xl object-cover"
+            />
+          }
+          <button
+            type="button"
+            class="mt-1.5 flex w-full items-center gap-2 rounded-xl bg-white/60 px-3 py-2 text-left text-xs font-semibold text-[#0a4f8c] transition hover:bg-white/80"
+            (click)="downloadAttachment()"
+          >
+            <fa-icon [icon]="icons.paperclip" class="text-sm" />
+            <span class="truncate">{{ attachment.fileName }}</span>
+          </button>
+        </div>
+      }
+      <div class="mt-1.5 flex items-center justify-end gap-1.5">
+        <time
+          class="text-[10px] font-medium text-[#8aa3b8]"
+          [dateTime]="message().sentAt.toISOString()"
+        >
+          {{ message().sentAt | date: 'HH:mm' }}
+        </time>
+        @if (message().direction === 'outgoing') {
+          @if (message().isRead) {
+            <fa-icon [icon]="icons.checkDouble" class="text-[10px] text-[#2a8df6]" />
+          } @else {
+            <fa-icon [icon]="icons.check" class="text-[10px] text-[#8aa3b8]" />
+          }
+        }
+      </div>
+    </article>
+  </div>
+}

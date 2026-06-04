@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 import { icons } from '@core/icons/fontawesome.icons';
-import { PatientConversationContact } from '@features/patient/models/message.models';
+import { ConversationContact } from '@shared/models/message.models';
 
 @Component({
   selector: 'app-conversation-details-panel',
@@ -12,7 +12,7 @@ import { PatientConversationContact } from '@features/patient/models/message.mod
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConversationDetailsPanelComponent {
-  readonly contact = input<PatientConversationContact | null>(null);
+  readonly contact = input<ConversationContact | null>(null);
 
   protected readonly icons = icons;
 

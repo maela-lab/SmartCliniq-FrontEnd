@@ -1,44 +1,54 @@
 export type MessageReadStatus = 'read' | 'unread';
-export type ConversationCategory = 'medecin';
+export type ConversationCategory = 'medecin' | 'patient';
 
-export interface PatientConversationDoctorDetails {
-  specialty: string;
+export interface ConversationContactDetails {
+  specialty?: string;
   email?: string;
   phone?: string;
   cabinet?: string;
+  numeroOrdre?: string;
+  birthday?: string;
 }
 
-export interface PatientConversationAppointment {
+export interface ConversationAppointment {
   id: string;
   startsAt: Date;
   location?: string;
   status: 'confirmed' | 'pending' | 'cancelled';
 }
 
-export interface PatientConversationContact {
+export interface ConversationContact {
   id: string;
+  discussionId?: string;
   name: string;
   role?: string;
   category: ConversationCategory;
   lastMessagePreview: string;
   lastMessageAt: Date;
-  lastMessageDirection: 'incoming' | 'outgoing';
+  lastMessageDirection?: 'incoming' | 'outgoing';
   lastMessageIsRead?: boolean;
   lastActivityAt: Date;
   readStatus: MessageReadStatus;
   unreadCount: number;
   notificationsEnabled: boolean;
   avatarUrl?: string | null;
-  doctorDetails?: PatientConversationDoctorDetails | null;
-  upcomingAppointment?: PatientConversationAppointment | null;
+  contactDetails?: ConversationContactDetails | null;
+  upcomingAppointment?: ConversationAppointment | null;
   note?: string | null;
 }
 
-export interface PatientThreadMessage {
+export interface ThreadMessage {
   id: string;
   conversationId: string;
   content: string;
   sentAt: Date;
   direction: 'incoming' | 'outgoing';
   isRead?: boolean;
+  attachment?: MessageAttachment | null;
+}
+
+export interface MessageAttachment {
+  fileId: string;
+  fileName: string;
+  fileMimeType: string | null;
 }

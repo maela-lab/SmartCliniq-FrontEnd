@@ -35,7 +35,9 @@
         class="shrink-0 text-[11px] font-medium text-[#8aa3b8]"
         [dateTime]="contact().lastMessageAt.toISOString()"
       >
-        {{ contact().lastMessageAt | date: 'HH:mm' }}
+        @if (contact().lastMessageAt.getTime() > 0) {
+          {{ contact().lastMessageAt | date: 'HH:mm' }}
+        }
       </time>
     </span>
 

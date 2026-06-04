@@ -14,10 +14,31 @@
       <p class="mt-1 text-center text-[11px] text-[#8aa3b8]">{{ lastActivityLabel() }}</p>
     </div>
 
-    @if (currentContact.doctorDetails?.phone; as phone) {
+    @if (currentContact.contactDetails?.phone; as phone) {
       <div class="mt-4 flex shrink-0 items-center gap-2.5 rounded-xl bg-[#f7fbff] px-3 py-2.5">
         <fa-icon [icon]="icons.phone" class="w-3.5 text-[#8aa3b8]" />
         <span class="text-sm text-[#0d3358]">{{ phone }}</span>
+      </div>
+    }
+
+    @if (currentContact.contactDetails?.email; as email) {
+      <div class="mt-2 flex shrink-0 items-center gap-2.5 rounded-xl bg-[#f7fbff] px-3 py-2.5">
+        <fa-icon [icon]="icons.envelope" class="w-3.5 text-[#8aa3b8]" />
+        <span class="truncate text-sm text-[#0d3358]">{{ email }}</span>
+      </div>
+    }
+
+    @if (currentContact.contactDetails?.birthday; as birthday) {
+      <div class="mt-2 flex shrink-0 items-center gap-2.5 rounded-xl bg-[#f7fbff] px-3 py-2.5">
+        <fa-icon [icon]="icons.calendarDays" class="w-3.5 text-[#8aa3b8]" />
+        <span class="text-sm text-[#0d3358]">{{ birthday | date: 'dd/MM/yyyy' }}</span>
+      </div>
+    }
+
+    @if (currentContact.contactDetails?.numeroOrdre; as numeroOrdre) {
+      <div class="mt-2 flex shrink-0 items-center gap-2.5 rounded-xl bg-[#f7fbff] px-3 py-2.5">
+        <span class="text-xs font-semibold uppercase tracking-wide text-[#8aa3b8]">N° ordre</span>
+        <span class="text-sm text-[#0d3358]">{{ numeroOrdre }}</span>
       </div>
     }
 
@@ -35,7 +56,7 @@
           }
         </article>
       </section>
-    } @else if (!currentContact.doctorDetails?.phone) {
+    } @else if (!currentContact.contactDetails?.phone && !currentContact.contactDetails?.email) {
       <p class="mt-4 text-sm text-[#8aa3b8]">Aucun détail disponible.</p>
     }
   } @else {
