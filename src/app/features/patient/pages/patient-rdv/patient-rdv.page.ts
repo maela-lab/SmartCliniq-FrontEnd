@@ -39,22 +39,48 @@ export class PatientRdvPage implements OnInit {
   protected readonly RDV_STATUS_LABELS = RDV_STATUS_LABELS;
   protected readonly RDV_STATUS_COLORS = RDV_STATUS_COLORS;
 
-  // --- State ---
+  // --- Views / Sub-modes ---
   protected readonly viewMode = signal<ViewMode>('list');
+  protected readonly listTab = signal<'list' | 'planning'>('list');
   protected readonly isLoading = signal(false);
   protected readonly isSubmitting = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly successMessage = signal<string | null>(null);
 
+  // --- Wizard Step ---
+  protected readonly bookingStep = signal<1 | 2 | 3>(1);
+  protected readonly rdvToReschedule = signal<RendezVousDto | null>(null);
+
   // --- Data ---
   protected readonly allRdvs = signal<RendezVousDto[]>([]);
   protected readonly medecins = signal<MedecinDto[]>([]);
   protected readonly creneaux = signal<CreneauDto[]>([]);
-  protected readonly selectedMedecinId = signal<string | null>(null);
+  
+  // --- Filters ---
   protected readonly filterStatus = signal<FilterStatus>('all');
   protected readonly searchQuery = signal('');
+  protected readonly searchDoctorQuery = signal('');
+  protected readonly selectedSpecialty = signal<string>('Tous');
 
   // --- Computed ---
+  protected readonly specialties = computed(() => {
+    const list = this.medecins().map((m) => m.specialite);
+    return ['Tous', ...new Set(list)];
+  });
+
+  protected readonly filteredMedecins = computed(() => {
+    const query = this.searchDoctorQuery().toLowerCase();
+    const specialty = this.selectedSpecialty();
+    return this.medecins().filter((m) => {
+      const matchesSearch =
+        !query ||
+        m.nom.toLowerCase().includes(query) ||
+        m.prenom.toLowerCase().includes(query);
+      const matchesSpecialty = specialty === 'Tous' || m.specialite === specialty;
+      return matchesSearch && matchesSpecialty;
+    });
+  });
+
   protected readonly filteredRdvs = computed(() => {
     const query = this.searchQuery().toLowerCase();
     const status = this.filterStatus();
@@ -77,6 +103,20 @@ export class PatientRdvPage implements OnInit {
   protected readonly availableCreneaux = computed(() =>
     this.creneaux().filter((c) => c.disponible),
   );
+
+  protected readonly groupedCreneaux = computed(() => {
+    const list = this.availableCreneaux();
+    const groups: Record<string, CreneauDto[]> = {};
+    for (const c of list) {
+      if (!groups[c.date_creneau]) {
+        groups[c.date_creneau] = [];
+      }
+      groups[c.date_creneau].push(c);
+    }
+    return Object.entries(groups)
+      .map(([date, slots]) => ({ date, slots }))
+      .sort((a, b) => a.date.localeCompare(b.date));
+  });
 
   // --- Form ---
   protected readonly rdvForm = new FormGroup({
@@ -103,11 +143,17 @@ export class PatientRdvPage implements OnInit {
     this.viewMode.set(mode);
     this.error.set(null);
     this.successMessage.set(null);
+    this.rdvToReschedule.set(null);
     if (mode === 'new') {
       this.rdvForm.reset();
+      this.rdvForm.controls.motif.setValue('');
       this.creneaux.set([]);
-      this.selectedMedecinId.set(null);
+      this.bookingStep.set(1);
     }
+  }
+
+  protected setListTab(tab: 'list' | 'planning'): void {
+    this.listTab.set(tab);
   }
 
   protected setFilter(status: FilterStatus): void {
@@ -118,12 +164,40 @@ export class PatientRdvPage implements OnInit {
     this.searchQuery.set((event.target as HTMLInputElement).value);
   }
 
-  protected onMedecinChange(event: Event): void {
-    const medecinId = (event.target as HTMLSelectElement).value;
-    this.selectedMedecinId.set(medecinId);
-    this.rdvForm.patchValue({ creneau_id: '' });
-    this.creneaux.set([]);
-    if (medecinId) this.loadCreneaux(medecinId);
+  protected onDoctorSearchChange(event: Event): void {
+    this.searchDoctorQuery.set((event.target as HTMLInputElement).value);
+  }
+
+  protected setSpecialtyFilter(specialty: string): void {
+    this.selectedSpecialty.set(specialty);
+  }
+
+  protected selectMedecin(medecin: MedecinDto): void {
+    this.rdvForm.patchValue({ medecin_id: medecin.id, creneau_id: '' });
+    this.loadCreneaux(medecin.id);
+    this.bookingStep.set(2);
+  }
+
+  protected selectCreneau(creneau: CreneauDto): void {
+    this.rdvForm.patchValue({ creneau_id: creneau.id });
+    if (this.rdvToReschedule()) {
+      // If rescheduling, skip motif step and submit immediately
+      this.submitReschedule(creneau.id);
+    } else {
+      this.bookingStep.set(3);
+    }
+  }
+
+  protected startReschedule(rdv: RendezVousDto): void {
+    this.rdvToReschedule.set(rdv);
+    this.viewMode.set('new');
+    this.bookingStep.set(2); // Start directly at step 2 (slots selection)
+    this.rdvForm.patchValue({
+      medecin_id: rdv.medecin_id,
+      creneau_id: '',
+      motif: rdv.motif,
+    });
+    this.loadCreneaux(rdv.medecin_id);
   }
 
   protected submitRdv(): void {
@@ -141,6 +215,35 @@ export class PatientRdvPage implements OnInit {
         next: (rdv) => {
           this.allRdvs.update((prev) => [rdv, ...prev]);
           this.successMessage.set('Votre demande de rendez-vous a bien été envoyée !');
+          this.isSubmitting.set(false);
+          setTimeout(() => {
+            this.successMessage.set(null);
+            this.setView('list');
+          }, 2500);
+        },
+        error: (err: Error) => {
+          this.error.set(err.message);
+          this.isSubmitting.set(false);
+        },
+      });
+  }
+
+  protected submitReschedule(newCreneauId: string): void {
+    const rdv = this.rdvToReschedule();
+    if (!rdv || this.isSubmitting()) return;
+
+    this.isSubmitting.set(true);
+    this.error.set(null);
+
+    this.rdvService
+      .rescheduleRendezVous(rdv.id, newCreneauId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (updatedRdv) => {
+          this.allRdvs.update((prev) =>
+            prev.map((r) => (r.id === updatedRdv.id ? updatedRdv : r)),
+          );
+          this.successMessage.set('Votre rendez-vous a été reporté avec succès !');
           this.isSubmitting.set(false);
           setTimeout(() => {
             this.successMessage.set(null);

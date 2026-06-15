@@ -74,6 +74,16 @@ export class RendezVousService {
       );
   }
 
+  /** Reporte (reschedule) un rendez-vous */
+  rescheduleRendezVous(rdvId: string, newCreneauId: string): Observable<RendezVousDto> {
+    return this.http
+      .patch<RendezVousDto>(`${this.baseUrl}/rendez-vous/${rdvId}/reschedule`, { creneau_id: newCreneauId })
+      .pipe(
+        map((rdv) => ({ ...rdv, id: rdv.uuid })),
+        catchError(this.handleError)
+      );
+  }
+
   private handleError(error: unknown): Observable<never> {
     if (error instanceof HttpErrorResponse) {
       const msg =
