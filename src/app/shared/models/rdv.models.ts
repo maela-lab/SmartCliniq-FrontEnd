@@ -1,0 +1,85 @@
+export type RendezVousStatus = 'pending' | 'confirmed' | 'refused' | 'cancelled' | 'completed';
+
+export interface MedecinDto {
+  id: string;
+  nom: string;
+  prenom: string;
+  specialite: string;
+  numero_ordre: string;
+  email?: string;
+}
+
+export interface MedecinListResponse {
+  medecins: MedecinDto[];
+}
+
+export interface CreneauDto {
+  id: string;
+  medecin_id: string;
+  date_creneau: string;
+  heure_debut: string;
+  heure_fin: string;
+  disponible: boolean;
+  rendez_vous_id?: string | null;
+}
+
+export interface CreneauListResponse {
+  medecin_id: string;
+  creneaux: CreneauDto[];
+}
+
+export interface RendezVousParticipantDto {
+  nom: string;
+  prenom: string;
+  email: string;
+  specialite?: string;
+  numero_ordre?: string;
+}
+
+export interface RendezVousCreneauDto {
+  date_creneau: string;
+  heure_debut: string;
+  heure_fin: string;
+}
+
+export interface RendezVousDto {
+  id: string; // mapped from uuid in frontend service for convenience
+  uuid: string;
+  creneau_id: string;
+  patient_id: string;
+  medecin_id: string;
+  motif: string;
+  status: RendezVousStatus;
+  created_at: string;
+  updated_at?: string | null;
+  patient?: RendezVousParticipantDto | null;
+  medecin?: RendezVousParticipantDto | null;
+  creneau?: RendezVousCreneauDto | null;
+}
+
+export interface RendezVousListResponse {
+  rendez_vous: RendezVousDto[];
+  total: number;
+}
+
+export interface CreateRendezVousRequest {
+  creneau_id: string;
+  medecin_id: string;
+  motif: string;
+}
+
+export const RDV_STATUS_LABELS: Record<RendezVousStatus, string> = {
+  pending: 'En attente',
+  confirmed: 'Confirmé',
+  refused: 'Refusé',
+  cancelled: 'Annulé',
+  completed: 'Terminé',
+};
+
+export const RDV_STATUS_COLORS: Record<RendezVousStatus, string> = {
+  pending: '#f59e0b',
+  confirmed: '#10b981',
+  refused: '#ef4444',
+  cancelled: '#6b7280',
+  completed: '#3b82f6',
+};

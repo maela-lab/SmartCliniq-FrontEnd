@@ -1,0 +1,324 @@
+<!-- ===== VUE LISTE DES RENDEZ-VOUS ===== -->
+@if (viewMode() === 'list') {
+  <div class="flex h-full flex-col gap-5">
+
+    <!-- En-tête + bouton nouveau RDV -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-bold text-[#0d3358]">Mes rendez-vous</h1>
+        <p class="mt-0.5 text-sm text-[#5b7388]">
+          {{ upcomingRdvs().length }} rendez-vous à venir
+        </p>
+      </div>
+      <button
+        id="btn-nouveau-rdv"
+        (click)="setView('new')"
+        class="flex items-center gap-2 rounded-xl bg-[#0d3358] px-4 py-2.5 text-sm font-semibold text-white shadow-md transition hover:bg-[#1a4a7a] active:scale-95"
+      >
+        <fa-icon [icon]="icons.plus" class="text-xs" />
+        Nouveau rendez-vous
+      </button>
+    </div>
+
+    <!-- Stats rapides -->
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div class="rounded-2xl border border-[#e1ebf5] bg-white p-4 shadow-sm">
+        <p class="text-xs font-medium text-[#5b7388]">En attente</p>
+        <p class="mt-1 text-2xl font-bold text-[#0d3358]">{{ countByStatus('pending') }}</p>
+      </div>
+      <div class="rounded-2xl border border-[#e1ebf5] bg-white p-4 shadow-sm">
+        <p class="text-xs font-medium text-[#5b7388]">Confirmés</p>
+        <p class="mt-1 text-2xl font-bold text-[#0d3358]">{{ countByStatus('confirmed') }}</p>
+      </div>
+      <div class="rounded-2xl border border-[#e1ebf5] bg-white p-4 shadow-sm">
+        <p class="text-xs font-medium text-[#5b7388]">Terminés</p>
+        <p class="mt-1 text-2xl font-bold text-[#0d3358]">{{ countByStatus('completed') }}</p>
+      </div>
+      <div class="rounded-2xl border border-[#e1ebf5] bg-white p-4 shadow-sm">
+        <p class="text-xs font-medium text-[#5b7388]">Annulés</p>
+        <p class="mt-1 text-2xl font-bold text-[#0d3358]">{{ countByStatus('cancelled') }}</p>
+      </div>
+    </div>
+
+    <!-- Barre de recherche + filtres -->
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="relative flex-1 min-w-48">
+        <fa-icon
+          [icon]="icons.magnifyingGlass"
+          class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#5b7388] text-sm"
+        />
+        <input
+          id="search-rdv"
+          type="search"
+          placeholder="Rechercher un rendez-vous, un médecin..."
+          (input)="onSearchChange($event)"
+          class="w-full rounded-xl border border-[#e1ebf5] bg-white py-2.5 pl-9 pr-4 text-sm text-[#0d3358] placeholder:text-[#a0b4c6] focus:border-[#0d3358] focus:outline-none focus:ring-2 focus:ring-[#0d3358]/10"
+        />
+      </div>
+      <!-- Tabs de filtre -->
+      <div class="flex rounded-xl border border-[#e1ebf5] bg-white overflow-hidden">
+        @for (tab of filterTabs; track tab.value) {
+          <button
+            [id]="'filter-' + tab.value"
+            (click)="setFilter(tab.value)"
+            [class.bg-[#0d3358]]="filterStatus() === tab.value"
+            [class.text-white]="filterStatus() === tab.value"
+            [class.text-[#5b7388]]="filterStatus() !== tab.value"
+            class="px-3 py-2 text-xs font-medium transition hover:bg-[#f0f7ff]"
+          >
+            {{ tab.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Message d'erreur -->
+    @if (error()) {
+      <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <fa-icon [icon]="icons.circleExclamation" class="mr-2" />
+        {{ error() }}
+      </div>
+    }
+
+    <!-- Contenu principal -->
+    @if (isLoading()) {
+      <!-- Skeleton loader -->
+      <div class="flex flex-col gap-3">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="animate-pulse rounded-2xl border border-[#e1ebf5] bg-white p-5">
+            <div class="flex items-start gap-4">
+              <div class="h-12 w-12 rounded-full bg-[#e1ebf5]"></div>
+              <div class="flex-1 space-y-2">
+                <div class="h-4 w-1/3 rounded bg-[#e1ebf5]"></div>
+                <div class="h-3 w-1/2 rounded bg-[#e1ebf5]"></div>
+                <div class="h-3 w-1/4 rounded bg-[#e1ebf5]"></div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (filteredRdvs().length === 0) {
+      <!-- État vide -->
+      <div class="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-[#c5d9ec] bg-white py-16 text-center">
+        <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#f0f7ff]">
+          <fa-icon [icon]="icons.calendarDays" class="text-2xl text-[#0d3358]" />
+        </div>
+        <h2 class="text-base font-semibold text-[#0d3358]">Aucun rendez-vous trouvé</h2>
+        <p class="mt-1 text-sm text-[#5b7388]">
+          @if (filterStatus() !== 'all' || searchQuery()) {
+            Essayez d'autres filtres ou termes de recherche.
+          } @else {
+            Prenez votre premier rendez-vous en cliquant sur le bouton ci-dessus.
+          }
+        </p>
+      </div>
+    } @else {
+      <!-- Liste des rendez-vous -->
+      <div class="flex flex-col gap-3">
+        @for (rdv of filteredRdvs(); track rdv.id) {
+          <div
+            class="group relative overflow-hidden rounded-2xl border border-[#e1ebf5] bg-white p-5 shadow-sm transition hover:border-[#b3cfe8] hover:shadow-md"
+          >
+            <!-- Barre colorée selon le statut -->
+            <div
+              class="absolute left-0 top-0 h-full w-1 rounded-l-2xl"
+              [style.background-color]="getStatusColor(rdv.status)"
+            ></div>
+
+            <div class="flex flex-wrap items-start justify-between gap-4 pl-3">
+              <!-- Infos médecin + date -->
+              <div class="flex items-start gap-4">
+                <!-- Avatar médecin -->
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e8f1fb] text-[#0d3358]">
+                  <fa-icon [icon]="icons.userDoctor" class="text-lg" />
+                </div>
+
+                <div>
+                  @if (rdv.medecin) {
+                    <p class="font-semibold text-[#0d3358]">
+                      Dr {{ rdv.medecin.prenom }} {{ rdv.medecin.nom }}
+                    </p>
+                    <p class="text-xs text-[#5b7388]">{{ rdv.medecin.specialite }}</p>
+                  } @else {
+                    <p class="font-semibold text-[#0d3358]">Médecin</p>
+                  }
+                  @if (rdv.creneau) {
+                    <p class="mt-1.5 flex items-center gap-1.5 text-sm text-[#0d3358]">
+                      <fa-icon [icon]="icons.calendarDays" class="text-xs text-[#5b7388]" />
+                      {{ formatDate(rdv.creneau.date_creneau) }}
+                      &nbsp;·&nbsp;
+                      {{ formatTime(rdv.creneau.heure_debut) }} – {{ formatTime(rdv.creneau.heure_fin) }}
+                    </p>
+                  }
+                  <p class="mt-1 text-xs text-[#5b7388]">Motif : {{ rdv.motif }}</p>
+                </div>
+              </div>
+
+              <!-- Badge statut + actions -->
+              <div class="flex flex-col items-end gap-2">
+                <span
+                  class="rounded-full px-3 py-1 text-xs font-semibold text-white"
+                  [style.background-color]="getStatusColor(rdv.status)"
+                >
+                  {{ getStatusLabel(rdv.status) }}
+                </span>
+                @if (canCancel(rdv)) {
+                  <button
+                    [id]="'btn-cancel-' + rdv.id"
+                    (click)="cancelRdv(rdv)"
+                    class="rounded-lg border border-red-200 bg-red-50 px-3 py-1 text-xs font-medium text-red-600 transition hover:bg-red-100"
+                  >
+                    Annuler
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+}
+
+<!-- ===== VUE NOUVEAU RENDEZ-VOUS ===== -->
+@if (viewMode() === 'new') {
+  <div class="mx-auto flex w-full max-w-2xl flex-col gap-5">
+
+    <!-- En-tête avec retour -->
+    <div class="flex items-center gap-3">
+      <button
+        id="btn-retour-liste"
+        (click)="setView('list')"
+        class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#e1ebf5] bg-white text-[#5b7388] shadow-sm transition hover:bg-[#f0f7ff] hover:text-[#0d3358]"
+      >
+        <fa-icon [icon]="icons.arrowLeft" class="text-sm" />
+      </button>
+      <div>
+        <h1 class="text-xl font-bold text-[#0d3358]">Prendre un rendez-vous</h1>
+        <p class="text-sm text-[#5b7388]">Sélectionnez un médecin et un créneau disponible</p>
+      </div>
+    </div>
+
+    <!-- Formulaire -->
+    <form
+      [formGroup]="rdvForm"
+      (ngSubmit)="submitRdv()"
+      class="flex flex-col gap-4 rounded-2xl border border-[#e1ebf5] bg-white p-6 shadow-sm"
+    >
+
+      <!-- Étape 1 : Choisir un médecin -->
+      <div class="space-y-1.5">
+        <label for="select-medecin" class="block text-sm font-semibold text-[#0d3358]">
+          <span class="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#0d3358] text-xs font-bold text-white">1</span>
+          Choisir un médecin
+        </label>
+        <select
+          id="select-medecin"
+          formControlName="medecin_id"
+          (change)="onMedecinChange($event)"
+          class="w-full rounded-xl border border-[#e1ebf5] bg-white px-4 py-3 text-sm text-[#0d3358] focus:border-[#0d3358] focus:outline-none focus:ring-2 focus:ring-[#0d3358]/10"
+        >
+          <option value="">-- Sélectionnez un médecin --</option>
+          @for (medecin of medecins(); track medecin.id) {
+            <option [value]="medecin.id">
+              Dr {{ medecin.prenom }} {{ medecin.nom }} — {{ medecin.specialite }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <!-- Étape 2 : Choisir un créneau -->
+      @if (selectedMedecinId()) {
+        <div class="space-y-1.5">
+          <label for="select-creneau" class="block text-sm font-semibold text-[#0d3358]">
+            <span class="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#0d3358] text-xs font-bold text-white">2</span>
+            Choisir un créneau disponible
+          </label>
+          @if (availableCreneaux().length === 0) {
+            <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+              <fa-icon [icon]="icons.circleExclamation" class="mr-2" />
+              Aucun créneau disponible pour ce médecin.
+            </div>
+          } @else {
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              @for (creneau of availableCreneaux(); track creneau.id) {
+                <label
+                  [for]="'creneau-' + creneau.id"
+                  class="flex cursor-pointer items-center justify-center rounded-xl border-2 p-3 text-center text-sm transition"
+                  [class.border-[#0d3358]]="rdvForm.value.creneau_id === creneau.id"
+                  [class.bg-[#0d3358]]="rdvForm.value.creneau_id === creneau.id"
+                  [class.text-white]="rdvForm.value.creneau_id === creneau.id"
+                  [class.border-[#e1ebf5]]="rdvForm.value.creneau_id !== creneau.id"
+                  [class.text-[#0d3358]]="rdvForm.value.creneau_id !== creneau.id"
+                  [class.hover:border-[#0d3358]]="rdvForm.value.creneau_id !== creneau.id"
+                >
+                  <input
+                    type="radio"
+                    [id]="'creneau-' + creneau.id"
+                    formControlName="creneau_id"
+                    [value]="creneau.id"
+                    class="sr-only"
+                  />
+                  <div>
+                    <div class="font-semibold">{{ formatDate(creneau.date_creneau) }}</div>
+                    <div class="text-xs opacity-80">
+                      {{ formatTime(creneau.heure_debut) }} – {{ formatTime(creneau.heure_fin) }}
+                    </div>
+                  </div>
+                </label>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Étape 3 : Motif -->
+      <div class="space-y-1.5">
+        <label for="motif-rdv" class="block text-sm font-semibold text-[#0d3358]">
+          <span class="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#0d3358] text-xs font-bold text-white">3</span>
+          Motif de la consultation
+        </label>
+        <textarea
+          id="motif-rdv"
+          formControlName="motif"
+          rows="3"
+          placeholder="Décrivez brièvement la raison de votre consultation..."
+          class="w-full resize-none rounded-xl border border-[#e1ebf5] bg-white px-4 py-3 text-sm text-[#0d3358] placeholder:text-[#a0b4c6] focus:border-[#0d3358] focus:outline-none focus:ring-2 focus:ring-[#0d3358]/10"
+        ></textarea>
+        @if (rdvForm.controls.motif.touched && rdvForm.controls.motif.errors?.['minlength']) {
+          <p class="text-xs text-red-500">Le motif doit contenir au moins 10 caractères.</p>
+        }
+      </div>
+
+      <!-- Messages de retour -->
+      @if (error()) {
+        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <fa-icon [icon]="icons.circleExclamation" class="mr-2" />
+          {{ error() }}
+        </div>
+      }
+      @if (successMessage()) {
+        <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+          <fa-icon [icon]="icons.circleCheck" class="mr-2" />
+          {{ successMessage() }}
+        </div>
+      }
+
+      <!-- Bouton soumettre -->
+      <button
+        id="btn-submit-rdv"
+        type="submit"
+        [disabled]="rdvForm.invalid || isSubmitting()"
+        class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0d3358] py-3 text-sm font-semibold text-white shadow-md transition hover:bg-[#1a4a7a] disabled:cursor-not-allowed disabled:opacity-50 active:scale-95"
+      >
+        @if (isSubmitting()) {
+          <span class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"></span>
+          Envoi en cours...
+        } @else {
+          <fa-icon [icon]="icons.calendarCheck" class="text-sm" />
+          Confirmer la demande
+        }
+      </button>
+    </form>
+  </div>
+}
