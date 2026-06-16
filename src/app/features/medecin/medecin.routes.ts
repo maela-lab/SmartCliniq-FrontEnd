@@ -43,6 +43,18 @@ export const medecinRoutes: Routes = [
           searchPlaceholder: 'Rechercher une conversation, un patient...',
         },
       },
+      {
+        path: 'notifications',
+        loadComponent: () =>
+          import('@shared/components/notifications/portal-notifications-page.component').then(
+            (m) => m.PortalNotificationsPageComponent,
+          ),
+        title: 'SmartCliniq+ | Notifications',
+        data: {
+          pageTitle: 'Notifications',
+          searchPlaceholder: 'Rechercher une notification...',
+        },
+      },
     ],
   },
 ];

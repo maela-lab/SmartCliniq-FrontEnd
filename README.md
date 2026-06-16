@@ -1,4 +1,4 @@
-# SmartCliniq — Frontend (Angular)
+# SmartCliniq - Frontend (Angular)
 
 Interface utilisateur (SPA) du projet **SmartCliniq** : gestion de rendez-vous médicaux et de dossiers médicaux pour un centre de santé.
 
@@ -165,7 +165,7 @@ Architecture par **couches transverses** et par **fonctionnalités / rôles**. C
 
 ```
 src/app/
-├── core/                              # Singleton — une seule instance dans toute l'app
+├── core/                              # Singleton - une seule instance dans toute l'app
 │   ├── auth/                          # Login, logout, stockage token, état session
 │   ├── guards/                        # role.guard, auth.guard, admin.guard, …
 │   ├── interceptors/                  # jwt.interceptor, error.interceptor, …
@@ -223,8 +223,8 @@ Ces règles définissent notre façon de travailler sur ce frontend. Le détail 
 
 ### Angular
 
-- Composants **standalone** (défaut Angular 21 — ne pas ajouter `standalone: true` dans le décorateur).
-- État local : **signals** (`signal`, `computed`, `update` / `set` — pas `mutate`).
+- Composants **standalone** (défaut Angular 21 - ne pas ajouter `standalone: true` dans le décorateur).
+- État local : **signals** (`signal`, `computed`, `update` / `set` - pas `mutate`).
 - Entrées / sorties : `input()` et `output()` (pas les décorateurs `@Input` / `@Output`).
 - `changeDetection: ChangeDetectionStrategy.OnPush` sur les composants.
 - Templates : control flow natif (`@if`, `@for`, `@switch`), pas `*ngIf` / `*ngFor`.
@@ -284,7 +284,7 @@ Les **guards** dans `@core/guards` centralisent l’authentification et les rôl
   - `--color-primary` : `#1a2536`
   - `--color-secondary` : `#00a896`
   - `--color-accent` : `#ff5a5f`
-  - Tokens surface, carte, bordures — utilisables via Tailwind (`bg-primary`, `text-muted`, etc.)
+  - Tokens surface, carte, bordures - utilisables via Tailwind (`bg-primary`, `text-muted`, etc.)
 - Polices : **Inter** et **Montserrat** (Google Fonts).
 
 Utiliser les classes utilitaires Tailwind et les variables de thème plutôt que du CSS ad hoc dans chaque composant, sauf cas très spécifique.
@@ -367,4 +367,4 @@ Après génération : ajuster les imports vers les alias `@core`, `@shared`, etc
 
 ## Contexte académique
 
-Projet **WE4B-SI40** — digitalisation d’un centre de santé (**SmartCliniq**).
+Projet **WE4B-SI40** - digitalisation d’un centre de santé (**SmartCliniq**).

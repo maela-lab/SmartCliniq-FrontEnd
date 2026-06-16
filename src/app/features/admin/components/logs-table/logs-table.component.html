@@ -1,0 +1,117 @@
+<section class="overflow-hidden rounded-3xl border border-[#e1ebf5] bg-white shadow-sm">
+  <div class="border-b border-[#e8eef5] bg-gradient-to-r from-[#fbfdff] to-[#f6faff] px-5 py-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h3 class="text-base font-semibold text-[#0d3358]">Journal des requêtes</h3>
+        <p class="text-sm text-[#5b7388]">{{ total() }} entrée(s) au total</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-sm text-[#5b7388]">
+        <label for="page-size-select" class="font-medium text-[#4f6980]">Afficher</label>
+        <select
+          id="page-size-select"
+          class="rounded-lg border border-[#d7e4f2] bg-white px-2.5 py-1.5 text-sm text-[#0d3358] outline-none focus:border-[#0a4f8c]"
+          [ngModel]="pageSize()"
+          (ngModelChange)="onPageSizeChange($event)"
+        >
+          @for (size of pageSizeOptions(); track size) {
+            <option [ngValue]="size">{{ size }}</option>
+          }
+        </select>
+        <span>éléments</span>
+      </div>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <p class="px-5 py-10 text-sm text-[#5b7388]">Chargement des journaux...</p>
+  } @else if (!logs().length) {
+    <p class="px-5 py-10 text-sm text-[#5b7388]">Aucun journal disponible pour le moment.</p>
+  } @else {
+    <div class="logs-scroll max-h-[620px] overflow-auto">
+      <table class="min-w-full text-left text-sm">
+        <thead class="sticky top-0 z-10 bg-[#f9fcff] text-[#5b7388]">
+          <tr>
+            <th class="px-4 py-4 font-medium">Date</th>
+            <th class="px-4 py-4 font-medium">Utilisateur</th>
+            <th class="px-4 py-4 font-medium">Action</th>
+            <th class="px-4 py-4 font-medium">URL</th>
+            <th class="px-4 py-4 font-medium">Description</th>
+            <th class="px-4 py-4 font-medium">IP</th>
+            <th class="px-4 py-4 font-medium">Statut</th>
+            <th class="px-4 py-4 font-medium">Durée</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (log of logs(); track log.id) {
+            <tr class="border-t border-[#eef3f8] transition hover:bg-[#f9fcff]">
+              <td class="px-4 py-4 whitespace-nowrap text-[#0d3358]">
+                {{ log.created_at | date: 'dd/MM/yyyy HH:mm:ss' }}
+              </td>
+              <td class="px-4 py-4">
+                <div class="font-medium text-[#0d3358]">{{ userLabel(log) }}</div>
+                @if (log.role) {
+                  <div class="mt-1 inline-flex rounded-full bg-[#eef7ff] px-2 py-0.5 text-[11px] font-medium text-[#0a4f8c]">
+                    {{ log.role }}
+                  </div>
+                }
+              </td>
+              <td class="px-4 py-4">
+                <span class="rounded-full px-2.5 py-1 text-xs font-semibold" [class]="actionClass(log.action_type)">
+                  {{ actionLabels[log.action_type] }}
+                </span>
+              </td>
+              <td class="px-4 py-4">
+                <div class="inline-flex rounded-md bg-[#f3f7fb] px-2 py-0.5 font-mono text-xs text-[#0d3358]">{{ log.method }}</div>
+                <div class="max-w-xs truncate text-xs text-[#5b7388]" [title]="log.url">{{ log.url }}</div>
+              </td>
+              <td class="px-4 py-4 max-w-sm">
+                <div class="truncate text-[#0d3358]" [title]="log.description">{{ log.description }}</div>
+                <div class="truncate text-xs text-[#5b7388]" [title]="log.trace_id">Trace: {{ log.trace_id }}</div>
+              </td>
+              <td class="px-4 py-4 whitespace-nowrap text-[#5b7388]">{{ log.ip_address }}</td>
+              <td class="px-4 py-4">
+                <span class="rounded-full px-2.5 py-1 text-xs font-semibold" [class]="statusClass(log.status_code)">
+                  {{ log.status_code }}
+                </span>
+              </td>
+              <td class="px-4 py-4 whitespace-nowrap text-[#5b7388]">{{ log.duration_ms | number: '1.0-1' }} ms</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-[#e8eef5] bg-[#fbfdff] px-5 py-4">
+    <p class="text-sm text-[#5b7388]">
+      @if (total()) {
+        Affichage {{ rangeStart() }}-{{ rangeEnd() }} sur {{ total() }}
+      } @else {
+        Aucun résultat
+      }
+    </p>
+
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        class="rounded-lg border border-[#d7e4f2] bg-white px-3 py-1.5 text-sm font-medium text-[#0a4f8c] transition hover:bg-[#eef7ff] disabled:cursor-not-allowed disabled:opacity-40"
+        [disabled]="!canGoPrevious() || loading()"
+        (click)="previousPage.emit()"
+      >
+        Précédent
+      </button>
+      <span class="min-w-[88px] text-center text-sm font-medium text-[#0d3358]">
+        Page {{ pageIndex() + 1 }} / {{ totalPages() }}
+      </span>
+      <button
+        type="button"
+        class="rounded-lg border border-[#d7e4f2] bg-white px-3 py-1.5 text-sm font-medium text-[#0a4f8c] transition hover:bg-[#eef7ff] disabled:cursor-not-allowed disabled:opacity-40"
+        [disabled]="!canGoNext() || loading()"
+        (click)="nextPage.emit()"
+      >
+        Suivant
+      </button>
+    </div>
+  </footer>
+</section>

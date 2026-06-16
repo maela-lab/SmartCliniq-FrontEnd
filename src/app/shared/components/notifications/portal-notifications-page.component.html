@@ -1,0 +1,223 @@
+<div class="flex flex-col gap-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-[#0d3358]">Notifications</h1>
+      <p class="mt-1 text-sm text-[#5b7388]">
+        {{ unreadCount() }} non lue(s) sur {{ total() }} notification(s).
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      @if (unreadCount() > 0) {
+        <button
+          type="button"
+          class="rounded-xl border border-[#d2e3f3] bg-white px-3 py-2 text-sm font-semibold text-[#0a4f8c] transition hover:bg-[#eef7ff]"
+          (click)="markAllAsRead()"
+        >
+          <span class="inline-flex items-center gap-2">
+            <fa-icon [icon]="icons.checkDouble" class="text-xs" />
+            Tout marquer lu
+          </span>
+        </button>
+      }
+      <button
+        type="button"
+        class="rounded-xl bg-[#0a4f8c] px-3 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#083b68]"
+        (click)="refresh()"
+      >
+        Actualiser
+      </button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <article class="rounded-3xl border border-[#e1ebf5] bg-white p-4 shadow-sm">
+      <p class="text-xs font-semibold uppercase tracking-wider text-[#5b7388]">Total</p>
+      <p class="mt-2 text-2xl font-bold text-[#0d3358]">{{ total() }}</p>
+    </article>
+    <article class="rounded-3xl border border-[#e1ebf5] bg-white p-4 shadow-sm">
+      <p class="text-xs font-semibold uppercase tracking-wider text-[#5b7388]">Non lues</p>
+      <p class="mt-2 text-2xl font-bold text-[#c0392b]">{{ unreadCount() }}</p>
+    </article>
+    <article class="rounded-3xl border border-[#e1ebf5] bg-white p-4 shadow-sm">
+      <p class="text-xs font-semibold uppercase tracking-wider text-[#5b7388]">Lues</p>
+      <p class="mt-2 text-2xl font-bold text-[#12774f]">{{ readCount() }}</p>
+    </article>
+  </div>
+
+  <section class="overflow-hidden rounded-3xl border border-[#e1ebf5] bg-white shadow-sm">
+    <div class="flex flex-col gap-3 border-b border-[#e8eef5] px-4 py-3 md:flex-row md:items-center md:justify-between">
+      <div class="inline-flex rounded-xl border border-[#d7e4f2] bg-[#f8fbff] p-1">
+        <button
+          type="button"
+          class="rounded-lg px-3 py-1.5 text-sm font-semibold transition"
+          [class.bg-[#0a4f8c]]="filter() === 'all'"
+          [class.text-white]="filter() === 'all'"
+          [class.text-[#4f6980]]="filter() !== 'all'"
+          (click)="setFilter('all')"
+        >
+          Toutes
+        </button>
+        <button
+          type="button"
+          class="rounded-lg px-3 py-1.5 text-sm font-semibold transition"
+          [class.bg-[#0a4f8c]]="filter() === 'unread'"
+          [class.text-white]="filter() === 'unread'"
+          [class.text-[#4f6980]]="filter() !== 'unread'"
+          (click)="setFilter('unread')"
+        >
+          Non lues
+        </button>
+        <button
+          type="button"
+          class="rounded-lg px-3 py-1.5 text-sm font-semibold transition"
+          [class.bg-[#0a4f8c]]="filter() === 'read'"
+          [class.text-white]="filter() === 'read'"
+          [class.text-[#4f6980]]="filter() !== 'read'"
+          (click)="setFilter('read')"
+        >
+          Lues
+        </button>
+      </div>
+
+      <div class="relative w-full md:max-w-sm">
+        <fa-icon
+          [icon]="icons.magnifyingGlass"
+          class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#5b7388]"
+        />
+        <input
+          type="search"
+          class="w-full rounded-xl border border-[#d7e4f2] bg-[#fbfdff] py-2 pl-10 pr-3 text-sm text-[#0d3358] outline-none focus:border-[#0a4f8c]"
+          placeholder="Rechercher..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="onSearchChange($event)"
+        />
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="space-y-2 px-4 py-3">
+        @for (skeleton of [1, 2, 3]; track skeleton) {
+          <div class="animate-pulse rounded-2xl border border-[#eef3f8] bg-[#f8fbff] p-3">
+            <div class="flex gap-3">
+              <div class="h-10 w-10 rounded-xl bg-[#e8eef5]"></div>
+              <div class="flex-1 space-y-2">
+                <div class="h-3 w-1/3 rounded bg-[#e8eef5]"></div>
+                <div class="h-3 w-full rounded bg-[#eef3f8]"></div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (!filteredNotifications().length) {
+      <div class="flex flex-col items-center justify-center px-4 py-10 text-center">
+        <div class="mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-[#eef7ff] text-[#0a4f8c]">
+          <fa-icon [icon]="icons.bell" />
+        </div>
+        <h3 class="text-base font-semibold text-[#0d3358]">Aucune notification</h3>
+        <p class="mt-1 max-w-sm text-sm text-[#5b7388]">
+          @if (searchQuery()) {
+            Aucun résultat pour votre recherche.
+          } @else if (filter() === 'unread') {
+            Vous êtes à jour.
+          } @else {
+            Vos alertes apparaîtront ici.
+          }
+        </p>
+      </div>
+    } @else {
+      <div class="space-y-4 px-4 py-3">
+        @for (group of groupedNotifications(); track group.label) {
+          <div>
+            <p class="mb-2 text-xs font-semibold uppercase tracking-widest text-[#7a93a8]">
+              {{ group.label }}
+            </p>
+            <div class="space-y-2">
+              @for (notification of group.items; track notification.id) {
+                <article
+                  class="relative overflow-hidden rounded-2xl border transition hover:shadow-sm"
+                  [class.border-[#e8eef5]]="notification.read"
+                  [class.bg-white]="notification.read"
+                  [class.border-[#b9d6f5]]="!notification.read"
+                  [class.bg-[#f8fbff]]="!notification.read"
+                >
+                  @if (!notification.read) {
+                    <span class="absolute left-0 top-0 h-full w-1 bg-[#0a4f8c]" aria-hidden="true"></span>
+                  }
+
+                  <div class="flex items-start gap-3 p-3">
+                    <div
+                      class="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
+                      [class]="typeIconWrapClass(notification.type)"
+                    >
+                      <fa-icon [icon]="typeIcon(notification.type)" class="text-sm" />
+                    </div>
+
+                    <button
+                      type="button"
+                      class="min-w-0 flex-1 text-left"
+                      (click)="openNotification(notification)"
+                    >
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span
+                          class="rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                          [class]="typeBadgeClass(notification.type)"
+                        >
+                          {{ typeLabels[notification.type] }}
+                        </span>
+                        @if (!notification.read) {
+                          <span class="rounded-full bg-[#ffe8e8] px-2 py-0.5 text-[11px] font-semibold text-[#c0392b]">
+                            Nouveau
+                          </span>
+                        }
+                      </div>
+
+                      <h3 class="mt-1.5 text-sm font-semibold text-[#0d3358]">{{ notification.title }}</h3>
+                      <p class="mt-1 text-sm text-[#5b7388]">{{ notification.body }}</p>
+
+                      <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#7a93a8]">
+                        <span class="inline-flex items-center gap-1">
+                          <fa-icon [icon]="icons.clock" />
+                          {{ relativeTime(notification.created_at) }}
+                        </span>
+                        <span>{{ notification.created_at | date: 'dd/MM/yyyy HH:mm' }}</span>
+                      </div>
+                    </button>
+
+                    @if (!notification.read) {
+                      <button
+                        type="button"
+                        class="rounded-lg border border-[#d7e4f2] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0a4f8c] transition hover:bg-[#eef7ff]"
+                        title="Marquer comme lu"
+                        (click)="markAsRead(notification, $event)"
+                      >
+                        <fa-icon [icon]="icons.check" />
+                      </button>
+                    }
+                  </div>
+                </article>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (hasMore()) {
+        <div class="border-t border-[#e8eef5] px-4 py-3">
+          <button
+            type="button"
+            class="w-full rounded-xl border border-[#d2e3f3] bg-white py-2 text-sm font-semibold text-[#0a4f8c] transition hover:bg-[#eef7ff] disabled:opacity-50"
+            [disabled]="loadingMore()"
+            (click)="loadMore()"
+          >
+            @if (loadingMore()) {
+              Chargement...
+            } @else {
+              Charger plus
+            }
+          </button>
+        </div>
+      }
+    }
+  </section>
+</div>

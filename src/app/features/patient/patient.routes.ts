@@ -34,8 +34,8 @@ export const patientRoutes: Routes = [
       {
         path: 'notifications',
         loadComponent: () =>
-          import('./pages/patient-notifications/patient-notifications.page').then(
-            (m) => m.PatientNotificationsPage,
+          import('@shared/components/notifications/portal-notifications-page.component').then(
+            (m) => m.PortalNotificationsPageComponent,
           ),
         title: 'SmartCliniq+ | Notifications',
         data: {
@@ -51,6 +51,16 @@ export const patientRoutes: Routes = [
         data: {
           pageTitle: 'Mes rendez-vous',
           searchPlaceholder: 'Rechercher un rendez-vous, un médecin...',
+        },
+      },
+      {
+        path: 'dossier-medical',
+        loadComponent: () =>
+          import('./pages/patient-dossier-medical/patient-dossier-medical.page').then((m) => m.PatientDossierMedicalComponent),
+        title: 'SmartCliniq+ | Mon dossier médical',
+        data: {
+          pageTitle: 'Mon dossier médical',
+          searchPlaceholder: 'Rechercher dans mon dossier médical...',
         },
       },
       {

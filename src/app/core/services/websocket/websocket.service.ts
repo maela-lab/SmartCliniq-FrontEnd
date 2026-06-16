@@ -154,7 +154,7 @@ export class WebSocketService {
       return false;
     }
 
-    return user.role === UserRole.Patient || user.role === UserRole.Medecin;
+    return user.role === UserRole.Patient || user.role === UserRole.Medecin || user.role === UserRole.Admin;
   }
 
   private teardownSocket(): void {

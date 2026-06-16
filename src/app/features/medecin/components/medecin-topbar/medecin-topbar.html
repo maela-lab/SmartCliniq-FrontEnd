@@ -18,15 +18,10 @@
   </div>
 
   <div class="relative flex shrink-0 items-center gap-2 rounded-full px-2 py-1.5">
-    <button
-      type="button"
-      class="relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#0a4f8c] transition hover:bg-[#eaf4ff] md:h-12 md:w-12"
-      aria-label="Notifications"
-      (click)="toggleNotificationsDropdown()"
-    >
-      <fa-icon [icon]="icons.bell" class="text-base md:text-lg" />
-      <span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#ff5a5f]"></span>
-    </button>
+    <app-notification-bell
+      notificationsPageUrl="/portail/medecin/notifications"
+      (menuOpenChange)="onNotificationsOpenChange($event)"
+    />
 
     <app-portal-profile-menu
       [user]="user()"
@@ -35,23 +30,5 @@
       roleLabel="Médecin"
       (menuOpenChange)="onProfileMenuOpenChange($event)"
     />
-
-    @if (isNotificationsOpen()) {
-      <div
-        class="absolute right-0 top-[calc(100%+0.5rem)] z-30 w-80 rounded-2xl border border-[#dce7f3] bg-white p-3 shadow-[0_16px_30px_rgba(13,51,88,0.16)]"
-        role="menu"
-        aria-label="Notifications récentes"
-      >
-        <p class="mb-2 px-1 text-xs font-semibold uppercase tracking-widest text-[#5b7388]">Notifications</p>
-        <div class="space-y-2">
-          @for (notification of fakeNotifications; track notification.id) {
-            <article class="rounded-xl border border-[#e8eef5] bg-[#f8fbff] px-3 py-2.5">
-              <p class="text-sm font-semibold text-[#0d3358]">{{ notification.title }}</p>
-              <p class="mt-1 text-xs text-[#5b7388]">{{ notification.message }}</p>
-            </article>
-          }
-        </div>
-      </div>
-    }
   </div>
 </header>

@@ -7,12 +7,13 @@ import { filter } from 'rxjs';
 import { icons } from '@core/icons/fontawesome.icons';
 import { UtilisateurDto } from '@core/models/auth.models';
 import { AuthService } from '@core/services/auth/auth.service';
+import { NotificationBellComponent } from '@shared/components/notification-bell/notification-bell.component';
 import { PortalProfileMenuComponent } from '@shared/components/portal-profile-menu/portal-profile-menu.component';
 import { readRouteDataFromRouter } from '@shared/utils/portal-route.util';
 
 @Component({
   selector: 'app-admin-topbar',
-  imports: [FaIconComponent, PortalProfileMenuComponent],
+  imports: [FaIconComponent, PortalProfileMenuComponent, NotificationBellComponent],
   templateUrl: './admin-topbar.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -32,19 +33,7 @@ export class AdminTopbar {
   protected readonly pageTitle = signal(this.defaultPageTitle);
   protected readonly searchPlaceholder = signal(this.defaultSearchPlaceholder);
   private readonly profileMenu = viewChild(PortalProfileMenuComponent);
-  protected readonly isNotificationsOpen = signal(false);
-  protected readonly fakeNotifications = [
-    {
-      id: 'notif-1',
-      title: 'Nouveau compte médecin',
-      message: 'Un praticien vient d\'être ajouté au centre.',
-    },
-    {
-      id: 'notif-2',
-      title: 'Alerte activité',
-      message: 'Le taux de rendez-vous a augmenté cette semaine.',
-    },
-  ];
+  private readonly notificationBell = viewChild(NotificationBellComponent);
 
   constructor() {
     this.authService
@@ -64,19 +53,15 @@ export class AdminTopbar {
       .subscribe(() => this.syncRouteMeta());
   }
 
-  protected toggleNotificationsDropdown(): void {
-    const nextOpen = !this.isNotificationsOpen();
-
-    if (nextOpen) {
-      this.profileMenu()?.close();
-    }
-
-    this.isNotificationsOpen.set(nextOpen);
-  }
-
   protected onProfileMenuOpenChange(isOpen: boolean): void {
     if (isOpen) {
-      this.isNotificationsOpen.set(false);
+      this.notificationBell()?.closeDropdown();
+    }
+  }
+
+  protected onNotificationsOpenChange(isOpen: boolean): void {
+    if (isOpen) {
+      this.profileMenu()?.close();
     }
   }
 

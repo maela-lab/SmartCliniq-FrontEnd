@@ -22,9 +22,8 @@ export class PatientSidebarComponent {
     { label: 'Accueil', route: '/portail/patient', icon: icons.grip, exact: true, showOnMobile: true },
     { label: 'RDV', icon: icons.calendarDays, route: '/portail/patient/rendez-vous', showOnMobile: true },
     { label: 'Messages', icon: icons.comment, route: '/portail/patient/messages', showOnMobile: true },
-    { label: 'Dossier', icon: icons.stethoscope, showOnMobile: true },
-    { label: 'Medecins', icon: icons.userDoctor, route: '/portail/patient/medecins'},
-    { label: 'Ressources', icon: icons.book, showOnMobile: true },
+    { label: 'Dossier', icon: icons.stethoscope, route: '/portail/patient/dossier-medical', showOnMobile: true },
+    { label: 'Medecins', icon: icons.userDoctor, route: '/portail/patient/medecins', showOnMobile: true },
   ];
   protected readonly mobileNavItems: PatientNavItem[] = this.navItems
     .filter((item) => item.showOnMobile)
