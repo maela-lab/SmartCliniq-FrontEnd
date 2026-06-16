@@ -44,6 +44,16 @@ export const patientRoutes: Routes = [
         },
       },
       {
+        path: 'rendez-vous',
+        loadComponent: () =>
+          import('./pages/patient-rdv/patient-rdv.page').then((m) => m.PatientRdvPage),
+        title: 'SmartCliniq+ | Mes rendez-vous',
+        data: {
+          pageTitle: 'Mes rendez-vous',
+          searchPlaceholder: 'Rechercher un rendez-vous, un médecin...',
+        },
+      },
+      {
         path: 'messages',
         loadComponent: () =>
           import('@shared/components/messages/portal-message-page/portal-message-page.component').then(
