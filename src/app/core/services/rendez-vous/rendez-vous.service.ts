@@ -8,6 +8,7 @@ import {
   MedecinListResponse,
   RendezVousDto,
   RendezVousListResponse,
+  RendezVousStatus,
 } from '@shared/models/rdv.models';
 import { environment } from '@environments/environment';
 
@@ -78,6 +79,16 @@ export class RendezVousService {
   rescheduleRendezVous(rdvId: string, newCreneauId: string): Observable<RendezVousDto> {
     return this.http
       .patch<RendezVousDto>(`${this.baseUrl}/rendez-vous/${rdvId}/reschedule`, { creneau_id: newCreneauId })
+      .pipe(
+        map((rdv) => ({ ...rdv, id: rdv.uuid })),
+        catchError(this.handleError)
+      );
+  }
+
+  /** Modifie le statut d'un rendez-vous (confirmation, refus, etc.) */
+  updateRendezVousStatus(rdvId: string, status: RendezVousStatus): Observable<RendezVousDto> {
+    return this.http
+      .patch<RendezVousDto>(`${this.baseUrl}/rendez-vous/${rdvId}/status`, { status })
       .pipe(
         map((rdv) => ({ ...rdv, id: rdv.uuid })),
         catchError(this.handleError)
