@@ -1,0 +1,17 @@
+/* Medecin Availability Page Styles */
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+/* Remove spinner from time inputs */
+input[type='time']::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}
+
+/* Smooth transitions */
+button,
+input {
+  transition: all 0.2s ease;
+}

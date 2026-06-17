@@ -28,6 +28,7 @@ export class MedecinSidebarComponent {
   protected readonly navItems: MedecinNavItem[] = [
     { label: 'Accueil', route: '/portail/medecin', icon: icons.grip, exact: true, showOnMobile: true },
     { label: 'Agenda', icon: icons.calendarDays, showOnMobile: true },
+    { label: 'Disponibilités', route: '/portail/medecin/disponibilites', icon: icons.clock, showOnMobile: true },
     { label: 'Patients', icon: icons.user, showOnMobile: true },
     { label: 'Messages', icon: icons.comment, showOnMobile: true },
     { label: 'Consultations', icon: icons.stethoscope, showOnMobile: true },
