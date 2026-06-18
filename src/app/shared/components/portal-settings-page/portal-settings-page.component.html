@@ -1,0 +1,343 @@
+@if (isLoading()) {
+  <p class="text-sm text-[#5b7388]">Chargement des paramètres...</p>
+} @else if (settings(); as currentSettings) {
+  <header class="mb-6 flex flex-col gap-4 md:mb-8">
+    <nav aria-label="Fil d'Ariane" class="mb-2">
+      <ol class="flex flex-wrap items-center gap-2 text-sm md:text-base">
+        <li>
+          <a
+            [routerLink]="breadcrumbHome().route"
+            class="font-semibold text-[#2a8df6] transition hover:text-[#0a4f8c] hover:underline"
+          >
+            {{ breadcrumbHome().label }}
+          </a>
+        </li>
+        <li class="select-none text-[#b8c9d9]" aria-hidden="true">/</li>
+        <li>
+          <span class="font-bold text-[#0d3358]" aria-current="page">Paramètres</span>
+        </li>
+      </ol>
+    </nav>
+    <p class="text-sm text-[#5b7388] md:text-base">{{ introText() }}</p>
+  </header>
+
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <div class="space-y-6 lg:col-span-2">
+      <article class="rounded-3xl border border-[#e8eef5] bg-white p-6 shadow-[0_4px_20px_rgba(13,51,88,0.05)]">
+        <h2 class="mb-2 flex items-center text-lg font-bold text-[#0d3358]">
+          <fa-icon [icon]="icons.bell" class="mr-3 text-[#0a4f8c]" />
+          Notifications
+        </h2>
+        <p class="mb-6 text-sm text-[#5b7388]">
+          Choisissez comment vous souhaitez être informé des activités sur votre compte.
+        </p>
+
+        <form [formGroup]="notificationsForm" (ngSubmit)="submitNotifications()" class="space-y-4">
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <label class="flex items-start gap-3 rounded-2xl border border-[#e8eef5] bg-[#f9fcff] p-4">
+              <input type="checkbox" formControlName="notifyEmail" class="mt-1 h-4 w-4 rounded border-[#dce7f3]" />
+              <span>
+                <span class="block text-sm font-semibold text-[#0d3358]">Notifications par e-mail</span>
+                <span class="mt-1 block text-sm text-[#5b7388]">
+                  Rendez-vous, messages et alertes importantes.
+                </span>
+              </span>
+            </label>
+
+            <label class="flex items-start gap-3 rounded-2xl border border-[#e8eef5] bg-[#f9fcff] p-4">
+              <input
+                type="checkbox"
+                formControlName="notifyAppointmentReminders"
+                class="mt-1 h-4 w-4 rounded border-[#dce7f3]"
+              />
+              <span>
+                <span class="block text-sm font-semibold text-[#0d3358]">Rappels de rendez-vous</span>
+                <span class="mt-1 block text-sm text-[#5b7388]">
+                  Recevoir un rappel avant vos consultations à venir.
+                </span>
+              </span>
+            </label>
+          </div>
+
+          <div class="flex justify-end">
+            <button
+              type="submit"
+              class="inline-flex items-center gap-2 rounded-2xl bg-[#2a8df6] px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#1570d8] disabled:opacity-50"
+              [disabled]="isSavingNotifications()"
+            >
+              Enregistrer les préférences
+            </button>
+          </div>
+        </form>
+      </article>
+
+      <article class="rounded-3xl border border-[#e8eef5] bg-white p-6 shadow-[0_4px_20px_rgba(13,51,88,0.05)]">
+        <h2 class="mb-2 flex items-center text-lg font-bold text-[#0d3358]">
+          <fa-icon [icon]="icons.lock" class="mr-3 text-[#0a4f8c]" />
+          Changer le mot de passe
+        </h2>
+        <p class="mb-6 text-sm text-[#5b7388]">
+          Utilisez un mot de passe fort d'au moins 8 caractères.
+        </p>
+
+        <form [formGroup]="passwordForm" (ngSubmit)="submitPasswordChange()">
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="md:col-span-2">
+              <label for="settings-current-password" class="mb-2 block text-sm font-semibold text-[#244766]">
+                Mot de passe actuel <span class="text-[#c33636]">*</span>
+              </label>
+              <input
+                id="settings-current-password"
+                type="password"
+                formControlName="currentPassword"
+                autocomplete="current-password"
+                placeholder="Entrez votre mot de passe actuel"
+                class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f7fbff] px-4 py-3 text-sm text-[#0d3358] outline-none transition focus:border-[#2a8df6]"
+              />
+              @if (
+                passwordForm.controls.currentPassword.touched &&
+                passwordForm.controls.currentPassword.hasError('required')
+              ) {
+                <p class="mt-1.5 text-sm text-[#c33636]">Champ obligatoire.</p>
+              }
+            </div>
+
+            <div>
+              <label for="settings-new-password" class="mb-2 block text-sm font-semibold text-[#244766]">
+                Nouveau mot de passe <span class="text-[#c33636]">*</span>
+              </label>
+              <input
+                id="settings-new-password"
+                type="password"
+                formControlName="newPassword"
+                autocomplete="new-password"
+                placeholder="Minimum 8 caractères"
+                class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f7fbff] px-4 py-3 text-sm text-[#0d3358] outline-none transition focus:border-[#2a8df6]"
+              />
+              @if (
+                passwordForm.controls.newPassword.touched &&
+                passwordForm.controls.newPassword.hasError('minlength')
+              ) {
+                <p class="mt-1.5 text-sm text-[#c33636]">Minimum 8 caractères.</p>
+              }
+            </div>
+
+            <div>
+              <label for="settings-confirm-password" class="mb-2 block text-sm font-semibold text-[#244766]">
+                Confirmer le mot de passe <span class="text-[#c33636]">*</span>
+              </label>
+              <input
+                id="settings-confirm-password"
+                type="password"
+                formControlName="confirmPassword"
+                autocomplete="new-password"
+                placeholder="Confirmez le nouveau mot de passe"
+                class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f7fbff] px-4 py-3 text-sm text-[#0d3358] outline-none transition focus:border-[#2a8df6]"
+              />
+              @if (passwordForm.controls.confirmPassword.touched && passwordForm.hasError('passwordMismatch')) {
+                <p class="mt-1.5 text-sm text-[#c33636]">Les mots de passe ne correspondent pas.</p>
+              }
+            </div>
+          </div>
+
+          <div class="mt-6 flex justify-end">
+            <button
+              type="submit"
+              class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#2a8df6] px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#1570d8] disabled:opacity-50 sm:w-auto"
+              [disabled]="isSavingPassword()"
+            >
+              <fa-icon [icon]="icons.lock" class="text-sm" />
+              Mettre à jour le mot de passe
+            </button>
+          </div>
+        </form>
+      </article>
+    </div>
+
+    <aside class="space-y-6">
+      @if (currentSettings.can_manage_two_factor) {
+        <article class="rounded-3xl border border-[#e8eef5] bg-white p-6 shadow-[0_4px_20px_rgba(13,51,88,0.05)]">
+          <div class="mb-6 flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <h2 class="flex items-center text-lg font-bold text-[#0d3358]">
+                <fa-icon [icon]="icons.envelope" class="mr-3 text-[#0a4f8c]" />
+                Double authentification
+              </h2>
+              <span
+                class="inline-flex shrink-0 rounded-full px-3 py-1 text-xs font-semibold"
+                [class.bg-[#e8f8ef]]="currentSettings.two_factor_enabled"
+                [class.text-[#1a7f4b]]="currentSettings.two_factor_enabled"
+                [class.bg-[#fff4e8]]="!currentSettings.two_factor_enabled"
+                [class.text-[#b86b00]]="!currentSettings.two_factor_enabled"
+              >
+                {{ currentSettings.two_factor_enabled ? 'Activée' : 'Désactivée' }}
+              </span>
+            </div>
+            <p class="text-sm text-[#5b7388]">
+              Ajoutez une couche de sécurité avec un code envoyé par e-mail à chaque connexion.
+            </p>
+          </div>
+
+          @if (currentSettings.two_factor_enabled) {
+            @if (!showDisableTwoFactor()) {
+              <button
+                type="button"
+                class="w-full rounded-2xl border border-[#f0d4d4] bg-[#fff8f8] px-5 py-3 text-sm font-semibold text-[#c0392b] transition hover:bg-[#fff0f0]"
+                (click)="showDisableTwoFactor.set(true)"
+              >
+                Désactiver la double authentification
+              </button>
+            } @else {
+              <form [formGroup]="disableTwoFactorForm" (ngSubmit)="submitDisableTwoFactor()" class="space-y-4">
+                <p class="text-sm text-[#5b7388]">Confirmez votre mot de passe pour désactiver la 2FA.</p>
+                <input
+                  type="password"
+                  formControlName="password"
+                  autocomplete="current-password"
+                  placeholder="Mot de passe actuel"
+                  class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f7fbff] px-4 py-3 text-sm text-[#0d3358] outline-none transition focus:border-[#2a8df6]"
+                />
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <button
+                    type="submit"
+                    class="rounded-2xl bg-[#c0392b] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#a93226] disabled:opacity-50"
+                    [disabled]="isDisablingTwoFactor()"
+                  >
+                    Confirmer
+                  </button>
+                  <button
+                    type="button"
+                    class="rounded-2xl border border-[#dce7f3] px-5 py-3 text-sm font-semibold text-[#5b7388]"
+                    (click)="showDisableTwoFactor.set(false)"
+                  >
+                    Annuler
+                  </button>
+                </div>
+              </form>
+            }
+          } @else if (twoFactorSetupToken()) {
+            <form [formGroup]="twoFactorCodeForm" (ngSubmit)="confirmTwoFactorEnable()" class="space-y-4">
+              <p class="text-sm text-[#5b7388]">
+                Un code a été envoyé par e-mail. Saisissez-le ci-dessous.
+              </p>
+              <input
+                type="text"
+                formControlName="code"
+                maxlength="8"
+                placeholder="Code à 8 caractères"
+                class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f7fbff] px-4 py-3 text-sm uppercase tracking-widest text-[#0d3358] outline-none transition focus:border-[#2a8df6]"
+              />
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <button
+                  type="submit"
+                  class="rounded-2xl bg-[#2a8df6] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1570d8] disabled:opacity-50"
+                  [disabled]="isConfirmingTwoFactor()"
+                >
+                  Confirmer
+                </button>
+                <button
+                  type="button"
+                  class="rounded-2xl border border-[#dce7f3] px-5 py-3 text-sm font-semibold text-[#5b7388]"
+                  (click)="cancelTwoFactorSetup()"
+                >
+                  Annuler
+                </button>
+              </div>
+            </form>
+          } @else {
+            <button
+              type="button"
+              class="w-full rounded-2xl bg-[#0a4f8c] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#083d6c] disabled:opacity-50"
+              [disabled]="isRequestingTwoFactor()"
+              (click)="requestTwoFactorEnable()"
+            >
+              Activer par e-mail
+            </button>
+          }
+        </article>
+      } @else {
+        <article class="rounded-3xl border border-[#e8eef5] bg-white p-6 shadow-[0_4px_20px_rgba(13,51,88,0.05)]">
+          <div class="flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <h2 class="flex items-center text-lg font-bold text-[#0d3358]">
+                <fa-icon [icon]="icons.envelope" class="mr-3 text-[#0a4f8c]" />
+                Double authentification
+              </h2>
+              <span class="inline-flex shrink-0 rounded-full bg-[#e8f8ef] px-3 py-1 text-xs font-semibold text-[#1a7f4b]">
+                Toujours activée
+              </span>
+            </div>
+            <p class="text-sm text-[#5b7388]">
+              Un code par e-mail est exigé à chaque connexion pour les comptes médecin et administrateur.
+            </p>
+          </div>
+        </article>
+      }
+
+      @if (currentSettings.can_delete_account) {
+        <article class="rounded-3xl border border-[#f5d4d4] bg-[#fffafa] p-6 shadow-[0_4px_20px_rgba(192,57,43,0.06)]">
+          <h2 class="mb-2 flex items-center text-lg font-bold text-[#c0392b]">
+            <fa-icon [icon]="icons.circleExclamation" class="mr-3" />
+            Zone de danger
+          </h2>
+          <p class="mb-4 text-sm text-[#5b7388]">
+            La suppression de votre compte est définitive. Vos rendez-vous, messages et accès associés
+            seront perdus.
+          </p>
+
+          @if (!showDeleteAccount()) {
+            <button
+              type="button"
+              class="w-full rounded-2xl border border-[#e8b4b4] bg-white px-5 py-3 text-sm font-semibold text-[#c0392b] transition hover:bg-[#fff5f5]"
+              (click)="showDeleteAccount.set(true)"
+            >
+              Supprimer mon compte
+            </button>
+          } @else {
+            <form [formGroup]="deleteAccountForm" (ngSubmit)="submitDeleteAccount()" class="space-y-4">
+              <div>
+                <label for="delete-password" class="mb-2 block text-sm font-semibold text-[#244766]">
+                  Mot de passe
+                </label>
+                <input
+                  id="delete-password"
+                  type="password"
+                  formControlName="password"
+                  autocomplete="current-password"
+                  class="w-full rounded-2xl border-2 border-[#f0d4d4] bg-white px-4 py-3 text-sm text-[#0d3358] outline-none transition focus:border-[#c0392b]"
+                />
+              </div>
+              <div>
+                <label for="delete-confirmation" class="mb-2 block text-sm font-semibold text-[#244766]">
+                  Tapez {{ deleteConfirmationLabel }} pour confirmer
+                </label>
+                <input
+                  id="delete-confirmation"
+                  type="text"
+                  formControlName="confirmation"
+                  class="w-full rounded-2xl border-2 border-[#f0d4d4] bg-white px-4 py-3 text-sm uppercase text-[#0d3358] outline-none transition focus:border-[#c0392b]"
+                />
+              </div>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <button
+                  type="submit"
+                  class="rounded-2xl bg-[#c0392b] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#a93226] disabled:opacity-50"
+                  [disabled]="isDeletingAccount()"
+                >
+                  Supprimer
+                </button>
+                <button
+                  type="button"
+                  class="rounded-2xl border border-[#dce7f3] bg-white px-5 py-3 text-sm font-semibold text-[#5b7388]"
+                  (click)="showDeleteAccount.set(false)"
+                >
+                  Annuler
+                </button>
+              </div>
+            </form>
+          }
+        </article>
+      }
+    </aside>
+  </div>
+}

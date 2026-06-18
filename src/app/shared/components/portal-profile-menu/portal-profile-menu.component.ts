@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, OnInit, output, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
@@ -11,10 +11,15 @@ import { AuthService } from '@core/services/auth/auth.service';
   imports: [FaIconComponent],
   templateUrl: './portal-profile-menu.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'relative block shrink-0',
+  },
 })
-export class PortalProfileMenuComponent {
+export class PortalProfileMenuComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly hostRef = inject(ElementRef<HTMLElement>);
 
   readonly user = input<UtilisateurDto | null>(null);
   readonly profileRoute = input.required<string>();
@@ -25,6 +30,10 @@ export class PortalProfileMenuComponent {
 
   protected readonly icons = icons;
   protected readonly isOpen = signal(false);
+  protected readonly hasSettingsRoute = computed(() => {
+    const route = this.settingsRoute().trim();
+    return route.length > 0 && route !== '#';
+  });
 
   protected readonly userInitials = computed(() => {
     const currentUser = this.user();
@@ -43,6 +52,22 @@ export class PortalProfileMenuComponent {
 
     return `${this.namePrefix()}${currentUser.prenom} ${currentUser.nom}`;
   });
+
+  ngOnInit(): void {
+    const onDocumentClick = (event: MouseEvent) => {
+      if (!this.isOpen()) {
+        return;
+      }
+
+      const target = event.target;
+      if (target instanceof Node && !this.hostRef.nativeElement.contains(target)) {
+        this.close();
+      }
+    };
+
+    document.addEventListener('click', onDocumentClick);
+    this.destroyRef.onDestroy(() => document.removeEventListener('click', onDocumentClick));
+  }
 
   protected toggleMenu(): void {
     this.isOpen.update((open) => {
@@ -72,9 +97,8 @@ export class PortalProfileMenuComponent {
 
   protected openSettings(): void {
     this.closeMenu();
-    const route = this.settingsRoute();
-    if (route && route !== '#') {
-      void this.router.navigateByUrl(route);
+    if (this.hasSettingsRoute()) {
+      void this.router.navigateByUrl(this.settingsRoute());
     }
   }
 

@@ -18,7 +18,6 @@ export const adminRoutes: Routes = [
         title: 'SmartCliniq+ | Administration',
         data: {
           pageTitle: 'Administration',
-          searchPlaceholder: 'Rechercher un utilisateur, une activité...',
         },
       },
       {
@@ -28,7 +27,6 @@ export const adminRoutes: Routes = [
         title: 'SmartCliniq+ | Activité',
         data: {
           pageTitle: 'Activité & journaux',
-          searchPlaceholder: 'Rechercher une requête, un utilisateur...',
         },
       },
       {
@@ -38,7 +36,15 @@ export const adminRoutes: Routes = [
         title: 'SmartCliniq+ | Mon profil',
         data: {
           pageTitle: 'Mon profil',
-          searchPlaceholder: 'Rechercher dans mon profil...',
+        },
+      },
+      {
+        path: 'parametres',
+        loadComponent: () =>
+          import('./pages/admin-settings/admin-settings.page').then((m) => m.AdminSettingsPage),
+        title: 'SmartCliniq+ | Paramètres',
+        data: {
+          pageTitle: 'Paramètres',
         },
       },
       {
@@ -50,7 +56,6 @@ export const adminRoutes: Routes = [
         title: 'SmartCliniq+ | Notifications',
         data: {
           pageTitle: 'Notifications',
-          searchPlaceholder: 'Rechercher une notification...',
         },
       },
     ],

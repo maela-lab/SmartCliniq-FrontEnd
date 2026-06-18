@@ -18,7 +18,6 @@ export const patientRoutes: Routes = [
         title: 'SmartCliniq+ | Mes rendez-vous',
         data: {
           pageTitle: 'Tableau de bord',
-          searchPlaceholder: 'Rechercher un rendez-vous, un médecin...',
         },
       },
       {
@@ -28,7 +27,15 @@ export const patientRoutes: Routes = [
         title: 'SmartCliniq+ | Mon profil',
         data: {
           pageTitle: 'Mon profil',
-          searchPlaceholder: 'Rechercher dans mon profil...',
+        },
+      },
+      {
+        path: 'parametres',
+        loadComponent: () =>
+          import('./pages/patient-settings/patient-settings.page').then((m) => m.PatientSettingsPage),
+        title: 'SmartCliniq+ | Paramètres',
+        data: {
+          pageTitle: 'Paramètres',
         },
       },
       {
@@ -40,7 +47,6 @@ export const patientRoutes: Routes = [
         title: 'SmartCliniq+ | Notifications',
         data: {
           pageTitle: 'Notifications',
-          searchPlaceholder: 'Rechercher une notification...',
         },
       },
       {
@@ -59,7 +65,6 @@ export const patientRoutes: Routes = [
         title: 'SmartCliniq+ | Contacter un médecin',
         data: {
           pageTitle: 'Contacter un médecin',
-          searchPlaceholder: 'Rechercher un médecin...',
         },
       },
       {
@@ -71,7 +76,6 @@ export const patientRoutes: Routes = [
         title: 'SmartCliniq+ | Messagerie',
         data: {
           pageTitle: 'Messagerie',
-          searchPlaceholder: 'Rechercher une conversation...',
         },
       },
       {
@@ -81,7 +85,6 @@ export const patientRoutes: Routes = [
         title: 'SmartCliniq+ | Mes médecins',
         data: {
           pageTitle: 'Mes médecins',
-          searchPlaceholder: 'Rechercher un médecin...',
         }
       },
       {
@@ -91,7 +94,6 @@ export const patientRoutes: Routes = [
         title: 'SmartCliniq+ | Dossier médical',
         data: {
           pageTitle: 'Dossier médical',
-          searchPlaceholder: 'Rechercher dans le dossier médical...',
         },
       },
     ],

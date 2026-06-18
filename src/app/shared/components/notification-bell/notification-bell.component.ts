@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   inject,
   input,
   OnInit,
@@ -22,6 +23,9 @@ import { NotificationDto } from '@core/models/notification.models';
   imports: [FaIconComponent, DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './notification-bell.component.html',
+  host: {
+    class: 'relative block shrink-0',
+  },
 })
 export class NotificationBellComponent implements OnInit {
   readonly notificationsPageUrl = input('/notifications');
@@ -30,6 +34,7 @@ export class NotificationBellComponent implements OnInit {
   private readonly notificationService = inject(NotificationService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly hostRef = inject(ElementRef<HTMLElement>);
 
   protected readonly icons = icons;
   protected readonly isOpen = signal(false);
@@ -39,6 +44,23 @@ export class NotificationBellComponent implements OnInit {
 
   ngOnInit(): void {
     this.notificationService.init();
+    this.registerOutsideClickHandler();
+  }
+
+  private registerOutsideClickHandler(): void {
+    const onDocumentClick = (event: MouseEvent) => {
+      if (!this.isOpen()) {
+        return;
+      }
+
+      const target = event.target;
+      if (target instanceof Node && !this.hostRef.nativeElement.contains(target)) {
+        this.closeDropdown();
+      }
+    };
+
+    document.addEventListener('click', onDocumentClick);
+    this.destroyRef.onDestroy(() => document.removeEventListener('click', onDocumentClick));
   }
 
   protected badgeLabel(): string {

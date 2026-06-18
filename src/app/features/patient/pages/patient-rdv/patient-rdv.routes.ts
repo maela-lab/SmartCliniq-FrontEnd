@@ -8,7 +8,6 @@ export const patientRdvRoutes: Routes = [
     title: 'SmartCliniq+ | Mes rendez-vous',
     data: {
       pageTitle: 'Mes rendez-vous',
-      searchPlaceholder: 'Rechercher un rendez-vous, un médecin...',
     },
   },
   {
@@ -54,7 +53,6 @@ export const patientRdvRoutes: Routes = [
     title: 'SmartCliniq+ | Reporter un rendez-vous',
     data: {
       pageTitle: 'Reporter un rendez-vous',
-      searchPlaceholder: 'Rechercher un rendez-vous...',
     },
   },
 ];

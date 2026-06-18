@@ -18,7 +18,6 @@ export const medecinRoutes: Routes = [
         title: 'SmartCliniq+ | Tableau de bord',
         data: {
           pageTitle: 'Tableau de bord',
-          searchPlaceholder: 'Rechercher un patient, un rendez-vous...',
         },
       },
       {
@@ -28,7 +27,15 @@ export const medecinRoutes: Routes = [
         title: 'SmartCliniq+ | Mon profil',
         data: {
           pageTitle: 'Mon profil',
-          searchPlaceholder: 'Rechercher dans mon profil...',
+        },
+      },
+      {
+        path: 'parametres',
+        loadComponent: () =>
+          import('./pages/medecin-settings/medecin-settings.page').then((m) => m.MedecinSettingsPage),
+        title: 'SmartCliniq+ | Paramètres',
+        data: {
+          pageTitle: 'Paramètres',
         },
       },
       {
@@ -40,7 +47,6 @@ export const medecinRoutes: Routes = [
         title: 'SmartCliniq+ | Messagerie',
         data: {
           pageTitle: 'Messagerie',
-          searchPlaceholder: 'Rechercher une conversation, un patient...',
         },
       },
       {
@@ -52,7 +58,6 @@ export const medecinRoutes: Routes = [
         title: 'SmartCliniq+ | Notifications',
         data: {
           pageTitle: 'Notifications',
-          searchPlaceholder: 'Rechercher une notification...',
         }
       },
       {
@@ -64,7 +69,6 @@ export const medecinRoutes: Routes = [
         title: 'SmartCliniq+ | Mes patients',
         data: {
           pageTitle: 'Mes patients',
-          searchPlaceholder: 'Rechercher un patient...',
         },
       },
       {
@@ -76,7 +80,6 @@ export const medecinRoutes: Routes = [
         title: 'SmartCliniq+ | Dossier patient',
         data: {
           pageTitle: 'Dossier patient',
-          searchPlaceholder: 'Rechercher dans le dossier...',
         },
       },
       {
@@ -86,7 +89,6 @@ export const medecinRoutes: Routes = [
         title: 'SmartCliniq+ | Mon agenda',
         data: {
           pageTitle: 'Mon agenda',
-          searchPlaceholder: 'Rechercher un patient, un rendez-vous...',
         },
       },
       {
@@ -98,7 +100,6 @@ export const medecinRoutes: Routes = [
         title: 'SmartCliniq+ | Mes disponibilités',
         data: {
           pageTitle: 'Mes disponibilités',
-          searchPlaceholder: 'Rechercher dans mes disponibilités...',
         },
       },
     ],

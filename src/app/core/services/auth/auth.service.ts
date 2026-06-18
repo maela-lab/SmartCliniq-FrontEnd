@@ -263,6 +263,28 @@ export class AuthService {
     }
   }
 
+  getRoleProfileRoute(role: UserRole): string {
+    switch (role) {
+      case UserRole.Patient:
+        return '/portail/patient/profil';
+      case UserRole.Medecin:
+        return '/portail/medecin/profil';
+      case UserRole.Admin:
+        return '/portail/admin/profil';
+    }
+  }
+
+  getRoleSettingsRoute(role: UserRole): string {
+    switch (role) {
+      case UserRole.Patient:
+        return '/portail/patient/parametres';
+      case UserRole.Medecin:
+        return '/portail/medecin/parametres';
+      case UserRole.Admin:
+        return '/portail/admin/parametres';
+    }
+  }
+
   isPortalMismatchError(error: unknown): error is AuthPortalMismatchError {
     return error instanceof AuthPortalMismatchError;
   }

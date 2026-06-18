@@ -1,21 +1,7 @@
 <header
-  class="z-20 grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-[#e8eef5] bg-white px-4 md:h-16 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-4 md:px-6"
+  class="z-20 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#e8eef5] bg-white px-4 md:h-16 md:px-6"
 >
   <h1 class="shrink-0 text-lg font-bold whitespace-nowrap text-[#0d3358] md:text-xl lg:text-2xl">{{ pageTitle() }}</h1>
-
-  <div class="relative mx-auto hidden w-full max-w-xl justify-self-center px-2 md:block">
-    <fa-icon
-      [icon]="icons.magnifyingGlass"
-      class="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-[#5b7388]"
-    />
-    <label for="medecin-search" class="sr-only">Rechercher</label>
-    <input
-      id="medecin-search"
-      type="search"
-      [placeholder]="searchPlaceholder()"
-      class="w-full rounded-full border border-[#dce7f3] bg-[#f7fbff] py-2.5 pl-11 pr-4 text-sm text-[#0d3358] outline-none focus:border-[#2a8df6] focus:ring-2 focus:ring-[#2a8df64d]"
-    />
-  </div>
 
   <div class="relative flex shrink-0 items-center gap-2 rounded-full px-2 py-1.5">
     <app-notification-bell
@@ -26,6 +12,7 @@
     <app-portal-profile-menu
       [user]="user()"
       profileRoute="/portail/medecin/profil"
+      settingsRoute="/portail/medecin/parametres"
       namePrefix="Dr "
       roleLabel="Médecin"
       (menuOpenChange)="onProfileMenuOpenChange($event)"

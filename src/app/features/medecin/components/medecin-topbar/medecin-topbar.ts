@@ -1,10 +1,8 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { filter } from 'rxjs';
 
-import { icons } from '@core/icons/fontawesome.icons';
 import { UtilisateurDto } from '@core/models/auth.models';
 import { AuthService } from '@core/services/auth/auth.service';
 import { NotificationBellComponent } from '@shared/components/notification-bell/notification-bell.component';
@@ -13,7 +11,7 @@ import { readRouteDataFromRouter } from '@shared/utils/portal-route.util';
 
 @Component({
   selector: 'app-medecin-topbar',
-  imports: [FaIconComponent, PortalProfileMenuComponent, NotificationBellComponent],
+  imports: [PortalProfileMenuComponent, NotificationBellComponent],
   templateUrl: './medecin-topbar.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -26,12 +24,9 @@ export class MedecinTopbar {
   private readonly router = inject(Router);
 
   private readonly defaultPageTitle = 'Mon agenda';
-  private readonly defaultSearchPlaceholder = 'Rechercher un patient, un rendez-vous...';
 
-  protected readonly icons = icons;
   protected readonly user = signal<UtilisateurDto | null>(this.authService.getCurrentUser());
   protected readonly pageTitle = signal(this.defaultPageTitle);
-  protected readonly searchPlaceholder = signal(this.defaultSearchPlaceholder);
   private readonly profileMenu = viewChild(PortalProfileMenuComponent);
   private readonly notificationBell = viewChild(NotificationBellComponent);
 
@@ -67,8 +62,5 @@ export class MedecinTopbar {
 
   private syncRouteMeta(): void {
     this.pageTitle.set(readRouteDataFromRouter(this.router, 'pageTitle', this.defaultPageTitle));
-    this.searchPlaceholder.set(
-      readRouteDataFromRouter(this.router, 'searchPlaceholder', this.defaultSearchPlaceholder),
-    );
   }
 }
