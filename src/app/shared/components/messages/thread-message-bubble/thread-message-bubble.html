@@ -29,52 +29,94 @@
           </button>
         </div>
       }
-      <time
-        class="mt-1.5 block text-[10px] font-medium text-[#8aa3b8]"
-        [dateTime]="message().sentAt.toISOString()"
-      >
-        {{ message().sentAt | date: 'HH:mm' }}
-      </time>
-    </article>
-  </div>
-} @else {
-  <div class="flex justify-end">
-    <article class="max-w-[min(100%,22rem)] rounded-2xl rounded-br-md bg-[#dbeafe] px-4 py-3">
-      @if (message().content.trim()) {
-        <p class="text-sm leading-relaxed break-words whitespace-pre-wrap text-[#0d3358]">{{ message().content }}</p>
-      }
-      @if (message().attachment; as attachment) {
-        <div [class.mt-2]="message().content.trim()">
-          @if (imagePreviewUrl(); as previewUrl) {
-            <img
-              [src]="previewUrl"
-              [alt]="attachment.fileName"
-              class="max-h-48 max-w-full rounded-xl object-cover"
-            />
-          }
-          <button
-            type="button"
-            class="mt-1.5 flex w-full items-center gap-2 rounded-xl bg-white/60 px-3 py-2 text-left text-xs font-semibold text-[#0a4f8c] transition hover:bg-white/80"
-            (click)="downloadAttachment()"
-          >
-            <fa-icon [icon]="icons.paperclip" class="text-sm" />
-            <span class="truncate">{{ attachment.fileName }}</span>
-          </button>
-        </div>
-      }
-      <div class="mt-1.5 flex items-center justify-end gap-1.5">
+      <div class="mt-1.5 flex items-center gap-2">
         <time
           class="text-[10px] font-medium text-[#8aa3b8]"
           [dateTime]="message().sentAt.toISOString()"
         >
           {{ message().sentAt | date: 'HH:mm' }}
         </time>
-        @if (message().direction === 'outgoing') {
-          @if (message().isRead) {
-            <fa-icon [icon]="icons.checkDouble" class="text-[10px] text-[#2a8df6]" />
-          } @else {
-            <fa-icon [icon]="icons.check" class="text-[10px] text-[#8aa3b8]" />
-          }
+        @if (message().editedAt) {
+          <span class="text-[10px] italic text-[#8aa3b8]">modifié</span>
+        }
+      </div>
+    </article>
+  </div>
+} @else {
+  <div class="flex justify-end">
+    <article class="max-w-[min(100%,22rem)] rounded-2xl rounded-br-md bg-[#dbeafe] px-4 py-3">
+      @if (isEditing()) {
+        <textarea
+          rows="3"
+          class="w-full resize-none rounded-xl border border-[#b3cfe8] bg-white px-3 py-2 text-sm text-[#0d3358] outline-none focus:border-[#2a8df6]"
+          [ngModel]="editContent()"
+          (ngModelChange)="editContent.set($event)"
+        ></textarea>
+        <div class="mt-2 flex justify-end gap-2">
+          <button
+            type="button"
+            class="rounded-lg px-3 py-1.5 text-xs font-semibold text-[#5b7388] hover:bg-white/60"
+            (click)="cancelEdit()"
+          >
+            Annuler
+          </button>
+          <button
+            type="button"
+            class="rounded-lg bg-[#0d3358] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+            [disabled]="isSaving() || !editContent().trim()"
+            (click)="saveEdit()"
+          >
+            Enregistrer
+          </button>
+        </div>
+      } @else {
+        @if (message().content.trim()) {
+          <p class="text-sm leading-relaxed break-words whitespace-pre-wrap text-[#0d3358]">{{ message().content }}</p>
+        }
+        @if (message().attachment; as attachment) {
+          <div [class.mt-2]="message().content.trim()">
+            @if (imagePreviewUrl(); as previewUrl) {
+              <img
+                [src]="previewUrl"
+                [alt]="attachment.fileName"
+                class="max-h-48 max-w-full rounded-xl object-cover"
+              />
+            }
+            <button
+              type="button"
+              class="mt-1.5 flex w-full items-center gap-2 rounded-xl bg-white/60 px-3 py-2 text-left text-xs font-semibold text-[#0a4f8c] transition hover:bg-white/80"
+              (click)="downloadAttachment()"
+            >
+              <fa-icon [icon]="icons.paperclip" class="text-sm" />
+              <span class="truncate">{{ attachment.fileName }}</span>
+            </button>
+          </div>
+        }
+      }
+      <div class="mt-1.5 flex items-center justify-end gap-1.5">
+        @if (!isEditing() && message().isEditable) {
+          <button
+            type="button"
+            class="rounded p-1 text-[#5b7388] transition hover:bg-white/50 hover:text-[#0d3358]"
+            aria-label="Modifier le message"
+            (click)="startEdit()"
+          >
+            <fa-icon [icon]="icons.pencil" class="text-[10px]" />
+          </button>
+        }
+        <time
+          class="text-[10px] font-medium text-[#8aa3b8]"
+          [dateTime]="message().sentAt.toISOString()"
+        >
+          {{ message().sentAt | date: 'HH:mm' }}
+        </time>
+        @if (message().editedAt) {
+          <span class="text-[10px] italic text-[#8aa3b8]">modifié</span>
+        }
+        @if (message().isRead) {
+          <fa-icon [icon]="icons.checkDouble" class="text-[10px] text-[#2a8df6]" />
+        } @else {
+          <fa-icon [icon]="icons.check" class="text-[10px] text-[#8aa3b8]" />
         }
       </div>
     </article>

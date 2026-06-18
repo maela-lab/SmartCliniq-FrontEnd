@@ -42,6 +42,10 @@
       </div>
     }
 
+    @if (currentContact.note) {
+      <p class="mt-3 shrink-0 text-sm leading-relaxed text-[#5a7a94]">{{ currentContact.note }}</p>
+    }
+
     @if (currentContact.upcomingAppointment; as appointment) {
       <section class="mt-4 shrink-0">
         <h3 class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#8aa3b8]">
@@ -51,6 +55,11 @@
           <p class="text-sm font-semibold text-[#0d3358]">
             {{ appointment.startsAt | date: 'dd/MM/yyyy · HH:mm' }}
           </p>
+          @if (appointment.status === 'pending') {
+            <p class="mt-1 text-xs text-amber-600">En attente de confirmation</p>
+          } @else if (appointment.status === 'confirmed') {
+            <p class="mt-1 text-xs text-emerald-600">Confirmé</p>
+          }
           @if (appointment.location) {
             <p class="mt-1 text-xs text-[#8aa3b8]">{{ appointment.location }}</p>
           }

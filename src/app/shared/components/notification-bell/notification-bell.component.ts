@@ -15,7 +15,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 import { icons } from '@core/icons/fontawesome.icons';
 import { NotificationService } from '@core/services/notification/notification.service';
-import { NotificationDto } from '@shared/models/notification.models';
+import { NotificationDto } from '@core/models/notification.models';
 
 @Component({
   selector: 'app-notification-bell',

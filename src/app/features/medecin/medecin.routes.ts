@@ -15,9 +15,9 @@ export const medecinRoutes: Routes = [
         path: '',
         loadComponent: () =>
           import('./pages/medecin-dashboard/medecin-dashboard.page').then((m) => m.MedecinDashboardPage),
-        title: 'SmartCliniq+ | Mon agenda',
+        title: 'SmartCliniq+ | Tableau de bord',
         data: {
-          pageTitle: 'Mon agenda',
+          pageTitle: 'Tableau de bord',
           searchPlaceholder: 'Rechercher un patient, un rendez-vous...',
         },
       },
@@ -54,6 +54,40 @@ export const medecinRoutes: Routes = [
           pageTitle: 'Notifications',
           searchPlaceholder: 'Rechercher une notification...',
         }
+      },
+      {
+        path: 'patients',
+        loadComponent: () =>
+          import('./pages/medecin-patients/medecin-patients.page').then(
+            (m) => m.MedecinPatientsPage,
+          ),
+        title: 'SmartCliniq+ | Mes patients',
+        data: {
+          pageTitle: 'Mes patients',
+          searchPlaceholder: 'Rechercher un patient...',
+        },
+      },
+      {
+        path: 'dossier/:patientId',
+        loadComponent: () =>
+          import('./pages/medecin-dossier/medecin-dossier.page').then(
+            (m) => m.MedecinDossierPage,
+          ),
+        title: 'SmartCliniq+ | Dossier patient',
+        data: {
+          pageTitle: 'Dossier patient',
+          searchPlaceholder: 'Rechercher dans le dossier...',
+        },
+      },
+      {
+        path: 'rendez-vous',
+        loadComponent: () =>
+          import('./pages/medecin-rdv/medecin-rdv.page').then((m) => m.MedecinRdvPage),
+        title: 'SmartCliniq+ | Mon agenda',
+        data: {
+          pageTitle: 'Mon agenda',
+          searchPlaceholder: 'Rechercher un patient, un rendez-vous...',
+        },
       },
       {
         path: 'disponibilites',

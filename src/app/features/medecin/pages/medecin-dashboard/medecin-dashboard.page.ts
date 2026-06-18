@@ -8,7 +8,8 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 import { icons } from '@core/icons/fontawesome.icons';
@@ -19,13 +20,12 @@ import {
   RDV_STATUS_LABELS,
   RendezVousDto,
   RendezVousStatus,
-} from '@shared/models/rdv.models';
-
-type FilterTab = 'all' | 'pending' | 'confirmed' | 'completed' | 'cancelled';
+} from '@core/models/rdv.models';
+import { formatRdvDate, formatRdvTime } from '@shared/utils/rdv.utils';
 
 @Component({
   selector: 'app-medecin-dashboard-page',
-  imports: [FaIconComponent, ReactiveFormsModule],
+  imports: [DatePipe, FaIconComponent, RouterLink],
   templateUrl: './medecin-dashboard.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -35,119 +35,68 @@ export class MedecinDashboardPage implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly icons = icons;
-  protected readonly RDV_STATUS_LABELS = RDV_STATUS_LABELS;
-  protected readonly RDV_STATUS_COLORS = RDV_STATUS_COLORS;
+  protected readonly formatDate = formatRdvDate;
+  protected readonly formatTime = formatRdvTime;
 
-  // --- User ---
   protected readonly user = signal(this.authService.getCurrentUser());
-
-  // --- State ---
-  protected readonly isLoading = signal(false);
-  protected readonly isActionPending = signal<string | null>(null); // holds rdv.id when accepting/refusing
+  protected readonly isLoading = signal(true);
+  protected readonly isActionPending = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly successMessage = signal<string | null>(null);
-
-  // --- Data ---
   protected readonly allRdvs = signal<RendezVousDto[]>([]);
-  protected readonly searchQuery = signal('');
-  protected readonly activeTab = signal<'agenda' | 'requests'>('agenda');
-  protected readonly statusFilter = signal<FilterTab>('all');
 
-  // --- Computed ---
-  protected readonly pendingRequests = computed(() =>
-    this.allRdvs().filter((r) => r.status === 'pending'),
-  );
-
-  protected readonly confirmedRdvs = computed(() =>
-    this.allRdvs().filter((r) => r.status === 'confirmed'),
-  );
-
-  protected readonly filteredRdvs = computed(() => {
-    const query = this.searchQuery().toLowerCase();
-    const filter = this.statusFilter();
-    
-    return this.allRdvs().filter((rdv) => {
-      const matchesSearch =
-        !query ||
-        rdv.motif.toLowerCase().includes(query) ||
-        rdv.patient?.nom.toLowerCase().includes(query) ||
-        rdv.patient?.prenom.toLowerCase().includes(query) ||
-        rdv.patient?.email.toLowerCase().includes(query);
-      
-      const matchesFilter = filter === 'all' || rdv.status === filter;
-      return matchesSearch && matchesFilter;
-    });
+  protected readonly todayLabel = new Date().toLocaleDateString('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
   });
 
-  protected readonly groupedConfirmedRdvs = computed(() => {
-    const list = this.confirmedRdvs();
-    const query = this.searchQuery().toLowerCase();
-    
-    // Filter list by patient search
-    const filtered = list.filter((rdv) => {
-      return (
-        !query ||
-        rdv.motif.toLowerCase().includes(query) ||
-        rdv.patient?.nom.toLowerCase().includes(query) ||
-        rdv.patient?.prenom.toLowerCase().includes(query)
-      );
-    });
+  protected readonly pendingCount = computed(
+    () => this.allRdvs().filter((r) => r.status === 'pending').length,
+  );
+  protected readonly confirmedCount = computed(
+    () => this.allRdvs().filter((r) => r.status === 'confirmed').length,
+  );
+  protected readonly completedCount = computed(
+    () => this.allRdvs().filter((r) => r.status === 'completed').length,
+  );
+  protected readonly todayConfirmedCount = computed(() => {
+    const today = this.todayKey();
+    return this.allRdvs().filter(
+      (r) => r.status === 'confirmed' && r.creneau?.date_creneau === today,
+    ).length;
+  });
 
-    const groups: Record<string, RendezVousDto[]> = {};
-    for (const rdv of filtered) {
-      if (rdv.creneau) {
-        const dateKey = rdv.creneau.date_creneau;
-        if (!groups[dateKey]) {
-          groups[dateKey] = [];
+  protected readonly latestPendingRequests = computed(() =>
+    [...this.allRdvs()]
+      .filter((r) => r.status === 'pending')
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .slice(0, 5),
+  );
+
+  protected readonly upcomingConsultations = computed(() => {
+    const today = this.todayKey();
+    return [...this.allRdvs()]
+      .filter(
+        (r) =>
+          r.status === 'confirmed' &&
+          r.creneau &&
+          r.creneau.date_creneau >= today,
+      )
+      .sort((a, b) => {
+        const dateCompare = (a.creneau?.date_creneau ?? '').localeCompare(
+          b.creneau?.date_creneau ?? '',
+        );
+        if (dateCompare !== 0) {
+          return dateCompare;
         }
-        groups[dateKey].push(rdv);
-      }
-    }
-
-    return Object.entries(groups)
-      .map(([date, items]) => ({
-        date,
-        items: items.sort((a, b) => {
-          const timeA = a.creneau?.heure_debut ?? '';
-          const timeB = b.creneau?.heure_debut ?? '';
-          return timeA.localeCompare(timeB);
-        }),
-      }))
-      .sort((a, b) => a.date.localeCompare(b.date));
+        return (a.creneau?.heure_debut ?? '').localeCompare(b.creneau?.heure_debut ?? '');
+      })
+      .slice(0, 4);
   });
 
   ngOnInit(): void {
     this.loadAppointments();
-  }
-
-  protected setTab(tab: 'agenda' | 'requests'): void {
-    this.activeTab.set(tab);
-    this.error.set(null);
-    this.successMessage.set(null);
-  }
-
-  protected setFilter(filter: FilterTab): void {
-    this.statusFilter.set(filter);
-  }
-
-  protected onSearchChange(event: Event): void {
-    this.searchQuery.set((event.target as HTMLInputElement).value);
-  }
-
-  protected acceptRdv(rdv: RendezVousDto): void {
-    this.updateStatus(rdv.id, 'confirmed', 'Rendez-vous accepté avec succès !');
-  }
-
-  protected refuseRdv(rdv: RendezVousDto): void {
-    this.updateStatus(rdv.id, 'refused', 'Rendez-vous refusé.');
-  }
-
-  protected completeRdv(rdv: RendezVousDto): void {
-    this.updateStatus(rdv.id, 'completed', 'Consultation marquée comme terminée.');
-  }
-
-  protected cancelRdv(rdv: RendezVousDto): void {
-    this.updateStatus(rdv.id, 'cancelled', 'Rendez-vous annulé.');
   }
 
   protected getStatusLabel(status: RendezVousStatus): string {
@@ -158,21 +107,39 @@ export class MedecinDashboardPage implements OnInit {
     return RDV_STATUS_COLORS[status] ?? '#6b7280';
   }
 
-  protected formatDate(dateStr: string): string {
-    return new Date(dateStr).toLocaleDateString('fr-FR', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    });
+  protected patientInitials(rdv: RendezVousDto): string {
+    const prenom = rdv.patient?.prenom ?? '?';
+    const nom = rdv.patient?.nom ?? '?';
+    return `${prenom.charAt(0)}${nom.charAt(0)}`.toUpperCase();
   }
 
-  protected formatTime(time: string): string {
-    return time.substring(0, 5);
+  protected relativeRequestTime(createdAt: string): string {
+    const diffMs = Date.now() - new Date(createdAt).getTime();
+    const minutes = Math.max(1, Math.round(diffMs / 60_000));
+
+    if (minutes < 60) {
+      return `Il y a ${minutes} min`;
+    }
+
+    const hours = Math.round(minutes / 60);
+    if (hours < 24) {
+      return `Il y a ${hours} h`;
+    }
+
+    const days = Math.round(hours / 24);
+    return `Il y a ${days} j`;
   }
 
-  protected countByStatus(status: RendezVousStatus): number {
-    return this.allRdvs().filter((r) => r.status === status).length;
+  protected isToday(dateStr: string | undefined): boolean {
+    return dateStr === this.todayKey();
+  }
+
+  protected acceptRdv(rdv: RendezVousDto): void {
+    this.updateStatus(rdv.id, 'confirmed', 'Demande acceptée.');
+  }
+
+  protected refuseRdv(rdv: RendezVousDto): void {
+    this.updateStatus(rdv.id, 'refused', 'Demande refusée.');
   }
 
   private loadAppointments(): void {
@@ -185,10 +152,7 @@ export class MedecinDashboardPage implements OnInit {
           this.allRdvs.set(res.rendez_vous ?? []);
           this.isLoading.set(false);
         },
-        error: (err: Error) => {
-          this.error.set(err.message);
-          this.isLoading.set(false);
-        },
+        error: () => this.isLoading.set(false),
       });
   }
 
@@ -214,5 +178,13 @@ export class MedecinDashboardPage implements OnInit {
           this.isActionPending.set(null);
         },
       });
+  }
+
+  private todayKey(): string {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 }

@@ -2,7 +2,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { LOG_ACTION_LABELS, RequestLogDto } from '@shared/models/log.models';
+import { LOG_ACTION_LABELS, RequestLogDto } from '@core/models/log.models';
 
 @Component({
   selector: 'app-logs-table',

@@ -17,6 +17,7 @@ export enum WsEventType {
   Unsubscribe = 'unsubscribe',
   MessageNew = 'message.new',
   MessageRead = 'message.read',
+  MessageUpdated = 'message.updated',
   Notification = 'notification',
   RdvUpdated = 'rdv.updated',
 }

@@ -10,7 +10,7 @@ import {
   NotificationDto,
   NotificationListResponse,
   NotificationUnreadCountResponse,
-} from '@shared/models/notification.models';
+} from '@core/models/notification.models';
 import { environment } from '@environments/environment';
 
 @Injectable({

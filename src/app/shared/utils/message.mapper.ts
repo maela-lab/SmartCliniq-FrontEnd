@@ -63,6 +63,15 @@ export function mapContactDetailsToConversation(dto: ContactDetailsDto): Convers
         ? 'Médecin'
         : 'Patient';
 
+  const upcomingAppointment = dto.upcoming_appointment
+    ? {
+        id: dto.upcoming_appointment.id,
+        startsAt: new Date(dto.upcoming_appointment.starts_at),
+        status: mapRdvStatus(dto.upcoming_appointment.status),
+        location: dto.upcoming_appointment.motif ?? undefined,
+      }
+    : null;
+
   return {
     id: dto.id,
     discussionId: dto.discussion_id ?? undefined,
@@ -76,6 +85,8 @@ export function mapContactDetailsToConversation(dto: ContactDetailsDto): Convers
     unreadCount: 0,
     notificationsEnabled: true,
     avatarUrl: null,
+    upcomingAppointment,
+    note: dto.description ?? undefined,
     contactDetails: {
       email: dto.email,
       phone: dto.telephone,
@@ -86,12 +97,26 @@ export function mapContactDetailsToConversation(dto: ContactDetailsDto): Convers
   };
 }
 
+function mapRdvStatus(
+  status: string,
+): 'confirmed' | 'pending' | 'cancelled' {
+  if (status === 'confirmed' || status === 'completed') {
+    return 'confirmed';
+  }
+  if (status === 'cancelled' || status === 'refused') {
+    return 'cancelled';
+  }
+  return 'pending';
+}
+
 export function mapThreadMessageToUi(dto: ThreadMessageDto): ThreadMessage {
   return {
     id: dto.id,
     conversationId: dto.discussion_id,
     content: dto.content,
     sentAt: new Date(dto.date_envoi),
+    editedAt: dto.edited_at ? new Date(dto.edited_at) : null,
+    isEditable: dto.is_editable ?? false,
     direction: dto.is_mine ? 'outgoing' : 'incoming',
     isRead: dto.lu,
     attachment: mapAttachmentFromDto(dto),
@@ -107,6 +132,8 @@ export function mapMessageDtoToUi(
     conversationId: dto.discussion_id,
     content: dto.content,
     sentAt: new Date(dto.date_envoi),
+    editedAt: dto.edited_at ? new Date(dto.edited_at) : null,
+    isEditable: dto.is_editable ?? direction === 'outgoing',
     direction,
     isRead: dto.lu,
     attachment: mapAttachmentFromDto(dto),

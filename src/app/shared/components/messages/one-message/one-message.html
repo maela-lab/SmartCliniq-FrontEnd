@@ -47,7 +47,7 @@
         [class.font-semibold]="contact().unreadCount > 0"
         [class.text-[#0d3358]]="contact().unreadCount > 0"
       >
-        {{ contact().lastMessagePreview }}
+        {{ contact().lastMessagePreview || 'Aucun message' }}
       </span>
 
       @if (contact().lastMessageDirection === 'outgoing') {

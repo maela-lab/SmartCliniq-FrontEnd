@@ -22,7 +22,7 @@ import {
   NotificationDto,
   NotificationFilter,
   NotificationType,
-} from '@shared/models/notification.models';
+} from '@core/models/notification.models';
 
 interface NotificationGroup {
   label: string;

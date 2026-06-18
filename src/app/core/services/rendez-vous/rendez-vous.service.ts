@@ -4,12 +4,12 @@ import { Observable, catchError, map, throwError } from 'rxjs';
 
 import {
   CreateRendezVousRequest,
-  CreneauListResponse,
+  MedecinDto,
   MedecinListResponse,
   RendezVousDto,
   RendezVousListResponse,
   RendezVousStatus,
-} from '@shared/models/rdv.models';
+} from '@core/models/rdv.models';
 import { environment } from '@environments/environment';
 
 @Injectable({
@@ -31,32 +31,47 @@ export class RendezVousService {
             id: rdv.uuid,
           })),
         })),
-        catchError(this.handleError)
+        catchError(this.handleError),
       );
-  }
-
-  /** Récupère les créneaux disponibles d'un médecin */
-  getMedecinCreneaux(medecinId: string, onlyAvailable = true): Observable<CreneauListResponse> {
-    return this.http
-      .get<CreneauListResponse>(
-        `${this.baseUrl}/creneaux/medecin/${medecinId}?only_available=${onlyAvailable}`,
-      )
-      .pipe(catchError(this.handleError));
   }
 
   /** Récupère la liste de tous les médecins */
   getMedecins(): Observable<MedecinListResponse> {
     return this.http
-      .get<MedecinListResponse>(`${this.baseUrl}/auth/medecins`)
+      .get<MedecinDto[]>(`${this.baseUrl}/medecin-patient/medecin-list`)
+      .pipe(
+        map((medecins) => ({ medecins: medecins ?? [] })),
+        catchError(this.handleError),
+      );
+  }
+
+  /** Détail d'un rendez-vous */
+  getRendezVous(rdvId: string): Observable<RendezVousDto> {
+    return this.http
+      .get<RendezVousDto>(`${this.baseUrl}/rendez-vous/${rdvId}`)
+      .pipe(
+        map((rdv) => ({ ...rdv, id: rdv.uuid })),
+        catchError(this.handleError),
+      );
+  }
+
+  /** Détail d'un médecin */
+  getMedecinDetail(medecinId: string): Observable<MedecinDto> {
+    return this.http
+      .get<MedecinDto>(`${this.baseUrl}/medecin-patient/medecin-detail/${medecinId}`)
       .pipe(catchError(this.handleError));
   }
 
   /** Crée un nouveau rendez-vous */
   createRendezVous(data: CreateRendezVousRequest): Observable<RendezVousDto> {
-    const payload = {
+    const payload: Record<string, unknown> = {
       creneau_id: data.creneau_id,
       motif: data.motif,
     };
+    if (data.grant_dossier_access && data.dossier_access_type) {
+      payload['grant_dossier_access'] = true;
+      payload['dossier_access_type'] = data.dossier_access_type;
+    }
     return this.http
       .post<RendezVousDto>(`${this.baseUrl}/rendez-vous`, payload)
       .pipe(

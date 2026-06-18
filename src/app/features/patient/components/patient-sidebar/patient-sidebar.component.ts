@@ -23,7 +23,7 @@ export class PatientSidebarComponent {
     { label: 'RDV', icon: icons.calendarDays, route: '/portail/patient/rendez-vous', showOnMobile: true },
     { label: 'Messages', icon: icons.comment, route: '/portail/patient/messages', showOnMobile: true },
     { label: 'Dossier', icon: icons.stethoscope, route: '/portail/patient/dossier', showOnMobile: true },
-    { label: 'Medecins', icon: icons.userDoctor, route: '/portail/patient/medecins', showOnMobile: true },
+    //{ label: 'Medecins', icon: icons.userDoctor, route: '/portail/patient/medecins', showOnMobile: true },
     //{ label: 'Dossier', icon: icons.stethoscope, route: '/portail/patient/dossier', showOnMobile: true },
     { label: 'Ressources', icon: icons.book, showOnMobile: true },
   ];

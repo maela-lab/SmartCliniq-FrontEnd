@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  OnInit,
   computed,
   inject,
   signal,
@@ -10,88 +11,119 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { Subscription, finalize } from 'rxjs';
 
 import { icons } from '@core/icons/fontawesome.icons';
-import { AvailabilityService } from '../../services/availability.service';
-import { TimeSlot, AvailabilityFormData } from '../../models/availability.models';
+import { CreneauService } from '@core/services/creneau/creneau.service';
+import { CreneauDto } from '@core/models/rdv.models';
+import {
+  localTodayDateString,
+  suggestedNextSlotForDate,
+  toCreateCreneauPayload,
+  validateCreneauForm,
+} from '@shared/utils/creneau.utils';
 
 @Component({
   selector: 'app-medecin-availability-page',
   imports: [CommonModule, FormsModule, ReactiveFormsModule, FaIconComponent],
   templateUrl: './medecin-availability.page.html',
   styleUrl: './medecin-availability.page.css',
+  host: {
+    class: 'block h-full min-h-0',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MedecinAvailabilityPage {
-  private readonly availabilityService = inject(AvailabilityService);
+export class MedecinAvailabilityPage implements OnInit {
+  private readonly creneauService = inject(CreneauService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(FormBuilder);
 
-  protected readonly icons = icons;
+  private loadSubscription: Subscription | null = null;
+  private submitSubscription: Subscription | null = null;
 
-  // Signals for form state
+  protected readonly icons = icons;
+  protected readonly todayDate = localTodayDateString();
+
+  protected readonly creneaux = signal<CreneauDto[]>([]);
   protected readonly isFormOpen = signal(false);
   protected readonly isEditMode = signal(false);
   protected readonly editingSlotId = signal<string | null>(null);
-  protected readonly selectedDate = signal<string>(this.getTodayDateString());
+  protected readonly selectedDate = signal<string>(this.todayDate);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly successMessage = signal<string | null>(null);
+  protected readonly isLoading = signal(true);
+  protected readonly isSubmitting = signal(false);
 
-  // Form
   protected readonly form = this.fb.group({
-    date: [this.getTodayDateString(), Validators.required],
+    date: [this.todayDate, Validators.required],
     startTime: ['09:00', Validators.required],
     endTime: ['10:00', Validators.required],
   });
 
-  // Get slots
-  protected readonly slots = computed(() => this.availabilityService.slots());
-  protected readonly slotsByDate = computed(() => this.availabilityService.slotsByDate());
-
-  // Computed properties
-  protected readonly uniqueDates = computed(() => {
-    const slots = this.slots();
-    const dates = [...new Set(slots.map((s) => s.date))];
-    return dates.sort();
+  protected readonly slotsByDate = computed(() => {
+    const grouped: Record<string, CreneauDto[]> = {};
+    for (const slot of this.creneaux()) {
+      if (!grouped[slot.date_creneau]) {
+        grouped[slot.date_creneau] = [];
+      }
+      grouped[slot.date_creneau].push(slot);
+    }
+    return grouped;
   });
+
+  protected readonly uniqueDates = computed(() =>
+    [...new Set(this.creneaux().map((slot) => slot.date_creneau))].sort(),
+  );
 
   protected readonly slotsForSelectedDate = computed(() => {
-    const slots = this.slotsByDate()[this.selectedDate()];
-    return slots ? slots.sort((a, b) => a.startTime.localeCompare(b.startTime)) : [];
+    const slots = this.slotsByDate()[this.selectedDate()] ?? [];
+    return [...slots].sort((a, b) => a.heure_debut.localeCompare(b.heure_debut));
   });
 
-  protected readonly hasSlots = computed(() => this.slots().length > 0);
+  protected readonly hasSlots = computed(() => this.creneaux().length > 0);
 
   constructor() {
-    // Load initial slots
-    this.availabilityService
-      .loadTimeSlots()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe();
+    this.destroyRef.onDestroy(() => {
+      this.loadSubscription?.unsubscribe();
+      this.submitSubscription?.unsubscribe();
+    });
+  }
+
+  ngOnInit(): void {
+    this.loadCreneaux();
+    this.watchDateChanges();
+  }
+
+  protected openCreateForm(): void {
+    this.isEditMode.set(false);
+    this.editingSlotId.set(null);
+    this.isFormOpen.set(true);
+    this.resetCreateForm();
+    this.resetMessages();
   }
 
   protected toggleFormOpen(): void {
-    this.isFormOpen.update((v) => !v);
-    this.isEditMode.set(false);
-    this.editingSlotId.set(null);
-    this.form.reset({
-      date: this.getTodayDateString(),
-      startTime: '09:00',
-      endTime: '10:00',
-    });
-    this.clearMessages();
+    if (this.isFormOpen()) {
+      this.closeForm();
+      return;
+    }
+    this.openCreateForm();
   }
 
-  protected editSlot(slot: TimeSlot): void {
+  protected editSlot(slot: CreneauDto): void {
+    if (!slot.disponible) {
+      return;
+    }
+
     this.isEditMode.set(true);
     this.editingSlotId.set(slot.id);
     this.isFormOpen.set(true);
     this.form.patchValue({
-      date: slot.date,
-      startTime: slot.startTime,
-      endTime: slot.endTime,
+      date: slot.date_creneau,
+      startTime: slot.heure_debut,
+      endTime: slot.heure_fin,
     });
-    this.clearMessages();
+    this.resetMessages();
   }
 
   protected submitForm(): void {
@@ -100,64 +132,81 @@ export class MedecinAvailabilityPage {
       return;
     }
 
-    const formData: AvailabilityFormData = {
+    const formData = {
       date: this.form.get('date')!.value!,
       startTime: this.form.get('startTime')!.value!,
       endTime: this.form.get('endTime')!.value!,
     };
 
-    // Validate start time < end time
-    if (formData.startTime >= formData.endTime) {
-      this.errorMessage.set('L\'heure de fin doit être après l\'heure de début.');
+    const validationError = validateCreneauForm(
+      formData,
+      this.creneaux(),
+      this.isEditMode() ? this.editingSlotId() ?? undefined : undefined,
+    );
+    if (validationError) {
+      this.errorMessage.set(validationError);
       return;
     }
 
-    if (this.isEditMode()) {
-      const slotId = this.editingSlotId();
-      if (slotId) {
-        this.availabilityService
-          .updateTimeSlot(slotId, formData)
-          .pipe(takeUntilDestroyed(this.destroyRef))
-          .subscribe({
-            next: () => {
-              this.successMessage.set('Créneau mis à jour avec succès!');
-              this.closeForm();
-            },
-            error: (err) => {
-              this.errorMessage.set(err.message || 'Erreur lors de la mise à jour.');
-            },
+    const payload = toCreateCreneauPayload(formData);
+
+    this.submitSubscription?.unsubscribe();
+    this.isSubmitting.set(true);
+    this.resetMessages();
+
+    const request$ = this.isEditMode()
+      ? this.creneauService.update(this.editingSlotId()!, payload)
+      : this.creneauService.create(payload);
+
+    this.submitSubscription = request$
+      .pipe(finalize(() => this.isSubmitting.set(false)))
+      .subscribe({
+        next: (slot) => {
+          this.creneaux.update((current) => {
+            const withoutCurrent = current.filter((item) => item.id !== slot.id);
+            return [...withoutCurrent, slot].sort((a, b) => {
+              const dateCompare = a.date_creneau.localeCompare(b.date_creneau);
+              if (dateCompare !== 0) {
+                return dateCompare;
+              }
+              return a.heure_debut.localeCompare(b.heure_debut);
+            });
           });
-      }
-    } else {
-      this.availabilityService
-        .createTimeSlot(formData)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe({
-          next: () => {
-            this.successMessage.set('Créneau créé avec succès!');
-            this.closeForm();
-          },
-          error: (err) => {
-            this.errorMessage.set(err.message || 'Erreur lors de la création.');
-          },
-        });
-    }
+
+          this.successMessage.set(
+            this.isEditMode() ? 'Créneau mis à jour avec succès.' : 'Créneau créé avec succès.',
+          );
+          this.selectedDate.set(slot.date_creneau);
+          this.closeForm();
+          this.scheduleMessageClear();
+        },
+        error: (err: Error) => {
+          this.errorMessage.set(err.message || 'Une erreur est survenue.');
+        },
+      });
   }
 
-  protected deleteSlot(id: string): void {
-    if (confirm('Êtes-vous sûr de vouloir supprimer ce créneau?')) {
-      this.availabilityService
-        .deleteTimeSlot(id)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe({
-          next: () => {
-            this.successMessage.set('Créneau supprimé avec succès!');
-          },
-          error: (err) => {
-            this.errorMessage.set(err.message || 'Erreur lors de la suppression.');
-          },
-        });
+  protected deleteSlot(slot: CreneauDto): void {
+    if (!slot.disponible) {
+      return;
     }
+
+    if (!confirm('Êtes-vous sûr de vouloir supprimer ce créneau ?')) {
+      return;
+    }
+
+    this.resetMessages();
+    this.creneauService.delete(slot.id).subscribe({
+      next: () => {
+        this.creneaux.update((current) => current.filter((item) => item.id !== slot.id));
+        this.successMessage.set('Créneau supprimé avec succès.');
+        this.syncSelectedDate(this.creneaux());
+        this.scheduleMessageClear();
+      },
+      error: (err: Error) => {
+        this.errorMessage.set(err.message || 'Erreur lors de la suppression.');
+      },
+    });
   }
 
   protected selectDate(date: string): void {
@@ -168,27 +217,14 @@ export class MedecinAvailabilityPage {
     this.isFormOpen.set(false);
     this.isEditMode.set(false);
     this.editingSlotId.set(null);
-    this.form.reset({
-      date: this.getTodayDateString(),
-      startTime: '09:00',
-      endTime: '10:00',
-    });
   }
 
-  protected clearMessages(): void {
-    setTimeout(() => {
-      this.errorMessage.set(null);
-      this.successMessage.set(null);
-    }, 4000);
-  }
-
-  private getTodayDateString(): string {
-    const today = new Date();
-    return today.toISOString().split('T')[0];
+  protected slotStatusLabel(slot: CreneauDto): string {
+    return slot.disponible ? 'Disponible' : 'Réservé';
   }
 
   protected formatDate(dateString: string): string {
-    const date = new Date(dateString + 'T00:00:00');
+    const date = new Date(`${dateString}T00:00:00`);
     return date.toLocaleDateString('fr-FR', {
       weekday: 'long',
       day: 'numeric',
@@ -196,7 +232,79 @@ export class MedecinAvailabilityPage {
     });
   }
 
-  protected formatDateTime(date: string, time: string): string {
-    return `${time}`;
+  protected formatShortDate(dateString: string): string {
+    const date = new Date(`${dateString}T00:00:00`);
+    return date.toLocaleDateString('fr-FR', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    });
+  }
+
+  private watchDateChanges(): void {
+    this.form
+      .get('date')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((date) => {
+        if (!date || this.isEditMode() || !this.isFormOpen()) {
+          return;
+        }
+
+        const defaults = suggestedNextSlotForDate(date, this.creneaux());
+        this.form.patchValue(
+          { startTime: defaults.startTime, endTime: defaults.endTime },
+          { emitEvent: false },
+        );
+      });
+  }
+
+  private resetCreateForm(): void {
+    const date = this.selectedDate() || this.todayDate;
+    const defaults = suggestedNextSlotForDate(date, this.creneaux());
+    this.form.reset(defaults);
+  }
+
+  private loadCreneaux(showLoading = true): void {
+    if (showLoading) {
+      this.isLoading.set(true);
+    }
+
+    this.loadSubscription?.unsubscribe();
+    this.loadSubscription = this.creneauService
+      .listMine()
+      .pipe(finalize(() => this.isLoading.set(false)))
+      .subscribe({
+        next: (response) => {
+          const slots = response.creneaux ?? [];
+          this.creneaux.set(slots);
+          this.syncSelectedDate(slots);
+        },
+        error: (err: Error) => {
+          this.errorMessage.set(err.message || 'Erreur lors du chargement des créneaux.');
+        },
+      });
+  }
+
+  private syncSelectedDate(slots: CreneauDto[]): void {
+    if (slots.length === 0) {
+      this.selectedDate.set(this.todayDate);
+      return;
+    }
+
+    const dates = [...new Set(slots.map((slot) => slot.date_creneau))].sort();
+    const current = this.selectedDate();
+    if (!dates.includes(current)) {
+      const upcoming = dates.find((date) => date >= this.todayDate) ?? dates[dates.length - 1];
+      this.selectedDate.set(upcoming);
+    }
+  }
+
+  private resetMessages(): void {
+    this.errorMessage.set(null);
+    this.successMessage.set(null);
+  }
+
+  private scheduleMessageClear(): void {
+    setTimeout(() => this.resetMessages(), 4000);
   }
 }

@@ -2,11 +2,13 @@ export type RendezVousStatus = 'pending' | 'confirmed' | 'refused' | 'cancelled'
 
 export interface MedecinDto {
   id: string;
+  utilisateur_id: string;
   nom: string;
   prenom: string;
   specialite: string;
   numero_ordre: string;
   email?: string;
+  telephone?: string;
 }
 
 export interface MedecinListResponse {
@@ -26,6 +28,24 @@ export interface CreneauDto {
 export interface CreneauListResponse {
   medecin_id: string;
   creneaux: CreneauDto[];
+}
+
+export interface CreateCreneauRequest {
+  date_creneau: string;
+  heure_debut: string;
+  heure_fin: string;
+}
+
+export interface UpdateCreneauRequest {
+  date_creneau?: string;
+  heure_debut?: string;
+  heure_fin?: string;
+}
+
+export interface CreneauFormData {
+  date: string;
+  startTime: string;
+  endTime: string;
 }
 
 export interface RendezVousParticipantDto {
@@ -66,6 +86,8 @@ export interface CreateRendezVousRequest {
   creneau_id: string;
   medecin_id: string;
   motif: string;
+  grant_dossier_access?: boolean;
+  dossier_access_type?: 'lecture' | 'lecture_ecriture' | null;
 }
 
 export const RDV_STATUS_LABELS: Record<RendezVousStatus, string> = {

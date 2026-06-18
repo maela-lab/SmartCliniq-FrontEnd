@@ -42,6 +42,8 @@ export interface ThreadMessage {
   conversationId: string;
   content: string;
   sentAt: Date;
+  editedAt?: Date | null;
+  isEditable?: boolean;
   direction: 'incoming' | 'outgoing';
   isRead?: boolean;
   attachment?: MessageAttachment | null;

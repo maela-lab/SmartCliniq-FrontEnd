@@ -21,7 +21,7 @@ import {
   LogGranularity,
   RequestLogDto,
   RequestLogStatsPoint,
-} from '@shared/models/log.models';
+} from '@core/models/log.models';
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50, 100] as const;
 

@@ -40,6 +40,7 @@ export class AuthService {
     const body: LoginRequestDto = {
       email,
       mot_de_passe: motDePasse,
+      ...(expectedRole ? { expected_role: expectedRole } : {}),
     };
 
     return this.http.post<LoginResponseDto>(`${environment.API_URL}/auth/login`, body).pipe(
@@ -58,6 +59,7 @@ export class AuthService {
       email: context.email,
       verify_token: context.verifyToken,
       code: code.trim().toUpperCase(),
+      ...(context.expectedRole ? { expected_role: context.expectedRole } : {}),
     };
 
     return this.http.post<LoginResponseDto>(`${environment.API_URL}/auth/verify-two-factor`, body).pipe(
@@ -498,6 +500,11 @@ export class AuthService {
 
   private toAuthError(error: unknown): Error {
     if (error instanceof HttpErrorResponse) {
+      const portalMismatch = this.extractPortalMismatchError(error);
+      if (portalMismatch) {
+        return portalMismatch;
+      }
+
       const backendMessage = this.extractBackendErrorMessage(error);
 
       if (backendMessage) {
@@ -516,6 +523,35 @@ export class AuthService {
     }
 
     return new Error('Une erreur est survenue. Réessayez plus tard.');
+  }
+
+  private extractPortalMismatchError(error: HttpErrorResponse): AuthPortalMismatchError | null {
+    const body = error.error;
+    if (typeof body !== 'object' || body === null || !('detail' in body)) {
+      return null;
+    }
+
+    const detail = (body as { detail: unknown }).detail;
+    if (typeof detail !== 'object' || detail === null) {
+      return null;
+    }
+
+    const payload = detail as { code?: unknown; role?: unknown; message?: unknown };
+    if (payload.code !== 'portal_mismatch') {
+      return null;
+    }
+
+    const role = this.parseExpectedRole(payload.role);
+    if (!role) {
+      return null;
+    }
+
+    const message =
+      typeof payload.message === 'string' && payload.message.trim()
+        ? payload.message
+        : this.getPortalMismatchMessage(role);
+
+    return new AuthPortalMismatchError(role, message);
   }
 
   private extractBackendErrorMessage(error: HttpErrorResponse): string | null {

@@ -92,6 +92,18 @@ export class MessageService {
       .pipe(catchError((error) => throwError(() => this.toError(error))));
   }
 
+  updateMessage(messageUuid: string, content: string): Observable<ThreadMessageDto> {
+    return this.http
+      .patch<ThreadMessageDto>(`${this.baseUrl}/${messageUuid}`, { content })
+      .pipe(catchError((error) => throwError(() => this.toError(error))));
+  }
+
+  deleteConversation(contactUserId: string): Observable<void> {
+    return this.http
+      .delete<void>(`${this.baseUrl}/contacts/${contactUserId}/conversation`)
+      .pipe(catchError((error) => throwError(() => this.toError(error))));
+  }
+
   private toError(error: unknown): Error {
     if (error instanceof HttpErrorResponse) {
       const backendMessage = this.extractBackendMessage(error);

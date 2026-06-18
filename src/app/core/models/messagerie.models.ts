@@ -16,6 +16,13 @@ export interface InboxListResponse {
   contacts: ContactSummaryDto[];
 }
 
+export interface UpcomingAppointmentDto {
+  id: string;
+  starts_at: string;
+  status: string;
+  motif: string | null;
+}
+
 export interface ContactDetailsDto {
   id: string;
   discussion_id: string | null;
@@ -28,6 +35,8 @@ export interface ContactDetailsDto {
   specialite: string | null;
   numero_ordre: string | null;
   birthday: string | null;
+  description?: string | null;
+  upcoming_appointment: UpcomingAppointmentDto | null;
 }
 
 export interface MessageFileFields {
@@ -44,6 +53,8 @@ export interface ThreadMessageDto extends MessageFileFields {
   content: string;
   subject: string;
   date_envoi: string;
+  edited_at?: string | null;
+  is_editable?: boolean;
   lu: boolean;
   is_mine: boolean;
 }
@@ -77,5 +88,7 @@ export interface MessageDto extends MessageFileFields {
   content: string;
   subject: string;
   date_envoi: string;
+  edited_at?: string | null;
+  is_editable?: boolean;
   lu: boolean;
 }

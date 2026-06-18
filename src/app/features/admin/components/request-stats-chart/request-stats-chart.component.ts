@@ -25,7 +25,7 @@ import {
   LOG_GRANULARITY_LABELS,
   LogGranularity,
   RequestLogStatsPoint,
-} from '@shared/models/log.models';
+} from '@core/models/log.models';
 
 const BAR_COLOR = '#0a4f8c';
 const LINE_COLOR = '#7b6ef6';

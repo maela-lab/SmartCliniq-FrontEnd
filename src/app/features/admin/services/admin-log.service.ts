@@ -7,7 +7,7 @@ import {
   RequestLogListResponse,
   RequestLogQuery,
   RequestLogStatsResponse,
-} from '@shared/models/log.models';
+} from '@core/models/log.models';
 import { environment } from '@environments/environment';
 
 @Injectable({

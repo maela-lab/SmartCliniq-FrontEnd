@@ -36,6 +36,7 @@ export interface LogoutRequestDto {
 export interface LoginRequestDto {
   email: string;
   mot_de_passe: string;
+  expected_role?: UserRole;
 }
 
 export interface LoginResponseDto {
@@ -52,6 +53,7 @@ export interface VerifyTwoFactorRequestDto {
   email: string;
   verify_token: string;
   code: string;
+  expected_role?: UserRole;
 }
 
 export interface ResendTwoFactorRequestDto {

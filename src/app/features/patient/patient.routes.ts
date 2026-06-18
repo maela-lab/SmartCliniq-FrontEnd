@@ -46,21 +46,20 @@ export const patientRoutes: Routes = [
       {
         path: 'rendez-vous',
         loadComponent: () =>
-          import('./pages/patient-rdv/patient-rdv.page').then((m) => m.PatientRdvPage),
-        title: 'SmartCliniq+ | Mes rendez-vous',
-        data: {
-          pageTitle: 'Mes rendez-vous',
-          searchPlaceholder: 'Rechercher un rendez-vous, un médecin...',
-        },
+          import('./pages/patient-rdv/shell/patient-rdv-shell.page').then((m) => m.PatientRdvShellPage),
+        loadChildren: () =>
+          import('./pages/patient-rdv/patient-rdv.routes').then((m) => m.patientRdvRoutes),
       },
       {
-        path: 'dossier-medical',
+        path: 'messages/contacter-medecin',
         loadComponent: () =>
-          import('./pages/patient-dossier-medical/patient-dossier-medical.page').then((m) => m.PatientDossierMedicalComponent),
-        title: 'SmartCliniq+ | Mon dossier médical',
+          import('./pages/patient-message-contact-medecin/patient-message-contact-medecin.page').then(
+            (m) => m.PatientMessageContactMedecinPage,
+          ),
+        title: 'SmartCliniq+ | Contacter un médecin',
         data: {
-          pageTitle: 'Mon dossier médical',
-          searchPlaceholder: 'Rechercher dans mon dossier médical...',
+          pageTitle: 'Contacter un médecin',
+          searchPlaceholder: 'Rechercher un médecin...',
         },
       },
       {
@@ -75,16 +74,16 @@ export const patientRoutes: Routes = [
           searchPlaceholder: 'Rechercher une conversation...',
         },
       },
-      {
-        path: 'medecins',
-        loadComponent: () =>
-          import('./pages/patient-medecins/patient-medecins.page').then((m) => m.PatientMedecinsPage),
-        title: 'SmartCliniq+ | Mes médecins',
-        data: {
-          pageTitle: 'Mes médecins',
-          searchPlaceholder: 'Rechercher un médecin...',
-        }
-      },
+      // {
+      //   path: 'medecins',
+      //   loadComponent: () =>
+      //     import('./pages/patient-medecins/patient-medecins.page').then((m) => m.PatientMedecinsPage),
+      //   title: 'SmartCliniq+ | Mes médecins',
+      //   data: {
+      //     pageTitle: 'Mes médecins',
+      //     searchPlaceholder: 'Rechercher un médecin...',
+      //   }
+      // },
       {
         path: 'dossier',
         loadComponent: () =>

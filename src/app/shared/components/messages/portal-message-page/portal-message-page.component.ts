@@ -1,10 +1,24 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  OnInit,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { finalize, Observable } from 'rxjs';
 
 import { icons } from '@core/icons/fontawesome.icons';
-import { MessageDto } from '@core/models/messagerie.models';
+import { UserRole } from '@core/models/auth.models';
+import { MessageDto, ThreadMessageDto } from '@core/models/messagerie.models';
+import { AuthService } from '@core/services/auth/auth.service';
 import { WsChannel, WsEventType } from '@core/models/websocket.models';
 import { MessageService } from '@core/services/message/message.service';
 import { WebSocketService } from '@core/services/websocket/websocket.service';
@@ -26,10 +40,12 @@ import {
   selector: 'app-portal-message-page',
   imports: [
     FaIconComponent,
+    FormsModule,
     OneMessageComponent,
     ThreadMessageBubbleComponent,
     MessageComposeBarComponent,
     ConversationDetailsPanelComponent,
+    RouterLink,
   ],
   templateUrl: './portal-message-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,15 +53,25 @@ import {
     class: 'block h-full min-h-0',
   },
 })
-export class PortalMessagePageComponent {
+export class PortalMessagePageComponent implements OnInit {
   private readonly messageService = inject(MessageService);
   private readonly webSocketService = inject(WebSocketService);
   private readonly toastService = inject(ToastService);
+  private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
+
+  protected readonly isPatientPortal = computed(
+    () => this.authService.getCurrentUser()?.role === UserRole.Patient,
+  );
+
+  private readonly threadContainer = viewChild<ElementRef<HTMLElement>>('threadContainer');
 
   protected readonly icons = icons;
 
   protected readonly contacts = signal<ConversationContact[]>([]);
+  protected readonly inboxSearch = signal('');
+  protected readonly newConversationOpen = signal(false);
   protected readonly selectedContactUserId = signal<string | null>(null);
   protected readonly selectedContactDetails = signal<ConversationContact | null>(null);
   protected readonly threadMessagesSignal = signal<ThreadMessage[]>([]);
@@ -54,7 +80,38 @@ export class PortalMessagePageComponent {
   protected readonly isLoadingInbox = signal(true);
   protected readonly isLoadingThread = signal(false);
   protected readonly isSending = signal(false);
+  protected readonly isDeletingConversation = signal(false);
   protected readonly mobilePanel = signal<'inbox' | 'thread'>('inbox');
+
+  protected readonly filteredContacts = computed(() => {
+    const query = this.inboxSearch().trim().toLowerCase();
+    const items = this.contacts();
+
+    if (!query) {
+      return items;
+    }
+
+    return items.filter(
+      (contact) =>
+        contact.name.toLowerCase().includes(query) ||
+        (contact.role?.toLowerCase().includes(query) ?? false),
+    );
+  });
+
+  protected readonly newConversationContacts = computed(() => {
+    const query = this.inboxSearch().trim().toLowerCase();
+    const items = this.contacts().filter((contact) => !contact.discussionId);
+
+    if (!query) {
+      return items;
+    }
+
+    return items.filter(
+      (contact) =>
+        contact.name.toLowerCase().includes(query) ||
+        (contact.role?.toLowerCase().includes(query) ?? false),
+    );
+  });
 
   protected readonly selectedContact = computed(() => {
     const contactUserId = this.selectedContactUserId();
@@ -89,7 +146,7 @@ export class PortalMessagePageComponent {
     return `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase();
   });
 
-  constructor() {
+  ngOnInit(): void {
     this.loadInbox();
 
     this.webSocketService
@@ -103,6 +160,20 @@ export class PortalMessagePageComponent {
 
         if (event.type === WsEventType.MessageRead) {
           this.handleMessagesRead(event.payload);
+          return;
+        }
+
+        if (event.type === WsEventType.MessageUpdated) {
+          this.handleMessageUpdated(event.payload);
+        }
+      });
+
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const contactId = params.get('contact');
+        if (contactId) {
+          this.selectConversation(contactId);
         }
       });
   }
@@ -110,11 +181,22 @@ export class PortalMessagePageComponent {
   protected selectConversation(contactUserId: string): void {
     this.selectedContactUserId.set(contactUserId);
     this.mobilePanel.set('thread');
+    this.newConversationOpen.set(false);
     this.loadThread(contactUserId);
   }
 
   protected backToInbox(): void {
     this.mobilePanel.set('inbox');
+  }
+
+  protected openNewConversationPicker(): void {
+    this.newConversationOpen.set(true);
+    this.inboxSearch.set('');
+  }
+
+  protected closeNewConversationPicker(): void {
+    this.newConversationOpen.set(false);
+    this.inboxSearch.set('');
   }
 
   protected sendMessage(payload: MessageSendPayload): void {
@@ -142,11 +224,52 @@ export class PortalMessagePageComponent {
           this.appendThreadMessage(mapMessageDtoToUi(message, 'outgoing'));
           this.patchInboxAfterSend(receiverId, message);
           this.refreshContactDetails(receiverId);
+          this.scrollThreadToBottom();
         },
         error: (error: Error) => {
           this.toastService.error(error.message);
         },
       });
+  }
+
+  protected deleteConversation(): void {
+    const contactUserId = this.selectedContactUserId();
+    if (!contactUserId || this.isDeletingConversation()) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      'Supprimer cette conversation de votre boîte de réception ? L’historique restera visible pour votre interlocuteur.',
+    );
+    if (!confirmed) {
+      return;
+    }
+
+    this.isDeletingConversation.set(true);
+    this.messageService
+      .deleteConversation(contactUserId)
+      .pipe(
+        finalize(() => this.isDeletingConversation.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => {
+          this.selectedContactUserId.set(null);
+          this.selectedContactDetails.set(null);
+          this.threadMessagesSignal.set([]);
+          this.discussionId.set('');
+          this.mobilePanel.set('inbox');
+          this.loadInbox(false);
+          this.toastService.success('Conversation supprimée.');
+        },
+        error: (error: Error) => this.toastService.error(error.message),
+      });
+  }
+
+  protected onThreadMessageUpdated(updated: ThreadMessage): void {
+    this.threadMessagesSignal.update((messages) =>
+      messages.map((message) => (message.id === updated.id ? updated : message)),
+    );
   }
 
   private loadInbox(selectFirst = true): void {
@@ -162,10 +285,12 @@ export class PortalMessagePageComponent {
           const mapped = response.contacts.map(mapContactSummaryToConversation);
           this.contacts.set(mapped);
 
-          const activeContactId = this.selectedContactUserId();
-          if (activeContactId) {
-            this.reloadThread(activeContactId);
-          } else if (selectFirst && mapped.length > 0) {
+          const queryContactId = this.route.snapshot.queryParamMap.get('contact');
+          const activeContactId = this.selectedContactUserId() ?? queryContactId;
+
+          if (activeContactId && mapped.some((contact) => contact.id === activeContactId)) {
+            this.selectConversation(activeContactId);
+          } else if (selectFirst && mapped.length > 0 && !queryContactId) {
             this.selectConversation(mapped[0].id);
           }
         },
@@ -187,6 +312,7 @@ export class PortalMessagePageComponent {
           if (showLoading) {
             this.isLoadingThread.set(false);
           }
+          this.scrollThreadToBottom();
         }),
         takeUntilDestroyed(this.destroyRef),
       )
@@ -248,6 +374,7 @@ export class PortalMessagePageComponent {
     this.appendThreadMessage(mapped);
     this.discussionId.set(dto.discussion_id);
     this.markMessageAsRead(dto.id);
+    this.scrollThreadToBottom();
 
     if (contactId) {
       this.refreshContactDetails(contactId);
@@ -265,6 +392,23 @@ export class PortalMessagePageComponent {
     if (contactUserId) {
       this.reloadThread(contactUserId);
     }
+    this.loadInbox(false);
+  }
+
+  private handleMessageUpdated(payload: Record<string, unknown>): void {
+    const messageRaw = payload['message'];
+    if (typeof messageRaw !== 'object' || messageRaw === null) {
+      return;
+    }
+
+    const dto = messageRaw as ThreadMessageDto;
+    const discussionId = this.discussionId();
+    if (!discussionId || dto.discussion_id !== discussionId) {
+      return;
+    }
+
+    const updated = mapThreadMessageToUi(dto);
+    this.onThreadMessageUpdated(updated);
     this.loadInbox(false);
   }
 
@@ -331,6 +475,15 @@ export class PortalMessagePageComponent {
       const next = [...contacts];
       next[index] = { ...next[index], ...contact, lastMessagePreview: next[index].lastMessagePreview };
       return next;
+    });
+  }
+
+  private scrollThreadToBottom(): void {
+    queueMicrotask(() => {
+      const element = this.threadContainer()?.nativeElement;
+      if (element) {
+        element.scrollTop = element.scrollHeight;
+      }
     });
   }
 
