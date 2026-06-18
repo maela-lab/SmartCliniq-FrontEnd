@@ -58,6 +58,15 @@ export interface ResendTwoFactorRequestDto {
   verify_token: string;
 }
 
+export interface RegisterRequestDto {
+  nom: string;
+  prenom: string;
+  email: string;
+  mot_de_passe: string;
+  telephone: string;
+  birthday?: string | null;
+}
+
 export interface ForgotPasswordRequestDto {
   email: string;
 }

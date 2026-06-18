@@ -1,0 +1,235 @@
+<div class="flex min-h-dvh items-center bg-[#b7e2ff] py-8">
+  <main class="mx-auto w-full max-w-7xl px-4 sm:px-6">
+    <div class="grid items-stretch gap-8 lg:grid-cols-[3fr_2fr] lg:gap-10">
+      <!-- Panneau patient -->
+      <section class="relative hidden overflow-hidden rounded-4xl bg-[#0a4f8c] p-8 text-white shadow-[0_25px_60px_rgba(10,79,140,0.35)] lg:block lg:p-10">
+        <div class="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl"></div>
+        <div class="absolute -bottom-20 left-1/4 h-56 w-56 rounded-full bg-[#2a8df6]/30 blur-3xl"></div>
+
+        <div class="relative">
+          <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <a
+              routerLink="/"
+              class="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-white/90 no-underline transition hover:text-white"
+            >
+              <fa-icon [icon]="icons.arrowLeft" class="text-xs" />
+              Accueil
+            </a>
+
+            <p class="inline-flex shrink-0 items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em]">
+              <fa-icon [icon]="icons.user" class="text-sm" />
+              Espace patient
+            </p>
+          </div>
+
+          <h1 class="text-3xl font-black leading-tight sm:text-4xl">
+            Créez votre espace santé
+          </h1>
+          <p class="mt-4 max-w-md text-base text-white/85">
+            Inscrivez-vous pour prendre rendez-vous, suivre votre dossier médical et rester en lien avec votre
+            centre SmartCliniq+.
+          </p>
+        </div>
+      </section>
+
+      <!-- Formulaire inscription -->
+      <section class="flex w-full flex-col justify-center rounded-4xl border border-[#d9e6f3] bg-white p-6 shadow-[0_22px_60px_rgba(24,76,123,0.12)] sm:p-8 lg:p-10">
+        <a
+          routerLink="/"
+          class="mb-6 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-[#0a4f8c] no-underline hover:underline lg:hidden"
+        >
+          <fa-icon [icon]="icons.arrowLeft" class="text-xs" />
+          Accueil
+        </a>
+
+        <div class="mb-8">
+          <h2 class="text-2xl font-bold text-[#0d3358] sm:text-3xl">Inscription patient</h2>
+          <p class="mt-2 text-[#4f677b]">
+            Créez votre compte pour accéder à votre espace personnel.
+          </p>
+        </div>
+
+        @if (errorMessage(); as message) {
+          <p class="mb-4 rounded-2xl border border-[#f3c4c4] bg-[#fff5f5] px-4 py-3 text-sm text-[#c33636]" role="alert">
+            {{ message }}
+          </p>
+        }
+
+        <form class="space-y-5" [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="nom" class="mb-2 block text-sm font-medium text-[#244766]">Nom</label>
+              <input
+                id="nom"
+                type="text"
+                formControlName="nom"
+                class="w-full rounded-2xl border border-[#c5daec] bg-[#f9fcff] px-4 py-3 text-[#0d3358] outline-none transition focus:border-[#2a8df6] focus:bg-white focus:ring-2 focus:ring-[#2a8df64d]"
+                placeholder="Durand"
+                autocomplete="family-name"
+                [attr.aria-invalid]="registerForm.controls.nom.touched && registerForm.controls.nom.invalid"
+              />
+              @if (registerForm.controls.nom.touched && registerForm.controls.nom.hasError('required')) {
+                <p class="mt-1.5 text-sm text-[#c33636]" role="alert">Le nom est obligatoire.</p>
+              }
+            </div>
+
+            <div>
+              <label for="prenom" class="mb-2 block text-sm font-medium text-[#244766]">Prénom</label>
+              <input
+                id="prenom"
+                type="text"
+                formControlName="prenom"
+                class="w-full rounded-2xl border border-[#c5daec] bg-[#f9fcff] px-4 py-3 text-[#0d3358] outline-none transition focus:border-[#2a8df6] focus:bg-white focus:ring-2 focus:ring-[#2a8df64d]"
+                placeholder="Claire"
+                autocomplete="given-name"
+                [attr.aria-invalid]="registerForm.controls.prenom.touched && registerForm.controls.prenom.invalid"
+              />
+              @if (registerForm.controls.prenom.touched && registerForm.controls.prenom.hasError('required')) {
+                <p class="mt-1.5 text-sm text-[#c33636]" role="alert">Le prénom est obligatoire.</p>
+              }
+            </div>
+          </div>
+
+          <div>
+            <label for="email" class="mb-2 block text-sm font-medium text-[#244766]">Adresse email</label>
+            <div class="relative">
+              <fa-icon
+                [icon]="icons.envelope"
+                class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#5b7388]"
+              />
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                class="w-full rounded-2xl border border-[#c5daec] bg-[#f9fcff] py-3 pl-11 pr-4 text-[#0d3358] outline-none transition focus:border-[#2a8df6] focus:bg-white focus:ring-2 focus:ring-[#2a8df64d]"
+                placeholder="vous@exemple.com"
+                autocomplete="email"
+                [attr.aria-invalid]="registerForm.controls.email.touched && registerForm.controls.email.invalid"
+              />
+            </div>
+            @if (registerForm.controls.email.touched && registerForm.controls.email.hasError('required')) {
+              <p class="mt-1.5 text-sm text-[#c33636]" role="alert">L'adresse email est obligatoire.</p>
+            } @else if (registerForm.controls.email.touched && registerForm.controls.email.hasError('email')) {
+              <p class="mt-1.5 text-sm text-[#c33636]" role="alert">Veuillez saisir une adresse email valide.</p>
+            }
+          </div>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="telephone" class="mb-2 block text-sm font-medium text-[#244766]">Téléphone</label>
+              <div class="relative">
+                <fa-icon
+                  [icon]="icons.phone"
+                  class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#5b7388]"
+                />
+                <input
+                  id="telephone"
+                  type="tel"
+                  formControlName="telephone"
+                  class="w-full rounded-2xl border border-[#c5daec] bg-[#f9fcff] py-3 pl-11 pr-4 text-[#0d3358] outline-none transition focus:border-[#2a8df6] focus:bg-white focus:ring-2 focus:ring-[#2a8df64d]"
+                  placeholder="0611223344"
+                  autocomplete="tel"
+                  [attr.aria-invalid]="registerForm.controls.telephone.touched && registerForm.controls.telephone.invalid"
+                />
+              </div>
+              @if (registerForm.controls.telephone.touched && registerForm.controls.telephone.hasError('required')) {
+                <p class="mt-1.5 text-sm text-[#c33636]" role="alert">Le téléphone est obligatoire.</p>
+              }
+            </div>
+
+            <div>
+              <label for="birthday" class="mb-2 block text-sm font-medium text-[#244766]">
+                Date de naissance <span class="text-[#8298ac]">(optionnel)</span>
+              </label>
+              <div class="relative">
+                <fa-icon
+                  [icon]="icons.calendarDays"
+                  class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#5b7388]"
+                />
+                <input
+                  id="birthday"
+                  type="date"
+                  formControlName="birthday"
+                  class="w-full rounded-2xl border border-[#c5daec] bg-[#f9fcff] py-3 pl-11 pr-4 text-[#0d3358] outline-none transition focus:border-[#2a8df6] focus:bg-white focus:ring-2 focus:ring-[#2a8df64d]"
+                  autocomplete="bday"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="password" class="mb-2 block text-sm font-medium text-[#244766]">Mot de passe</label>
+            <div class="relative">
+              <fa-icon
+                [icon]="icons.lock"
+                class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#5b7388]"
+              />
+              <input
+                id="password"
+                type="password"
+                formControlName="password"
+                class="w-full rounded-2xl border border-[#c5daec] bg-[#f9fcff] py-3 pl-11 pr-4 text-[#0d3358] outline-none transition focus:border-[#2a8df6] focus:bg-white focus:ring-2 focus:ring-[#2a8df64d]"
+                placeholder="Minimum 8 caractères"
+                autocomplete="new-password"
+                [attr.aria-invalid]="registerForm.controls.password.touched && registerForm.controls.password.invalid"
+              />
+            </div>
+            @if (registerForm.controls.password.touched && registerForm.controls.password.hasError('required')) {
+              <p class="mt-1.5 text-sm text-[#c33636]" role="alert">Le mot de passe est obligatoire.</p>
+            } @else if (registerForm.controls.password.touched && registerForm.controls.password.hasError('minlength')) {
+              <p class="mt-1.5 text-sm text-[#c33636]" role="alert">
+                Le mot de passe doit contenir au moins 8 caractères.
+              </p>
+            }
+          </div>
+
+          <div>
+            <label for="confirmPassword" class="mb-2 block text-sm font-medium text-[#244766]">
+              Confirmer le mot de passe
+            </label>
+            <div class="relative">
+              <fa-icon
+                [icon]="icons.lock"
+                class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#5b7388]"
+              />
+              <input
+                id="confirmPassword"
+                type="password"
+                formControlName="confirmPassword"
+                class="w-full rounded-2xl border border-[#c5daec] bg-[#f9fcff] py-3 pl-11 pr-4 text-[#0d3358] outline-none transition focus:border-[#2a8df6] focus:bg-white focus:ring-2 focus:ring-[#2a8df64d]"
+                placeholder="Confirmez votre mot de passe"
+                autocomplete="new-password"
+                [attr.aria-invalid]="registerForm.controls.confirmPassword.touched && (registerForm.controls.confirmPassword.invalid || registerForm.hasError('passwordMismatch'))"
+              />
+            </div>
+            @if (registerForm.controls.confirmPassword.touched && registerForm.controls.confirmPassword.hasError('required')) {
+              <p class="mt-1.5 text-sm text-[#c33636]" role="alert">La confirmation est obligatoire.</p>
+            } @else if (registerForm.controls.confirmPassword.touched && registerForm.hasError('passwordMismatch')) {
+              <p class="mt-1.5 text-sm text-[#c33636]" role="alert">Les mots de passe ne correspondent pas.</p>
+            }
+          </div>
+
+          <button
+            type="submit"
+            [disabled]="registerForm.invalid || isSubmitting()"
+            class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-transparent bg-linear-to-br from-[#2a8df6] to-[#1570d8] px-5 py-3 text-base font-semibold text-white shadow-[0_10px_20px_rgba(21,112,216,0.22)] transition duration-150 ease-out hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2a8df6] disabled:cursor-not-allowed disabled:opacity-65"
+          >
+            <fa-icon [icon]="icons.user" />
+            @if (isSubmitting()) {
+              Création du compte...
+            } @else {
+              Créer mon compte
+            }
+          </button>
+
+          <p class="text-center text-sm text-[#4f677b]">
+            Vous avez déjà un compte ?
+            <a routerLink="/auth/connexion" class="font-semibold text-[#0a4f8c] underline-offset-4 hover:underline">
+              Se connecter
+            </a>
+          </p>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>

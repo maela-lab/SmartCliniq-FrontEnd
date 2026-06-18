@@ -33,6 +33,13 @@ export const publicRoutes: Routes = [
     title: 'SmartCliniq+ | Portail Médecin',
   },
   {
+    path: 'auth/inscription',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./pages/register/register.page').then((m) => m.RegisterPage),
+    title: 'SmartCliniq+ | Inscription',
+  },
+  {
     path: 'auth/mot-de-passe-oublie',
     canActivate: [guestGuard],
     loadComponent: () =>

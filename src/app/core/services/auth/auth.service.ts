@@ -9,6 +9,7 @@ import {
   LoginRequestDto,
   LoginResponseDto,
   LogoutRequestDto,
+  RegisterRequestDto,
   ResetPasswordRequestDto,
   ResponseBaseDto,
   UpdatePasswordRequestDto,
@@ -62,6 +63,13 @@ export class AuthService {
 
     return this.http.post<LoginResponseDto>(`${environment.API_URL}/auth/verify-two-factor`, body).pipe(
       map((response) => this.handleVerifiedLoginResponse(response, context.expectedRole)),
+      catchError((error: unknown) => throwError(() => this.toAuthError(error))),
+    );
+  }
+
+  register(data: RegisterRequestDto): Observable<string> {
+    return this.http.post<ResponseBaseDto>(`${environment.API_URL}/auth/register`, data).pipe(
+      map((response) => this.handleResponseBaseMessage(response)),
       catchError((error: unknown) => throwError(() => this.toAuthError(error))),
     );
   }
