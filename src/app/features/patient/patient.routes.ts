@@ -74,16 +74,16 @@ export const patientRoutes: Routes = [
           searchPlaceholder: 'Rechercher une conversation...',
         },
       },
-      // {
-      //   path: 'medecins',
-      //   loadComponent: () =>
-      //     import('./pages/patient-medecins/patient-medecins.page').then((m) => m.PatientMedecinsPage),
-      //   title: 'SmartCliniq+ | Mes médecins',
-      //   data: {
-      //     pageTitle: 'Mes médecins',
-      //     searchPlaceholder: 'Rechercher un médecin...',
-      //   }
-      // },
+      {
+        path: 'medecins',
+        loadComponent: () =>
+          import('./pages/patient-medecins/patient-medecins.page').then((m) => m.PatientMedecinsPage),
+        title: 'SmartCliniq+ | Mes médecins',
+        data: {
+          pageTitle: 'Mes médecins',
+          searchPlaceholder: 'Rechercher un médecin...',
+        }
+      },
       {
         path: 'dossier',
         loadComponent: () =>
