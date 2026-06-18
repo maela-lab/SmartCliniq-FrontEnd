@@ -11,6 +11,7 @@ export interface TokenDto {
 }
 
 export interface UtilisateurDto {
+  id: string;
   nom: string;
   prenom: string;
   email: string;

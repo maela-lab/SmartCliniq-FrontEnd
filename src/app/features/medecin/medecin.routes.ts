@@ -53,6 +53,18 @@ export const medecinRoutes: Routes = [
         data: {
           pageTitle: 'Notifications',
           searchPlaceholder: 'Rechercher une notification...',
+        }
+      },
+      {
+        path: 'disponibilites',
+        loadComponent: () =>
+          import('./pages/medecin-availability/medecin-availability.page').then(
+            (m) => m.MedecinAvailabilityPage
+          ),
+        title: 'SmartCliniq+ | Mes disponibilités',
+        data: {
+          pageTitle: 'Mes disponibilités',
+          searchPlaceholder: 'Rechercher dans mes disponibilités...',
         },
       },
     ],

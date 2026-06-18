@@ -84,7 +84,17 @@ export const patientRoutes: Routes = [
           pageTitle: 'Mes médecins',
           searchPlaceholder: 'Rechercher un médecin...',
         }
-      }
+      },
+      {
+        path: 'dossier',
+        loadComponent: () =>
+          import('./pages/patient-dossier/patient-dossier.page').then((m) => m.PatientDossierPage),
+        title: 'SmartCliniq+ | Dossier médical',
+        data: {
+          pageTitle: 'Dossier médical',
+          searchPlaceholder: 'Rechercher dans le dossier médical...',
+        },
+      },
     ],
   },
 ];

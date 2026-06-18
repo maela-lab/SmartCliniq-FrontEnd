@@ -1,0 +1,154 @@
+<section class="mx-auto w-full max-w-6xl rounded-[2rem] border border-[#e1ebf5] bg-white p-6 shadow-sm">
+  <!-- Header with Add Button -->
+  <div class="mb-8 flex items-center justify-between gap-4">
+    <div>
+      <h2 class="text-2xl font-bold text-[#0d3358]">Mes disponibilités</h2>
+      <p class="mt-2 text-sm text-[#5b7388]">Gérez et organisez vos créneaux de consultation.</p>
+    </div>
+    <button
+      type="button"
+      (click)="toggleFormOpen()"
+      class="inline-flex items-center gap-2 rounded-full bg-[#0a4f8c] px-6 py-3 font-semibold text-white transition hover:bg-[#063a64]">
+      <fa-icon [icon]="icons.plus" />
+      <span>Ajouter un créneau</span>
+    </button>
+  </div>
+
+  <!-- Messages -->
+  @if (successMessage()) {
+  <div class="mb-6 flex items-center gap-3 rounded-[2rem] border border-[#90ee90] bg-[#f0fff0] p-4">
+    <fa-icon [icon]="icons.circleCheck" class="text-green-600" />
+    <p class="text-sm text-green-800">{{ successMessage() }}</p>
+  </div>
+  }
+
+  @if (errorMessage()) {
+  <div class="mb-6 flex items-center gap-3 rounded-[2rem] border border-[#ff6b6b] bg-[#fff0f0] p-4">
+    <fa-icon [icon]="icons.circleXmark" class="text-red-600" />
+    <p class="text-sm text-red-800">{{ errorMessage() }}</p>
+  </div>
+  }
+
+  <!-- Form Section -->
+  @if (isFormOpen()) {
+  <div class="mb-8 rounded-[2rem] border border-[#e8eef5] bg-[#f9fcff] p-6">
+    <h3 class="mb-4 text-lg font-semibold text-[#0d3358]">
+      {{ isEditMode() ? 'Modifier le créneau' : 'Créer un nouveau créneau' }}
+    </h3>
+
+    <form [formGroup]="form" (ngSubmit)="submitForm()" class="space-y-4">
+      <div class="grid gap-4 md:grid-cols-3">
+        <!-- Date Input -->
+        <div>
+          <label class="block text-sm font-semibold text-[#0d3358]">Date</label>
+          <input
+            type="date"
+            formControlName="date"
+            class="mt-2 w-full rounded-xl border border-[#dce7f3] px-4 py-2 text-[#0d3358] focus:border-[#0a4f8c] focus:outline-none" />
+        </div>
+
+        <!-- Start Time Input -->
+        <div>
+          <label class="block text-sm font-semibold text-[#0d3358]">Heure de début</label>
+          <input
+            type="time"
+            formControlName="startTime"
+            class="mt-2 w-full rounded-xl border border-[#dce7f3] px-4 py-2 text-[#0d3358] focus:border-[#0a4f8c] focus:outline-none" />
+        </div>
+
+        <!-- End Time Input -->
+        <div>
+          <label class="block text-sm font-semibold text-[#0d3358]">Heure de fin</label>
+          <input
+            type="time"
+            formControlName="endTime"
+            class="mt-2 w-full rounded-xl border border-[#dce7f3] px-4 py-2 text-[#0d3358] focus:border-[#0a4f8c] focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="flex items-center gap-3 pt-4">
+        <button
+          type="submit"
+          class="inline-flex items-center gap-2 rounded-full bg-[#0a4f8c] px-6 py-2 font-semibold text-white transition hover:bg-[#063a64]">
+          <span>{{ isEditMode() ? 'Mettre à jour' : 'Créer' }}</span>
+        </button>
+        <button
+          type="button"
+          (click)="closeForm()"
+          class="rounded-full border border-[#dce7f3] bg-white px-6 py-2 font-semibold text-[#0a4f8c] transition hover:bg-[#eef7ff]">
+          Annuler
+        </button>
+      </div>
+    </form>
+  </div>
+  }
+
+  <!-- Calendar & List Section -->
+  <div class="grid gap-6 lg:grid-cols-[minmax(250px,250px)_minmax(0,1fr)]">
+    <!-- Calendar -->
+    <div class="rounded-[2rem] border border-[#e8eef5] bg-[#f9fcff] p-6">
+      <h3 class="mb-4 text-sm font-semibold uppercase tracking-[0.16em] text-[#5b7388]">Calendrier</h3>
+
+      @if (hasSlots()) {
+      <div class="space-y-2">
+        @for (date of uniqueDates(); track date) {
+        <button
+          type="button"
+          (click)="selectDate(date)"
+          class="w-full rounded-xl px-3 py-2 text-left text-sm font-medium transition {{ selectedDate() === date
+            ? 'bg-[#0a4f8c] text-white'
+            : 'bg-white text-[#0d3358] hover:bg-[#eef7ff]' }}">
+          <span>{{ formatDate(date) }}</span>
+        </button>
+        }
+      </div>
+      } @else {
+      <p class="text-sm text-[#5b7388]">Aucun créneau créé. Commencez par ajouter des créneaux.</p>
+      }
+    </div>
+
+    <!-- Slots List -->
+    <div class="rounded-[2rem] border border-[#e8eef5] bg-[#f9fcff] p-6">
+      <h3 class="mb-4 text-sm font-semibold uppercase tracking-[0.16em] text-[#5b7388]">
+        Créneaux pour {{ formatDate(selectedDate()) }}
+      </h3>
+
+      @if (slotsForSelectedDate().length > 0) {
+      <div class="space-y-3">
+        @for (slot of slotsForSelectedDate(); track slot.id) {
+        <div class="flex items-center justify-between gap-4 rounded-xl border border-[#e8eef5] bg-white p-4">
+          <div>
+            <p class="text-sm font-semibold text-[#0d3358]">
+              {{ slot.startTime }} - {{ slot.endTime }}
+            </p>
+            <p class="text-xs text-[#5b7388]">Disponible</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              (click)="editSlot(slot)"
+              class="inline-flex items-center gap-1 rounded-lg border border-[#dce7f3] bg-white px-3 py-2 text-xs font-semibold text-[#0a4f8c] transition hover:bg-[#eef7ff]">
+              <fa-icon [icon]="icons.pencil" />
+              <span>Modifier</span>
+            </button>
+            <button
+              type="button"
+              (click)="deleteSlot(slot.id)"
+              class="inline-flex items-center gap-1 rounded-lg border border-[#ff6b6b] bg-white px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-[#fff0f0]">
+              <fa-icon [icon]="icons.trash" />
+              <span>Supprimer</span>
+            </button>
+          </div>
+        </div>
+        }
+      </div>
+      } @else {
+      <div class="rounded-lg border border-[#e8eef5] bg-white p-6 text-center">
+        <fa-icon [icon]="icons.calendarXmark" class="mb-3 text-2xl text-[#5b7388]" />
+        <p class="text-sm text-[#5b7388]">Aucun créneau pour cette date.</p>
+      </div>
+      }
+    </div>
+  </div>
+</section>
