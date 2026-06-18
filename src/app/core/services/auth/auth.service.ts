@@ -36,6 +36,8 @@ export class AuthService {
   private readonly toastService = inject(ToastService);
   private readonly webSocketService = inject(WebSocketService);
 
+  private loggingOut = false;
+
   login(email: string, motDePasse: string, expectedRole?: UserRole): Observable<LoginResult> {
     const body: LoginRequestDto = {
       email,
@@ -95,7 +97,8 @@ export class AuthService {
   refresh(): Observable<void> {
     const refreshToken = this.authTokenService.getRefreshToken();
     if (!refreshToken) {
-      this.logout();
+      this.clearAuthState();
+      this.webSocketService.disconnect();
       return throwError(() => new Error('Session expirée. Veuillez vous reconnecter.'));
     }
 
@@ -172,11 +175,20 @@ export class AuthService {
     return this.getTwoFactorContext() !== null;
   }
 
-  logout(): void {
+  logout(options?: { silent?: boolean }): void {
+    if (this.loggingOut) {
+      return;
+    }
+
+    this.loggingOut = true;
     this.webSocketService.disconnect();
 
     const refreshToken = this.authTokenService.getRefreshToken();
     const body: LogoutRequestDto | null = refreshToken ? { refresh_token: refreshToken } : null;
+    const silent = options?.silent ?? false;
+    const shouldNavigate = !this.isGuestAccessibleRoute(this.router.url);
+
+    this.clearAuthState();
 
     this.http
       .post<ResponseBaseDto>(`${environment.API_URL}/auth/logout`, body)
@@ -188,12 +200,18 @@ export class AuthService {
           } satisfies ResponseBaseDto),
         ),
         finalize(() => {
-          this.authTokenService.clearSession();
-          void this.router.navigateByUrl('/auth/connexion', { replaceUrl: true });
+          this.loggingOut = false;
+          if (shouldNavigate) {
+            void this.router.navigateByUrl('/auth/connexion', { replaceUrl: true });
+          }
         }),
       )
       .subscribe({
         next: (response) => {
+          if (silent) {
+            return;
+          }
+
           if (response.success) {
             this.toastService.success(response.message ?? 'Déconnexion réussie.');
             return;
@@ -308,7 +326,8 @@ export class AuthService {
     const user = this.authTokenService.getUser();
 
     if (!user) {
-      this.logout();
+      this.clearAuthState();
+      this.webSocketService.disconnect();
       throw new Error('Session expirée. Veuillez vous reconnecter.');
     }
 
@@ -448,6 +467,19 @@ export class AuthService {
   private clearAuthState(): void {
     this.authTokenService.clearSession();
     this.clearTwoFactorContext();
+  }
+
+  private isGuestAccessibleRoute(url: string): boolean {
+    const path = url.split('?')[0] ?? url;
+
+    return (
+      path === '/' ||
+      path === '/auth/connexion' ||
+      path.startsWith('/auth/portail/') ||
+      path === '/auth/mot-de-passe-oublie' ||
+      path === '/reset-password' ||
+      path === '/auth/verify-2facteur'
+    );
   }
 
   private extractRoleFromRedirectUrl(redirectTo: string): UserRole | undefined {

@@ -12,6 +12,17 @@ export const adminRoutes: Routes = [
       import('./layout/admin-shell/admin-shell.component').then((m) => m.AdminShellComponent),
     children: [
       {
+        path: 'purge-journaux',
+        loadComponent: () =>
+          import('./pages/admin-log-retention/admin-log-retention.page').then(
+            (m) => m.AdminLogRetentionPage,
+          ),
+        title: 'SmartCliniq+ | Purge des journaux',
+        data: {
+          pageTitle: 'Purge des journaux',
+        },
+      },
+      {
         path: '',
         loadComponent: () =>
           import('./pages/admin-dashboard/admin-dashboard.page').then((m) => m.AdminDashboardPage),

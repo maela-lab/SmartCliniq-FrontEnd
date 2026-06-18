@@ -38,7 +38,7 @@ export function responseInterceptor(
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status !== 401 || isAuthRefreshOrLoginRequest(req.url)) {
+      if (error.status !== 401 || isAuthExemptFromRefresh(req.url)) {
         return throwError(() => error);
       }
 
@@ -49,8 +49,14 @@ export function responseInterceptor(
   );
 }
 
-function isAuthRefreshOrLoginRequest(url: string): boolean {
-  return url.includes('/auth/refresh') || url.includes('/auth/login');
+function isAuthExemptFromRefresh(url: string): boolean {
+  return (
+    url.includes('/auth/refresh') ||
+    url.includes('/auth/login') ||
+    url.includes('/auth/logout') ||
+    url.includes('/auth/verify-two-factor') ||
+    url.includes('/auth/resend-two-factor')
+  );
 }
 
 function withAuthHeader(req: HttpRequest<unknown>, token: string): HttpRequest<unknown> {
@@ -75,7 +81,7 @@ function getRefreshTokenStream(
         return refreshedToken;
       }),
       catchError((refreshError) => {
-        authService.logout();
+        authService.logout({ silent: true });
         return throwError(() => refreshError);
       }),
       finalize(() => {

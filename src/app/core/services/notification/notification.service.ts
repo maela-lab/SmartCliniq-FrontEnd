@@ -5,6 +5,7 @@ import { Observable, catchError, tap, throwError } from 'rxjs';
 import { filter } from 'rxjs/operators';
 
 import { WsChannel, WsEventType } from '@core/models/websocket.models';
+import { AuthTokenService } from '@core/services/auth/auth-token.service';
 import { WebSocketService } from '@core/services/websocket/websocket.service';
 import {
   NotificationDto,
@@ -19,6 +20,7 @@ import { environment } from '@environments/environment';
 export class NotificationService {
   private readonly http = inject(HttpClient);
   private readonly webSocketService = inject(WebSocketService);
+  private readonly authTokenService = inject(AuthTokenService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly baseUrl = `${environment.API_URL}/notifications`;
 
@@ -34,8 +36,11 @@ export class NotificationService {
     }
 
     this.initialized = true;
-    this.refreshUnreadCount();
-    this.loadRecent();
+
+    if (this.authTokenService.isAuthenticated()) {
+      this.refreshUnreadCount();
+      this.loadRecent();
+    }
 
     this.webSocketService
       .eventsByChannel(WsChannel.Notifications)
