@@ -85,6 +85,39 @@ npm start
 
 Application disponible sur **http://localhost:4200/**.
 
+---
+
+## Portails et liens de connexion
+
+En développement local (`npm start`), les URL suivantes permettent d'accéder à chaque espace :
+
+| Rôle | Page de connexion | Espace après authentification |
+|------|-------------------|-------------------------------|
+| **Patient** | http://localhost:4200/auth/connexion | http://localhost:4200/portail/patient |
+| **Patient** (inscription) | http://localhost:4200/auth/inscription | — |
+| **Médecin** | http://localhost:4200/auth/portail/medecin | http://localhost:4200/portail/medecin |
+| **Administrateur** | http://localhost:4200/auth/portail/administration | http://localhost:4200/portail/admin |
+
+Pages publiques utiles :
+
+| Page | URL |
+|------|-----|
+| Accueil | http://localhost:4200/ |
+| Mot de passe oublié | http://localhost:4200/auth/mot-de-passe-oublie |
+| Vérification 2FA | http://localhost:4200/auth/verify-2facteur |
+
+### Comptes de démonstration
+
+Après avoir lancé le backend et exécuté le script de seed (`python -m scripts.seed_users` dans le dépôt backend), les identifiants suivants sont disponibles :
+
+| Rôle | E-mail | Mot de passe |
+|------|--------|--------------|
+| Administrateur | `admin@smartcliniq.com` | `SmartCliniq2026!` |
+| Médecin | `medecin@smartcliniq.com` | `SmartCliniq2026!` |
+| Patient | `patient@smartcliniq.com` | `SmartCliniq2026!` |
+
+> Les e-mails sont marqués comme vérifiés : connexion directe possible sans étape de confirmation.
+
 Build de production :
 
 ```bash
