@@ -15,6 +15,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { RouterLink } from '@angular/router';
 
 import { icons } from '@core/icons/fontawesome.icons';
+import { formatSexe } from '@core/models/sexe.models';
 import { UserRole, UtilisateurDto } from '@core/models/auth.models';
 import { AuthService } from '@core/services/auth/auth.service';
 import { ToastService } from '@shared/components/toast/toast.service';
@@ -38,6 +39,7 @@ export class PortalProfilePageComponent {
 
   protected readonly icons = icons;
   protected readonly UserRole = UserRole;
+  protected readonly formatSexe = formatSexe;
 
   protected readonly user = signal<UtilisateurDto | null>(this.authService.getCurrentUser());
   protected readonly isSavingProfile = signal(false);

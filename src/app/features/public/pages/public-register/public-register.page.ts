@@ -12,6 +12,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { finalize } from 'rxjs';
 
 import { icons } from '@core/icons/fontawesome.icons';
+import { Sexe, SEXE_OPTIONS } from '@core/models/sexe.models';
 import { AuthService } from '@core/services/auth/auth.service';
 import { ToastService } from '@shared/components/toast/toast.service';
 
@@ -39,6 +40,7 @@ export class PublicRegisterPage {
   protected readonly isSubmitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly maxBirthday = new Date().toISOString().split('T')[0];
+  protected readonly sexeOptions = SEXE_OPTIONS;
 
   protected readonly registerForm = new FormGroup(
     {
@@ -62,6 +64,10 @@ export class PublicRegisterPage {
         nonNullable: true,
         validators: [Validators.required],
       }),
+      sexe: new FormControl<Sexe | ''>('', {
+        nonNullable: true,
+        validators: [Validators.required],
+      }),
       password: new FormControl('', {
         nonNullable: true,
         validators: [Validators.required, Validators.minLength(8)],
@@ -82,7 +88,11 @@ export class PublicRegisterPage {
       return;
     }
 
-    const { nom, prenom, email, telephone, birthday, password } = this.registerForm.getRawValue();
+    const { nom, prenom, email, telephone, birthday, sexe, password } =
+      this.registerForm.getRawValue();
+    if (!sexe) {
+      return;
+    }
     this.isSubmitting.set(true);
 
     this.authService
@@ -92,6 +102,7 @@ export class PublicRegisterPage {
         email,
         telephone: telephone.replace(/\s/g, ''),
         birthday,
+        sexe,
         mot_de_passe: password,
       })
       .pipe(finalize(() => this.isSubmitting.set(false)))

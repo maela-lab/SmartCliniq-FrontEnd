@@ -1,3 +1,5 @@
+import { Sexe } from './sexe.models';
+
 export type DossierAccessType = 'lecture' | 'lecture_ecriture';
 
 export interface AutorisationAccesDto {
@@ -55,6 +57,11 @@ export interface PatientDossierAccessDto {
   patient_id: string;
   type_acces: DossierAccessType;
   can_edit: boolean;
+  patient_nom?: string;
+  patient_prenom?: string;
+  patient_email?: string | null;
+  patient_birthday?: string | null;
+  patient_sexe?: Sexe | null;
 }
 
 export const DOSSIER_ACCESS_LABELS: Record<DossierAccessType, string> = {

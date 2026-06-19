@@ -27,7 +27,7 @@ export class AdminSidebarComponent {
 
   protected readonly navItems: AdminNavItem[] = [
     { label: 'Accueil', route: '/portail/admin', icon: icons.grip, exact: true, showOnMobile: true },
-    { label: 'Utilisateurs', icon: icons.user, showOnMobile: true },
+    { label: 'Utilisateurs', route: '/portail/admin/utilisateurs', icon: icons.user, showOnMobile: true },
     { label: 'Activité', route: '/portail/admin/activite', icon: icons.calendarDays, showOnMobile: true },
     {
       label: 'Purge',

@@ -1,3 +1,5 @@
+import { Sexe } from './sexe.models';
+
 export type RendezVousStatus = 'pending' | 'confirmed' | 'refused' | 'cancelled' | 'completed';
 
 export interface MedecinDto {
@@ -7,6 +9,7 @@ export interface MedecinDto {
   prenom: string;
   specialite: string;
   numero_ordre: string;
+  sexe?: Sexe | null;
   email?: string;
   telephone?: string;
   description?: string;

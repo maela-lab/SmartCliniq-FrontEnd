@@ -243,7 +243,7 @@ export class AdminLogRetentionPanelComponent {
     const scheduleLabel = this.formatInterval(values.scheduleInterval, values.scheduleUnit);
     const retentionLabel = this.formatInterval(values.retentionValue, values.retentionUnit, true);
     this.formPreview.set(
-      `Purge ${scheduleLabel} — conserve uniquement les journaux des ${retentionLabel} derniers.`,
+      `Purge ${scheduleLabel} - conserve uniquement les journaux des ${retentionLabel} derniers.`,
     );
     this.changeDetectorRef.markForCheck();
   }

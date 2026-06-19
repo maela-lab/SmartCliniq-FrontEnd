@@ -1,10 +1,247 @@
-<section class="mx-auto w-full max-w-5xl rounded-3xl border border-[#e1ebf5] bg-white p-6 shadow-sm">
+<div class="mx-auto flex max-w-6xl flex-col gap-8">
   @if (user(); as currentUser) {
-    <h2 class="text-lg font-semibold text-[#0d3358]">Bienvenue, {{ currentUser.prenom }} {{ currentUser.nom }}</h2>
-    <p class="mt-2 text-sm text-[#5b7388]">
-      Pilotez l'activité du centre, gérez l'équipe et supervisez les opérations SmartCliniq+.
-    </p>
-  } @else {
-    <p class="text-sm text-[#5b7388]">Chargement du tableau de bord...</p>
+    <div class="relative overflow-hidden rounded-3xl bg-linear-to-br from-[#0d3358] to-[#1a5a9e] p-8 text-white shadow-xl shadow-[#0d3358]/20">
+      <div class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p class="text-sm font-medium capitalize text-white/70">{{ todayLabel }}</p>
+          <h1 class="mt-1 text-3xl font-bold tracking-tight">
+            Bonjour, {{ currentUser.prenom }} {{ currentUser.nom }}
+          </h1>
+          <p class="mt-2 max-w-2xl text-sm text-white/80">
+            Supervisez l'infrastructure SmartCliniq+, l'état des services et l'activité de la plateforme.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          @if (dashboard(); as data) {
+            <span
+              class="inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-sm font-semibold backdrop-blur-sm"
+              [class]="statusBadgeClass(data.overall_status)"
+            >
+              <span class="h-2 w-2 rounded-full bg-current opacity-80"></span>
+              {{ overallLabel() }}
+            </span>
+          }
+          <button
+            type="button"
+            class="inline-flex items-center gap-2 rounded-2xl bg-white/15 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/25 disabled:opacity-60"
+            [disabled]="isRefreshing()"
+            (click)="refreshDashboard()"
+          >
+            <fa-icon [icon]="icons.arrowsRotate" [class.animate-spin]="isRefreshing()" />
+            Actualiser
+          </button>
+        </div>
+      </div>
+      <div class="pointer-events-none absolute -right-8 -top-8 h-40 w-40 rounded-full bg-white/10"></div>
+      <div class="pointer-events-none absolute -bottom-12 -right-4 h-32 w-32 rounded-full bg-white/5"></div>
+    </div>
   }
-</section>
+
+  @if (error()) {
+    <div class="flex items-center gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+      <fa-icon [icon]="icons.circleExclamation" />
+      {{ error() }}
+    </div>
+  }
+
+  <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <article class="rounded-3xl border border-[#bfdbfe]/40 bg-linear-to-br from-[#eff6ff] to-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#1e40af]">Utilisateurs</p>
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-[#3b82f6]/15 text-[#3b82f6]">
+          <fa-icon [icon]="icons.users" class="text-sm" />
+        </span>
+      </div>
+      <p class="mt-3 text-3xl font-black text-[#3b82f6]">
+        @if (isLoading()) { - } @else { {{ totalUsers() }} }
+      </p>
+      <p class="mt-1 text-xs text-[#78716c]">comptes enregistrés</p>
+    </article>
+
+    <article class="rounded-3xl border border-[#bbf7d0]/40 bg-linear-to-br from-[#f0fdf4] to-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#166534]">Patients</p>
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-[#10b981]/15 text-[#10b981]">
+          <fa-icon [icon]="icons.user" class="text-sm" />
+        </span>
+      </div>
+      <p class="mt-3 text-3xl font-black text-[#10b981]">
+        @if (isLoading()) { - } @else { {{ stats().total_patients }} }
+      </p>
+      <p class="mt-1 text-xs text-[#78716c]">profils patients</p>
+    </article>
+
+    <article class="rounded-3xl border border-[#e9d5ff]/40 bg-linear-to-br from-[#faf5ff] to-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#6b21a8]">Médecins</p>
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-[#a855f7]/15 text-[#a855f7]">
+          <fa-icon [icon]="icons.userDoctor" class="text-sm" />
+        </span>
+      </div>
+      <p class="mt-3 text-3xl font-black text-[#7c3aed]">
+        @if (isLoading()) { - } @else { {{ stats().total_medecins }} }
+      </p>
+      <p class="mt-1 text-xs text-[#78716c]">praticiens actifs</p>
+    </article>
+
+    <article class="rounded-3xl border border-[#fde68a]/40 bg-linear-to-br from-[#fffbeb] to-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#92400e]">Comptes inactifs</p>
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-[#f59e0b]/15 text-[#f59e0b]">
+          <fa-icon [icon]="icons.circleExclamation" class="text-sm" />
+        </span>
+      </div>
+      <p class="mt-3 text-3xl font-black text-[#f59e0b]">
+        @if (isLoading()) { - } @else { {{ stats().inactive_accounts }} }
+      </p>
+      <p class="mt-1 text-xs text-[#78716c]">
+        dont {{ stats().pending_deletions }} suppression(s) planifiée(s)
+      </p>
+    </article>
+  </div>
+
+  <div class="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+    <section class="rounded-3xl border border-[#e1ebf5] bg-white shadow-sm">
+      <header class="flex flex-wrap items-center justify-between gap-3 border-b border-[#e8eef5] px-6 py-5">
+        <div>
+          <h2 class="text-lg font-bold text-[#0d3358]">État des services</h2>
+          <p class="mt-0.5 text-sm text-[#5b7388]">
+            MongoDB, Redis, Celery et messagerie - dernière vérification
+            @if (dashboard()?.checked_at; as checkedAt) {
+              le {{ checkedAt | date: 'dd/MM/yyyy à HH:mm' }}
+            }
+          </p>
+        </div>
+        @if (dashboard(); as data) {
+          <span
+            class="inline-flex rounded-full px-3 py-1 text-xs font-semibold"
+            [class]="statusBadgeClass(data.overall_status)"
+          >
+            {{ statusLabel(data.overall_status) }}
+          </span>
+        }
+      </header>
+
+      <div class="grid gap-4 p-4 sm:grid-cols-2 sm:p-6">
+        @if (isLoading()) {
+          @for (i of [1, 2, 3, 4]; track i) {
+            <div class="animate-pulse rounded-2xl border border-[#e8eef5] bg-[#f7fbff] p-5">
+              <div class="mb-3 h-4 w-1/3 rounded bg-[#e1ebf5]"></div>
+              <div class="h-3 w-2/3 rounded bg-[#e1ebf5]"></div>
+            </div>
+          }
+        } @else if (dashboard(); as data) {
+          @for (service of data.services; track service.key) {
+            <article
+              class="rounded-2xl border bg-linear-to-br p-5 shadow-sm transition hover:shadow-md"
+              [class]="cardAccentClass(service.status)"
+            >
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="grid h-11 w-11 place-items-center rounded-2xl bg-white/80 text-[#0d3358] shadow-sm">
+                    <fa-icon [icon]="serviceIcon(service.key)" />
+                  </span>
+                  <div>
+                    <h3 class="font-bold text-[#0d3358]">{{ service.label }}</h3>
+                    @if (service.latency_ms != null) {
+                      <p class="text-xs text-[#5b7388]">{{ service.latency_ms }} ms</p>
+                    }
+                  </div>
+                </div>
+                <span
+                  class="inline-flex shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide"
+                  [class]="statusBadgeClass(service.status)"
+                >
+                  {{ statusLabel(service.status) }}
+                </span>
+              </div>
+
+              <p class="mt-4 text-sm leading-relaxed text-[#5b7388]">{{ service.message }}</p>
+
+              @if (metadataEntries(service).length > 0) {
+                <dl class="mt-4 space-y-1.5 rounded-xl bg-white/70 p-3 text-xs">
+                  @for (entry of metadataEntries(service); track entry.key) {
+                    <div class="flex justify-between gap-3">
+                      <dt class="font-medium text-[#5b7388]">{{ entry.key }}</dt>
+                      <dd class="text-right font-semibold text-[#0d3358]">{{ entry.value }}</dd>
+                    </div>
+                  }
+                </dl>
+              }
+            </article>
+          }
+        }
+      </div>
+    </section>
+
+    <aside class="space-y-6">
+      <article class="rounded-3xl border border-[#e1ebf5] bg-white p-6 shadow-sm">
+        <h2 class="text-lg font-bold text-[#0d3358]">Application</h2>
+        <p class="mt-1 text-sm text-[#5b7388]">Informations sur l'instance en cours</p>
+
+        <dl class="mt-5 space-y-4">
+          <div class="rounded-2xl bg-[#f7fbff] p-4">
+            <dt class="text-xs font-semibold uppercase tracking-wider text-[#5b7388]">Nom</dt>
+            <dd class="mt-1 text-base font-bold text-[#0d3358]">
+              {{ dashboard()?.app_name ?? 'SmartCliniq+' }}
+            </dd>
+          </div>
+          <div class="rounded-2xl bg-[#f7fbff] p-4">
+            <dt class="text-xs font-semibold uppercase tracking-wider text-[#5b7388]">Version</dt>
+            <dd class="mt-1 text-base font-bold text-[#0d3358]">
+              v{{ dashboard()?.app_version ?? '-' }}
+            </dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="rounded-3xl border border-[#e1ebf5] bg-white p-6 shadow-sm">
+        <h2 class="mb-4 text-lg font-bold text-[#0d3358]">Accès rapides</h2>
+        <nav class="flex flex-col gap-2">
+          <a
+            routerLink="/portail/admin/utilisateurs"
+            class="flex items-center justify-between rounded-2xl border border-[#e8eef5] px-4 py-3 text-sm font-semibold text-[#0d3358] transition hover:border-[#2a8df6]/30 hover:bg-[#f7fbff]"
+          >
+            <span class="inline-flex items-center gap-2">
+              <fa-icon [icon]="icons.users" class="text-[#2a8df6]" />
+              Gestion des utilisateurs
+            </span>
+            <fa-icon [icon]="icons.chevronRight" class="text-[#b8c9d9]" />
+          </a>
+          <a
+            routerLink="/portail/admin/activite"
+            class="flex items-center justify-between rounded-2xl border border-[#e8eef5] px-4 py-3 text-sm font-semibold text-[#0d3358] transition hover:border-[#2a8df6]/30 hover:bg-[#f7fbff]"
+          >
+            <span class="inline-flex items-center gap-2">
+              <fa-icon [icon]="icons.book" class="text-[#2a8df6]" />
+              Activité & journaux
+            </span>
+            <fa-icon [icon]="icons.chevronRight" class="text-[#b8c9d9]" />
+          </a>
+          <a
+            routerLink="/portail/admin/purge-journaux"
+            class="flex items-center justify-between rounded-2xl border border-[#e8eef5] px-4 py-3 text-sm font-semibold text-[#0d3358] transition hover:border-[#2a8df6]/30 hover:bg-[#f7fbff]"
+          >
+            <span class="inline-flex items-center gap-2">
+              <fa-icon [icon]="icons.trash" class="text-[#2a8df6]" />
+              Purge des journaux
+            </span>
+            <fa-icon [icon]="icons.chevronRight" class="text-[#b8c9d9]" />
+          </a>
+        </nav>
+      </article>
+
+      <article class="rounded-3xl border border-[#dbeafe] bg-linear-to-br from-[#eff6ff] to-white p-6 shadow-sm">
+        <h2 class="flex items-center gap-2 text-sm font-bold text-[#1e40af]">
+          <fa-icon [icon]="icons.circleInfo" />
+          Infrastructure Docker
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-[#5b7388]">
+          Pour un fonctionnement complet, lancez
+          <code class="rounded bg-white px-1.5 py-0.5 text-xs text-[#0d3358]">docker compose up -d</code>
+          avec MongoDB, Redis, Mailpit, Celery worker et Celery beat.
+        </p>
+      </article>
+    </aside>
+  </div>
+</div>

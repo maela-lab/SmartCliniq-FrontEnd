@@ -260,7 +260,10 @@ export class PortalSettingsPageComponent {
       )
       .subscribe({
         next: (response) => {
-          this.toastService.success(response.message ?? 'Compte supprimé.');
+          this.toastService.success(
+            response.message ??
+              'Demande de suppression enregistrée. Reconnectez-vous avant 30 jours pour annuler.',
+          );
           this.authService.logout();
         },
         error: (error: Error) => this.toastService.error(error.message),

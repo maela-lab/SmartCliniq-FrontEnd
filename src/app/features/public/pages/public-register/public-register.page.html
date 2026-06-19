@@ -178,6 +178,22 @@
                 <p class="mt-1.5 text-sm text-[#c33636]">Date de naissance obligatoire.</p>
               }
             </div>
+            <div>
+              <label for="sexe" class="mb-2 block text-sm font-medium text-[#244766]">Sexe</label>
+              <select
+                id="sexe"
+                formControlName="sexe"
+                class="w-full rounded-2xl border border-[#c5daec] bg-[#f9fcff] px-4 py-2.5 text-[#0d3358] outline-none transition focus:border-[#2a8df6] focus:bg-white focus:ring-2 focus:ring-[#2a8df64d]"
+              >
+                <option value="" disabled>Sélectionnez</option>
+                @for (option of sexeOptions; track option.value) {
+                  <option [value]="option.value">{{ option.label }}</option>
+                }
+              </select>
+              @if (registerForm.controls.sexe.touched && registerForm.controls.sexe.invalid) {
+                <p class="mt-1.5 text-sm text-[#c33636]">Le sexe est obligatoire.</p>
+              }
+            </div>
           </div>
 
           <div>

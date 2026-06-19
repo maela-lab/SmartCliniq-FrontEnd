@@ -1,3 +1,5 @@
+import { Sexe } from './sexe.models';
+
 export enum UserRole {
   Patient = 'patient',
   Medecin = 'medecin',
@@ -18,6 +20,7 @@ export interface UtilisateurDto {
   telephone: string;
   role: UserRole;
   birthday?: string | null;
+  sexe?: Sexe | null;
   specialite?: string | null;
   numero_ordre?: string | null;
   created_at: string;
@@ -46,6 +49,7 @@ export interface RegisterRequestDto {
   mot_de_passe: string;
   telephone: string;
   birthday: string;
+  sexe: Sexe;
 }
 
 export interface LoginResponseDto {

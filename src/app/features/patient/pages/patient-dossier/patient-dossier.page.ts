@@ -8,6 +8,7 @@ import { finalize, forkJoin, of, switchMap } from 'rxjs';
 
 import { icons } from '@core/icons/fontawesome.icons';
 import { UtilisateurDto } from '@core/models/auth.models';
+import { formatSexe } from '@core/models/sexe.models';
 import { AuthService } from '@core/services/auth/auth.service';
 import { DossierMedicalService } from '@core/services/dossier-medical/dossier-medical.service';
 import { ConsultationService } from '@core/services/consultation/consultation.service';
@@ -52,6 +53,7 @@ export class PatientDossierPage {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly icons = icons;
+  protected readonly formatSexe = formatSexe;
   protected readonly accessLabels = DOSSIER_ACCESS_LABELS;
   protected readonly requestLabels = DOSSIER_ACCESS_REQUEST_LABELS;
   protected readonly formatRdvDate = formatRdvDate;

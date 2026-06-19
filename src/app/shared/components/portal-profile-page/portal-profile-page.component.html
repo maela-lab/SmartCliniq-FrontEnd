@@ -100,7 +100,7 @@
             </div>
 
             @if (role() === UserRole.Patient) {
-              <div class="md:col-span-2">
+              <div>
                 <label for="profile-birthday" class="mb-2 block text-sm font-semibold text-[#244766]">
                   Date de naissance
                 </label>
@@ -113,6 +113,17 @@
                   } @else {
                     Non renseignée
                   }
+                </p>
+              </div>
+              <div>
+                <label for="profile-sexe" class="mb-2 block text-sm font-semibold text-[#244766]">
+                  Sexe
+                </label>
+                <p
+                  id="profile-sexe"
+                  class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f3f6fa] px-4 py-3 text-sm text-[#5b7388] md:max-w-sm"
+                >
+                  {{ formatSexe(currentUser.sexe) }}
                 </p>
               </div>
             } @else if (role() === UserRole.Medecin) {
@@ -137,6 +148,17 @@
                   formControlName="numeroOrdre"
                   class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f7fbff] px-4 py-3 text-sm text-[#0d3358] outline-none transition focus:border-[#2a8df6]"
                 />
+              </div>
+              <div>
+                <label for="profile-sexe-medecin" class="mb-2 block text-sm font-semibold text-[#244766]">
+                  Sexe
+                </label>
+                <p
+                  id="profile-sexe-medecin"
+                  class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f3f6fa] px-4 py-3 text-sm text-[#5b7388]"
+                >
+                  {{ formatSexe(currentUser.sexe) }}
+                </p>
               </div>
             }
           </div>

@@ -15,6 +15,7 @@ import { finalize, forkJoin, of } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
 
 import { icons } from '@core/icons/fontawesome.icons';
+import { formatSexe } from '@core/models/sexe.models';
 import { ConsultationService } from '@core/services/consultation/consultation.service';
 import { DossierMedicalService } from '@core/services/dossier-medical/dossier-medical.service';
 import { OrdonnanceService } from '@core/services/ordonnance/ordonnance.service';
@@ -49,6 +50,7 @@ export class MedecinDossierPage {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly icons = icons;
+  protected readonly formatSexe = formatSexe;
   protected readonly accessLabels = DOSSIER_ACCESS_LABELS;
   protected readonly formatRdvDate = formatRdvDate;
   protected readonly formatRdvTime = formatRdvTime;
@@ -436,6 +438,14 @@ export class MedecinDossierPage {
           }
 
           this.access.set(access);
+          if (access.patient_prenom || access.patient_nom) {
+            this.patientName.set(
+              `${access.patient_prenom} ${access.patient_nom}`.trim(),
+            );
+          }
+          if (access.patient_email) {
+            this.patientEmail.set(access.patient_email);
+          }
           return forkJoin({
             dossiers: this.dossierMedicalService.listPatientDossiers(patientId),
             consultations: this.consultationService.listConsultations(patientId),

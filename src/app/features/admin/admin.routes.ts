@@ -26,9 +26,18 @@ export const adminRoutes: Routes = [
         path: '',
         loadComponent: () =>
           import('./pages/admin-dashboard/admin-dashboard.page').then((m) => m.AdminDashboardPage),
-        title: 'SmartCliniq+ | Administration',
+        title: 'SmartCliniq+ | Tableau de bord',
         data: {
-          pageTitle: 'Administration',
+          pageTitle: 'Tableau de bord',
+        },
+      },
+      {
+        path: 'utilisateurs',
+        loadComponent: () =>
+          import('./pages/admin-users/admin-users.page').then((m) => m.AdminUsersPage),
+        title: 'SmartCliniq+ | Utilisateurs',
+        data: {
+          pageTitle: 'Gestion des utilisateurs',
         },
       },
       {
