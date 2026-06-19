@@ -395,4 +395,13 @@ Pour les e-mails en développement (vérification, reset mot de passe) : interfa
 
 ## Contexte académique
 
-Projet **WE4B-SI40** — UTBM — digitalisation d'un centre de santé (**SmartCliniq+**).
+Projet **WE4B-SI40** — UTBM - digitalisation d'un centre de santé (**SmartCliniq+**).
+
+### Contributeurs
+
+| Nom | Profil GitHub |
+|-----|---------------|
+| Marcel Fassou HABA | [Marcel-Fassou-28](https://github.com/Marcel-Fassou-28) |
+| Maëla MENDJE TCHEMTCHOUA | [maela-lab](https://github.com/maela-lab) |
+| Mawunyo ETOH | [Agraaa0006](https://github.com/Agraaa0006) |
+| Robert BABAKA | [ro77-b](https://github.com/ro77-b) |
