@@ -28,6 +28,8 @@ export interface CreneauDto {
   heure_debut: string;
   heure_fin: string;
   disponible: boolean;
+  est_passe?: boolean;
+  message_statut?: string | null;
   rendez_vous_id?: string | null;
 }
 

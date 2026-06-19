@@ -111,7 +111,7 @@ export class MedecinAvailabilityPage implements OnInit {
   }
 
   protected editSlot(slot: CreneauDto): void {
-    if (!slot.disponible) {
+    if (!this.canEditSlot(slot)) {
       return;
     }
 
@@ -187,7 +187,7 @@ export class MedecinAvailabilityPage implements OnInit {
   }
 
   protected deleteSlot(slot: CreneauDto): void {
-    if (!slot.disponible) {
+    if (!this.canDeleteSlot(slot)) {
       return;
     }
 
@@ -220,7 +220,28 @@ export class MedecinAvailabilityPage implements OnInit {
   }
 
   protected slotStatusLabel(slot: CreneauDto): string {
+    if (slot.message_statut) {
+      return slot.message_statut;
+    }
     return slot.disponible ? 'Disponible' : 'Réservé';
+  }
+
+  protected slotStatusClass(slot: CreneauDto): string {
+    if (slot.est_passe && slot.rendez_vous_id) {
+      return 'text-amber-600';
+    }
+    if (slot.est_passe) {
+      return 'text-slate-500';
+    }
+    return slot.disponible ? 'text-emerald-600' : 'text-amber-600';
+  }
+
+  protected canEditSlot(slot: CreneauDto): boolean {
+    return slot.disponible && !slot.est_passe;
+  }
+
+  protected canDeleteSlot(slot: CreneauDto): boolean {
+    return !slot.rendez_vous_id;
   }
 
   protected formatDate(dateString: string): string {

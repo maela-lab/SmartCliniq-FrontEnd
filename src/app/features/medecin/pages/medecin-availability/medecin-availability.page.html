@@ -149,9 +149,7 @@
                     {{ slot.heure_debut }} - {{ slot.heure_fin }}
                   </p>
                   <p
-                    class="mt-0.5 text-xs {{
-                      slot.disponible ? 'text-emerald-600' : 'text-amber-600'
-                    }}"
+                    class="mt-0.5 text-xs {{ slotStatusClass(slot) }}"
                   >
                     {{ slotStatusLabel(slot) }}
                   </p>
@@ -161,7 +159,7 @@
                   <button
                     type="button"
                     (click)="editSlot(slot)"
-                    [disabled]="!slot.disponible"
+                    [disabled]="!canEditSlot(slot)"
                     class="inline-flex items-center justify-center gap-1 rounded-lg border border-[#dce7f3] bg-white px-2.5 py-2 text-xs font-semibold text-[#0a4f8c] transition hover:bg-[#eef7ff] disabled:cursor-not-allowed disabled:opacity-50 sm:px-3"
                   >
                     <fa-icon [icon]="icons.pencil" />
@@ -170,7 +168,7 @@
                   <button
                     type="button"
                     (click)="deleteSlot(slot)"
-                    [disabled]="!slot.disponible"
+                    [disabled]="!canDeleteSlot(slot)"
                     class="inline-flex items-center justify-center gap-1 rounded-lg border border-[#ff6b6b] bg-white px-2.5 py-2 text-xs font-semibold text-red-600 transition hover:bg-[#fff0f0] disabled:cursor-not-allowed disabled:opacity-50 sm:px-3"
                   >
                     <fa-icon [icon]="icons.trash" />
