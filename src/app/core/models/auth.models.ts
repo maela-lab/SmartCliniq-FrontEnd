@@ -39,6 +39,15 @@ export interface LoginRequestDto {
   expected_role?: UserRole;
 }
 
+export interface RegisterRequestDto {
+  nom: string;
+  prenom: string;
+  email: string;
+  mot_de_passe: string;
+  telephone: string;
+  birthday: string;
+}
+
 export interface LoginResponseDto {
   success: boolean;
   message?: string | null;
@@ -59,6 +68,14 @@ export interface VerifyTwoFactorRequestDto {
 export interface ResendTwoFactorRequestDto {
   email: string;
   verify_token: string;
+}
+
+export interface VerifyEmailRequestDto {
+  token: string;
+}
+
+export interface ResendVerificationEmailRequestDto {
+  email: string;
 }
 
 export interface ForgotPasswordRequestDto {
@@ -95,5 +112,15 @@ export class AuthPortalMismatchError extends Error {
     super(message);
     this.name = 'AuthPortalMismatchError';
     this.actualRole = actualRole;
+  }
+}
+
+export class AuthEmailNotVerifiedError extends Error {
+  readonly email: string;
+
+  constructor(email: string, message: string) {
+    super(message);
+    this.name = 'AuthEmailNotVerifiedError';
+    this.email = email;
   }
 }

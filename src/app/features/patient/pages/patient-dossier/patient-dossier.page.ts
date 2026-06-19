@@ -24,6 +24,7 @@ import {
   DOSSIER_ACCESS_REQUEST_LABELS,
 } from '@core/models/dossier-medical.models';
 import { ConsultationDto } from '@core/models/consultation.models';
+import { DossierHistoriqueEntryDto } from '@core/models/dossier-historique.models';
 import { OrdonnanceDto } from '@core/models/ordonnance.models';
 import { RendezVousDto } from '@core/models/rdv.models';
 import { ToastService } from '@shared/components/toast/toast.service';
@@ -66,6 +67,7 @@ export class PatientDossierPage {
   protected readonly consultationDossiers = signal<DossierMedicalDto[]>([]);
   protected readonly consultations = signal<RendezVousDto[]>([]);
   protected readonly clinicalConsultations = signal<ConsultationDto[]>([]);
+  protected readonly dossierHistory = signal<DossierHistoriqueEntryDto[]>([]);
   protected readonly ordonnances = signal<OrdonnanceDto[]>([]);
   protected readonly accessAuthorizations = signal<AutorisationAccesDto[]>([]);
   protected readonly pendingRequests = signal<DemandeAccesDto[]>([]);
@@ -258,6 +260,7 @@ export class PatientDossierPage {
       ),
       rdvs: this.rdvService.getMyRendezVous(),
       clinical: this.consultationService.listConsultations(),
+      history: this.dossierMedicalService.listMyDossierHistory(),
       ordonnances: this.ordonnanceService.listOrdonnances(),
       access: this.dossierMedicalService.listAccessAuthorizations(),
       requests: this.dossierMedicalService.listPendingAccessRequests(),
@@ -267,7 +270,7 @@ export class PatientDossierPage {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: ({ dossiers, rdvs, clinical, ordonnances, access, requests }) => {
+        next: ({ dossiers, rdvs, clinical, history, ordonnances, access, requests }) => {
           const allDossiers = dossiers.dossiers ?? [];
           const main =
             allDossiers.find((d) => d.consultation_id === 'main') ?? allDossiers[0] ?? null;
@@ -285,6 +288,7 @@ export class PatientDossierPage {
           this.accessAuthorizations.set(access.authorizations);
           this.pendingRequests.set(requests.demandes);
           this.clinicalConsultations.set(clinical.consultations ?? []);
+          this.dossierHistory.set(history.entries ?? []);
           this.ordonnances.set(ordonnances.ordonnances ?? []);
         },
         error: (err: Error) => this.error.set(err.message),

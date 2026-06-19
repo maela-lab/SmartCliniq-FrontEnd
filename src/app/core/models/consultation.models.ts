@@ -2,6 +2,9 @@ export interface ConsultationDto {
   id: string;
   patient_id: string;
   medecin_id: string;
+  medecin_nom?: string | null;
+  medecin_prenom?: string | null;
+  medecin_specialite?: string | null;
   rendez_vous_id: string;
   rendez_vous_uuid: string;
   date_consultation: string;

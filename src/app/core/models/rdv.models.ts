@@ -9,6 +9,9 @@ export interface MedecinDto {
   numero_ordre: string;
   email?: string;
   telephone?: string;
+  description?: string;
+  created_at?: string | null;
+  last_login?: string | null;
 }
 
 export interface MedecinListResponse {

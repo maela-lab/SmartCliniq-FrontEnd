@@ -55,7 +55,9 @@ function isAuthExemptFromRefresh(url: string): boolean {
     url.includes('/auth/login') ||
     url.includes('/auth/logout') ||
     url.includes('/auth/verify-two-factor') ||
-    url.includes('/auth/resend-two-factor')
+    url.includes('/auth/resend-two-factor') ||
+    url.includes('/auth/verify-email') ||
+    url.includes('/auth/resend-verification-email')
   );
 }
 

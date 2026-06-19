@@ -19,6 +19,7 @@ import {
   DossierMedicalListResponse,
   UpdateDossierMedicalRequest,
 } from '@core/models/dossier-medical.models';
+import { DossierHistoriqueListResponse } from '@core/models/dossier-historique.models';
 import { environment } from '@environments/environment';
 
 @Injectable({
@@ -31,6 +32,12 @@ export class DossierMedicalService {
   listMyDossiers(): Observable<DossierMedicalListResponse> {
     return this.http
       .get<DossierMedicalListResponse>(`${this.baseUrl}/me`)
+      .pipe(catchError((error) => throwError(() => this.toError(error))));
+  }
+
+  listMyDossierHistory(): Observable<DossierHistoriqueListResponse> {
+    return this.http
+      .get<DossierHistoriqueListResponse>(`${this.baseUrl}/me/history`)
       .pipe(catchError((error) => throwError(() => this.toError(error))));
   }
 

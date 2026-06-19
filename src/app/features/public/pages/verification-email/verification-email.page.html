@@ -1,0 +1,64 @@
+<div class="flex min-h-dvh items-center bg-[#b7e2ff] py-8">
+  <main class="mx-auto w-full max-w-2xl px-4 sm:px-6">
+    <section class="rounded-4xl border border-[#d9e6f3] bg-white p-6 shadow-[0_22px_60px_rgba(24,76,123,0.12)] sm:p-10">
+      <a
+        routerLink="/auth/connexion"
+        class="mb-6 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-[#0a4f8c] no-underline hover:underline"
+      >
+        <fa-icon [icon]="icons.arrowLeft" class="text-xs" />
+        Retour à la connexion
+      </a>
+
+      <div class="mb-8 text-center">
+        <span class="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-[#e8f4ff] text-[#0a4f8c]">
+          <fa-icon [icon]="icons.envelope" class="text-2xl" />
+        </span>
+        <h1 class="text-2xl font-bold text-[#0d3358] sm:text-3xl">Vérifiez votre e-mail</h1>
+        <p class="mt-2 text-[#4f677b]">
+          Consultez votre boîte de réception et cliquez sur le bouton de confirmation pour activer votre compte.
+        </p>
+      </div>
+
+      @if (infoMessage(); as info) {
+        <p class="mb-4 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700" role="status">
+          {{ info }}
+        </p>
+      }
+
+      @if (errorMessage(); as message) {
+        <p class="mb-4 rounded-2xl border border-[#f3c4c4] bg-[#fff5f5] px-4 py-3 text-sm text-[#c33636]" role="alert">
+          {{ message }}
+        </p>
+      }
+
+      <form class="space-y-4" [formGroup]="resendForm" (ngSubmit)="onResend()" novalidate>
+        <div>
+          <label for="resend-email" class="mb-2 block text-sm font-medium text-[#244766]">Adresse e-mail</label>
+          <input
+            id="resend-email"
+            type="email"
+            formControlName="email"
+            class="w-full rounded-2xl border border-[#c5daec] bg-[#f9fcff] px-4 py-3 text-[#0d3358] outline-none transition focus:border-[#2a8df6] focus:bg-white focus:ring-2 focus:ring-[#2a8df64d]"
+            placeholder="vous@exemple.com"
+            autocomplete="email"
+          />
+          @if (resendForm.controls.email.touched && resendForm.controls.email.invalid) {
+            <p class="mt-1.5 text-sm text-[#c33636]" role="alert">Adresse e-mail invalide.</p>
+          }
+        </div>
+
+        <button
+          type="submit"
+          [disabled]="resendForm.invalid || isResending()"
+          class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-transparent bg-linear-to-br from-[#2a8df6] to-[#1570d8] px-5 py-3 text-base font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-65"
+        >
+          @if (isResending()) {
+            Envoi en cours...
+          } @else {
+            Renvoyer l'e-mail de confirmation
+          }
+        </button>
+      </form>
+    </section>
+  </main>
+</div>

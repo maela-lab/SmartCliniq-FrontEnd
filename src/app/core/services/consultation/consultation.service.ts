@@ -27,6 +27,12 @@ export class ConsultationService {
       .pipe(catchError((error) => throwError(() => this.toError(error))));
   }
 
+  getConsultation(consultationId: string): Observable<ConsultationDto> {
+    return this.http
+      .get<ConsultationDto>(`${this.baseUrl}/${consultationId}`)
+      .pipe(catchError((error) => throwError(() => this.toError(error))));
+  }
+
   createConsultation(body: CreateConsultationRequest): Observable<ConsultationDto> {
     return this.http
       .post<ConsultationDto>(this.baseUrl, body)

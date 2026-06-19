@@ -15,7 +15,7 @@ export const patientRoutes: Routes = [
         path: '',
         loadComponent: () =>
           import('./pages/patient-dashboard/patient-dashboard.page').then((m) => m.PatientDashboardPage),
-        title: 'SmartCliniq+ | Mes rendez-vous',
+        title: 'SmartCliniq+ | Tableau de bord',
         data: {
           pageTitle: 'Tableau de bord',
         },

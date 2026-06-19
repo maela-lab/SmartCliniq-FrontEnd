@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { finalize } from 'rxjs';
 
@@ -15,14 +15,16 @@ import { ToastService } from '@shared/components/toast/toast.service';
   templateUrl: './public-login.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PublicLoginPage {
+export class PublicLoginPage implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly toastService = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly icons = icons;
   protected readonly isSubmitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
+  protected readonly successMessage = signal<string | null>(null);
 
   protected readonly loginForm = new FormGroup({
     email: new FormControl('', {
@@ -35,6 +37,14 @@ export class PublicLoginPage {
     }),
     rememberMe: new FormControl(false, { nonNullable: true }),
   });
+
+  ngOnInit(): void {
+    if (this.route.snapshot.queryParamMap.get('verified') === '1') {
+      this.successMessage.set(
+        'Votre adresse e-mail est confirmée. Vous pouvez maintenant vous connecter.',
+      );
+    }
+  }
 
   protected onSubmit(): void {
     this.loginForm.markAllAsTouched();
@@ -63,6 +73,10 @@ export class PublicLoginPage {
         },
         error: (error: Error) => {
           if (this.authService.redirectPortalMismatch(error)) {
+            return;
+          }
+
+          if (this.authService.redirectEmailNotVerified(error)) {
             return;
           }
 

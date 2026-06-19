@@ -10,6 +10,7 @@ import {
   RendezVousListResponse,
   RendezVousStatus,
 } from '@core/models/rdv.models';
+import { PatientMedecinHistoryListResponse } from '@core/models/patient-medecin-history.models';
 import { environment } from '@environments/environment';
 
 @Injectable({
@@ -59,6 +60,15 @@ export class RendezVousService {
   getMedecinDetail(medecinId: string): Observable<MedecinDto> {
     return this.http
       .get<MedecinDto>(`${this.baseUrl}/medecin-patient/medecin-detail/${medecinId}`)
+      .pipe(catchError(this.handleError));
+  }
+
+  /** Médecins avec historique RDV et consultations */
+  getMesMedecinsHistory(): Observable<PatientMedecinHistoryListResponse> {
+    return this.http
+      .get<PatientMedecinHistoryListResponse>(
+        `${this.baseUrl}/medecin-patient/medecin-list/mes-medecins`,
+      )
       .pipe(catchError(this.handleError));
   }
 

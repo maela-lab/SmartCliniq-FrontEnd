@@ -4,11 +4,14 @@ import { Router } from '@angular/router';
 import { Observable, catchError, finalize, map, of, throwError } from 'rxjs';
 
 import {
+  AuthEmailNotVerifiedError,
   AuthPortalMismatchError,
   ForgotPasswordRequestDto,
   LoginRequestDto,
   LoginResponseDto,
   LogoutRequestDto,
+  RegisterRequestDto,
+  ResendVerificationEmailRequestDto,
   ResetPasswordRequestDto,
   ResponseBaseDto,
   UpdatePasswordRequestDto,
@@ -16,6 +19,7 @@ import {
   UserRole,
   UtilisateurDto,
   ResendTwoFactorRequestDto,
+  VerifyEmailRequestDto,
   VerifyTwoFactorRequestDto,
   TokenDto,
 } from '@core/models/auth.models';
@@ -49,6 +53,47 @@ export class AuthService {
       map((response) => this.handleLoginResponse(response, email, expectedRole)),
       catchError((error: unknown) => throwError(() => this.toAuthError(error))),
     );
+  }
+
+  register(data: RegisterRequestDto): Observable<string> {
+    const body: RegisterRequestDto = {
+      ...data,
+      email: data.email.trim().toLowerCase(),
+      nom: data.nom.trim(),
+      prenom: data.prenom.trim(),
+      telephone: data.telephone.trim(),
+    };
+
+    return this.http
+      .post<ResponseBaseDto>(`${environment.API_URL}/auth/register`, body)
+      .pipe(
+        map((response) => this.handleResponseBaseMessage(response)),
+        catchError((error: unknown) => throwError(() => this.toAuthError(error))),
+      );
+  }
+
+  verifyEmail(token: string): Observable<string> {
+    const body: VerifyEmailRequestDto = { token: token.trim() };
+
+    return this.http
+      .post<ResponseBaseDto>(`${environment.API_URL}/auth/verify-email`, body)
+      .pipe(
+        map((response) => this.handleResponseBaseMessage(response)),
+        catchError((error: unknown) => throwError(() => this.toAuthError(error))),
+      );
+  }
+
+  resendVerificationEmail(email: string): Observable<string> {
+    const body: ResendVerificationEmailRequestDto = {
+      email: email.trim().toLowerCase(),
+    };
+
+    return this.http
+      .post<ResponseBaseDto>(`${environment.API_URL}/auth/resend-verification-email`, body)
+      .pipe(
+        map((response) => this.handleResponseBaseMessage(response)),
+        catchError((error: unknown) => throwError(() => this.toAuthError(error))),
+      );
   }
 
   verifyTwoFactorLogin(code: string): Observable<UtilisateurDto> {
@@ -317,6 +362,19 @@ export class AuthService {
     return true;
   }
 
+  redirectEmailNotVerified(error: unknown): boolean {
+    if (!(error instanceof AuthEmailNotVerifiedError)) {
+      return false;
+    }
+
+    this.toastService.warning(error.message);
+    void this.router.navigate(['/auth/verification-email'], {
+      queryParams: { email: error.email },
+      replaceUrl: true,
+    });
+    return true;
+  }
+
   private handleRefreshTokenResponse(response: TokenDto) {
 
     if(!response.access_token || !response.refresh_token) {
@@ -478,6 +536,9 @@ export class AuthService {
       path.startsWith('/auth/portail/') ||
       path === '/auth/mot-de-passe-oublie' ||
       path === '/reset-password' ||
+      path === '/auth/verify-email' ||
+      path === '/auth/verification-email' ||
+      path === '/auth/inscription' ||
       path === '/auth/verify-2facteur'
     );
   }
@@ -559,6 +620,11 @@ export class AuthService {
         return portalMismatch;
       }
 
+      const emailNotVerified = this.extractEmailNotVerifiedError(error);
+      if (emailNotVerified) {
+        return emailNotVerified;
+      }
+
       const backendMessage = this.extractBackendErrorMessage(error);
 
       if (backendMessage) {
@@ -606,6 +672,35 @@ export class AuthService {
         : this.getPortalMismatchMessage(role);
 
     return new AuthPortalMismatchError(role, message);
+  }
+
+  private extractEmailNotVerifiedError(error: HttpErrorResponse): AuthEmailNotVerifiedError | null {
+    const body = error.error;
+    if (typeof body !== 'object' || body === null || !('detail' in body)) {
+      return null;
+    }
+
+    const detail = (body as { detail: unknown }).detail;
+    if (typeof detail !== 'object' || detail === null) {
+      return null;
+    }
+
+    const payload = detail as { code?: unknown; email?: unknown; message?: unknown };
+    if (payload.code !== 'email_not_verified') {
+      return null;
+    }
+
+    const email = typeof payload.email === 'string' ? payload.email.trim() : '';
+    if (!email) {
+      return null;
+    }
+
+    const message =
+      typeof payload.message === 'string' && payload.message.trim()
+        ? payload.message
+        : 'Veuillez confirmer votre adresse e-mail avant de vous connecter.';
+
+    return new AuthEmailNotVerifiedError(email, message);
   }
 
   private extractBackendErrorMessage(error: HttpErrorResponse): string | null {

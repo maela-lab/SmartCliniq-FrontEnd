@@ -8,6 +8,8 @@ export const environment = {
     '/auth/logout',
     '/auth/forgot-password',
     '/auth/reset-password',
+    '/auth/verify-email',
+    '/auth/resend-verification-email',
     '/auth/verify-two-factor',
     '/auth/resend-two-factor',
   ],
