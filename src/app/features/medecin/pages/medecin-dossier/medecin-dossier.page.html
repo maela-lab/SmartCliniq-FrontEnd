@@ -1,63 +1,91 @@
-<div class="flex h-full flex-col gap-6">
-  <div class="flex flex-wrap items-start justify-between gap-4">
-    <div>
-      <a
-        routerLink="/portail/medecin/patients"
-        class="mb-2 inline-flex items-center gap-1 text-xs font-semibold text-[#5b7388] hover:text-[#0a4f8c]"
-      >
-        <fa-icon [icon]="icons.arrowLeft" />
-        Retour aux patients
-      </a>
-      <h1 class="text-2xl font-bold text-[#0d3358]">
-        Dossier - {{ patientName() || 'Patient' }}
-      </h1>
-      @if (patientEmail()) {
-        <p class="mt-1 text-sm text-[#5b7388]">{{ patientEmail() }}</p>
-      }
-      @if (access(); as patientAccess) {
-        <div class="mt-3 flex flex-wrap gap-2 text-sm text-[#5b7388]">
-          @if (patientAccess.patient_birthday) {
-            <span class="rounded-full bg-[#f7fbff] px-3 py-1">
-              Né(e) le {{ patientAccess.patient_birthday | date: 'dd/MM/yyyy' }}
-            </span>
-          }
-          @if (patientAccess.patient_sexe) {
-            <span class="rounded-full bg-[#f7fbff] px-3 py-1">
-              Sexe : {{ formatSexe(patientAccess.patient_sexe) }}
-            </span>
-          }
+<div class="mx-auto flex h-full max-w-7xl flex-col gap-6 pb-8">
+  <!-- Header patient -->
+  <div class="overflow-hidden rounded-3xl border border-[#e1ebf5] bg-white shadow-sm">
+    <div class="flex flex-wrap items-start justify-between gap-4 p-6">
+      <div class="min-w-0">
+        <a
+          routerLink="/portail/medecin/patients"
+          class="mb-3 inline-flex items-center gap-1 text-xs font-semibold text-[#5b7388] hover:text-[#0a4f8c]"
+        >
+          <fa-icon [icon]="icons.arrowLeft" />
+          Retour aux patients
+        </a>
+        <div class="flex items-center gap-4">
+          <span
+            class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#0a4f8c] to-[#0d3358] text-lg font-bold text-white"
+          >
+            {{ patientInitials() }}
+          </span>
+          <div>
+            <h1 class="text-2xl font-bold text-[#0d3358]">{{ patientName() || 'Patient' }}</h1>
+            @if (patientEmail()) {
+              <p class="mt-0.5 text-sm text-[#5b7388]">{{ patientEmail() }}</p>
+            }
+            @if (access(); as patientAccess) {
+              <div class="mt-2 flex flex-wrap gap-2">
+                @if (patientAccess.patient_birthday) {
+                  <span class="rounded-full bg-[#f7fbff] px-3 py-1 text-xs text-[#5b7388]">
+                    Né(e) le {{ patientAccess.patient_birthday | date: 'dd/MM/yyyy' }}
+                  </span>
+                }
+                @if (patientAccess.patient_sexe) {
+                  <span class="rounded-full bg-[#f7fbff] px-3 py-1 text-xs text-[#5b7388]">
+                    {{ formatSexe(patientAccess.patient_sexe) }}
+                  </span>
+                }
+              </div>
+            }
+          </div>
         </div>
+      </div>
+      @if (access(); as patientAccess) {
+        <span
+          class="shrink-0 rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wide"
+          [class.bg-emerald-50]="patientAccess.can_edit"
+          [class.text-emerald-700]="patientAccess.can_edit"
+          [class.bg-[#eef7ff]]="!patientAccess.can_edit"
+          [class.text-[#0a4f8c]]="!patientAccess.can_edit"
+        >
+          {{ accessLabels[patientAccess.type_acces] }}
+          @if (!patientAccess.can_edit) {
+            <span class="font-normal normal-case"> · lecture seule</span>
+          }
+        </span>
       }
     </div>
-    @if (access(); as patientAccess) {
-      <span
-        class="rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wide"
-        [class.bg-emerald-50]="patientAccess.can_edit"
-        [class.text-emerald-700]="patientAccess.can_edit"
-        [class.bg-[#eef7ff]]="!patientAccess.can_edit"
-        [class.text-[#0a4f8c]]="!patientAccess.can_edit"
-      >
-        {{ accessLabels[patientAccess.type_acces] }}
-        @if (!patientAccess.can_edit) {
-          <span class="font-normal normal-case"> - lecture seule</span>
-        }
-      </span>
+
+    @if (!isLoading() && !accessDenied()) {
+      <div class="grid grid-cols-3 gap-px border-t border-[#e8eef5] bg-[#e8eef5]">
+        <div class="bg-[#f9fcff] px-4 py-3 text-center">
+          <p class="text-xl font-bold text-[#0d3358]">{{ tabCounts().consultations }}</p>
+          <p class="text-[10px] font-semibold uppercase tracking-wide text-[#5b7388]">Consultations</p>
+        </div>
+        <div class="bg-[#f9fcff] px-4 py-3 text-center">
+          <p class="text-xl font-bold text-[#0d3358]">{{ tabCounts().ordonnances }}</p>
+          <p class="text-[10px] font-semibold uppercase tracking-wide text-[#5b7388]">Ordonnances</p>
+        </div>
+        <div class="bg-[#f9fcff] px-4 py-3 text-center">
+          <p class="text-xl font-bold text-[#0d3358]">{{ tabCounts().medicaments }}</p>
+          <p class="text-[10px] font-semibold uppercase tracking-wide text-[#5b7388]">Médicaments</p>
+        </div>
+      </div>
     }
   </div>
 
   @if (error()) {
-    <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-      {{ error() }}
-    </div>
+    <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{{ error() }}</div>
   }
 
   @if (contextRdv(); as rdv) {
-    <div class="rounded-2xl border border-[#dce7f3] bg-[#eef7ff] px-4 py-3 text-sm text-[#0d3358]">
-      Consultation liée au rendez-vous
-      @if (rdv.creneau; as slot) {
-        du {{ formatRdvDate(slot.date_creneau) }} à {{ formatRdvTime(slot.heure_debut) }}
-      }
-      - {{ rdv.motif }}
+    <div class="flex items-start gap-3 rounded-2xl border border-[#dce7f3] bg-[#eef7ff] px-4 py-3 text-sm text-[#0d3358]">
+      <fa-icon [icon]="icons.calendarCheck" class="mt-0.5 shrink-0 text-[#0a4f8c]" />
+      <p>
+        Consultation liée au rendez-vous
+        @if (rdv.creneau; as slot) {
+          du {{ formatRdvDate(slot.date_creneau) }} à {{ formatRdvTime(slot.heure_debut) }}
+        }
+        — {{ rdv.motif }}
+      </p>
     </div>
   }
 
@@ -65,11 +93,11 @@
     <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
       <p class="text-sm font-semibold text-amber-900">Accès non autorisé</p>
       <p class="mt-1 text-sm text-amber-800">
-        Vous pouvez demander l'accès en lecture ou en écriture directement au patient.
+        Demandez l'accès en lecture ou en écriture directement au patient.
       </p>
       @if (hasPendingAccessRequest()) {
         <span class="mt-3 inline-block rounded-xl bg-white px-4 py-2 text-xs font-semibold text-amber-700">
-          Demande envoyée - en attente du patient
+          Demande envoyée — en attente du patient
         </span>
       } @else {
         <div class="mt-3 flex flex-wrap gap-2">
@@ -100,11 +128,11 @@
     <div class="rounded-2xl border border-[#dce7f3] bg-[#eef7ff] p-5">
       <p class="text-sm font-semibold text-[#0d3358]">Accès en lecture seule</p>
       <p class="mt-1 text-sm text-[#5b7388]">
-        Pour modifier l'anamnèse, les consultations ou les ordonnances, demandez l'accès en écriture au patient.
+        Pour enregistrer des consultations ou des ordonnances, demandez l'accès en écriture.
       </p>
       @if (hasPendingWriteRequest()) {
         <span class="mt-3 inline-block rounded-xl bg-white px-4 py-2 text-xs font-semibold text-amber-700">
-          Demande d'écriture envoyée - en attente du patient
+          Demande d'écriture envoyée
         </span>
       } @else {
         <button
@@ -127,119 +155,196 @@
       }
     </div>
   } @else if (!accessDenied()) {
-    <div class="flex flex-wrap gap-2 rounded-2xl border border-[#e1ebf5] bg-white p-2">
-      <button
-        type="button"
-        (click)="setTab('anamnese')"
-        [class.bg-[#0a4f8c]]="activeTab() === 'anamnese'"
-        [class.text-white]="activeTab() === 'anamnese'"
-        class="rounded-xl px-4 py-2 text-xs font-bold text-[#5b7388]"
-      >
-        Anamnèse
-      </button>
-      <button
-        type="button"
-        (click)="setTab('consultations')"
-        [class.bg-[#0a4f8c]]="activeTab() === 'consultations'"
-        [class.text-white]="activeTab() === 'consultations'"
-        class="rounded-xl px-4 py-2 text-xs font-bold text-[#5b7388]"
-      >
-        Consultations
-      </button>
-      <button
-        type="button"
-        (click)="setTab('ordonnances')"
-        [class.bg-[#0a4f8c]]="activeTab() === 'ordonnances'"
-        [class.text-white]="activeTab() === 'ordonnances'"
-        class="rounded-xl px-4 py-2 text-xs font-bold text-[#5b7388]"
-      >
-        Ordonnances
-      </button>
-    </div>
+    <!-- Tabs -->
+    <nav class="sticky top-0 z-10 rounded-2xl border border-[#e1ebf5] bg-white/95 p-2 shadow-sm backdrop-blur">
+      <div class="flex flex-wrap gap-1">
+        <button
+          type="button"
+          (click)="setTab('anamnese')"
+          class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition"
+          [class.bg-[#0a4f8c]]="activeTab() === 'anamnese'"
+          [class.text-white]="activeTab() === 'anamnese'"
+          [class.text-[#5b7388]]="activeTab() !== 'anamnese'"
+        >
+          <fa-icon [icon]="icons.fileMedical" />
+          Anamnèse
+        </button>
+        <button
+          type="button"
+          (click)="setTab('consultations')"
+          class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition"
+          [class.bg-[#0a4f8c]]="activeTab() === 'consultations'"
+          [class.text-white]="activeTab() === 'consultations'"
+          [class.text-[#5b7388]]="activeTab() !== 'consultations'"
+        >
+          <fa-icon [icon]="icons.stethoscope" />
+          Consultations
+          <span
+            class="rounded-full px-1.5 py-0.5 text-[10px]"
+            [class.bg-white/20]="activeTab() === 'consultations'"
+            [class.bg-[#eef7ff]]="activeTab() !== 'consultations'"
+          >
+            {{ tabCounts().consultations }}
+          </span>
+        </button>
+        <button
+          type="button"
+          (click)="setTab('ordonnances')"
+          class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition"
+          [class.bg-[#0a4f8c]]="activeTab() === 'ordonnances'"
+          [class.text-white]="activeTab() === 'ordonnances'"
+          [class.text-[#5b7388]]="activeTab() !== 'ordonnances'"
+        >
+          <fa-icon [icon]="icons.book" />
+          Ordonnances
+          <span
+            class="rounded-full px-1.5 py-0.5 text-[10px]"
+            [class.bg-white/20]="activeTab() === 'ordonnances'"
+            [class.bg-[#eef7ff]]="activeTab() !== 'ordonnances'"
+          >
+            {{ tabCounts().medicaments }}
+          </span>
+        </button>
+      </div>
+    </nav>
 
     @if (activeTab() === 'anamnese') {
       <section class="rounded-3xl border border-[#e1ebf5] bg-white p-6 shadow-sm">
-        <div class="flex items-center justify-between gap-4">
+        <div class="mb-5 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 class="text-lg font-bold text-[#0d3358]">Dossier médical principal</h2>
-            <p class="text-sm text-[#5b7388]">Allergies, antécédents et traitements du patient.</p>
+            <h2 class="text-lg font-bold text-[#0d3358]">Anamnèse patient</h2>
+            <p class="text-sm text-[#5b7388]">
+              Antécédents renseignés par le patient. Allergies et traitements modifiables par le médecin.
+            </p>
           </div>
           @if (canEdit() && mainDossier() && !isEditingAnamnesis()) {
             <button
               type="button"
-              (click)="startEditAnamnesis()"
-              class="rounded-full border border-[#dce7f3] px-4 py-2 text-sm font-semibold text-[#0a4f8c]"
+              (click)="startEditMainDossier()"
+              class="inline-flex items-center gap-2 rounded-full border border-[#dce7f3] px-4 py-2 text-sm font-semibold text-[#0a4f8c] hover:bg-[#eef7ff]"
             >
-              Modifier
+              <fa-icon [icon]="icons.pencil" />
+              Modifier allergies & traitements
             </button>
           }
         </div>
 
         @if (mainDossier(); as dossier) {
-          @if (isEditingAnamnesis()) {
-            <form class="mt-5 space-y-4" [formGroup]="anamnesisForm" (ngSubmit)="saveAnamnesis()">
+          @if (isEditingAnamnesis() && canEdit()) {
+            <form class="space-y-4" [formGroup]="mainDossierForm" (ngSubmit)="saveMainDossier()">
               <label class="block">
                 <span class="text-xs font-semibold uppercase text-[#5b7388]">Allergies</span>
-                <input formControlName="allergies" class="mt-1 w-full rounded-xl border border-[#e8eef5] px-3 py-2 text-sm" />
+                <input
+                  formControlName="allergies"
+                  class="mt-1.5 w-full rounded-xl border border-[#e8eef5] px-3 py-2.5 text-sm"
+                  placeholder="Séparer par des virgules"
+                />
               </label>
               <label class="block">
-                <span class="text-xs font-semibold uppercase text-[#5b7388]">Antécédents</span>
-                <input formControlName="antecedents" class="mt-1 w-full rounded-xl border border-[#e8eef5] px-3 py-2 text-sm" />
+                <span class="text-xs font-semibold uppercase text-[#5b7388]">Traitements en cours</span>
+                <input
+                  formControlName="traitements"
+                  class="mt-1.5 w-full rounded-xl border border-[#e8eef5] px-3 py-2.5 text-sm"
+                  placeholder="Séparer par des virgules"
+                />
               </label>
-              <label class="block">
-                <span class="text-xs font-semibold uppercase text-[#5b7388]">Traitements</span>
-                <input formControlName="traitements" class="mt-1 w-full rounded-xl border border-[#e8eef5] px-3 py-2 text-sm" />
-              </label>
-              <label class="block">
-                <span class="text-xs font-semibold uppercase text-[#5b7388]">Notes</span>
-                <textarea formControlName="note" rows="3" class="mt-1 w-full resize-none rounded-xl border border-[#e8eef5] px-3 py-2 text-sm"></textarea>
-              </label>
-              <div class="flex gap-2">
-                <button type="button" (click)="cancelEditAnamnesis()" class="rounded-full border px-4 py-2 text-sm">Annuler</button>
-                <button type="submit" [disabled]="isSaving()" class="rounded-full bg-[#0a4f8c] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Enregistrer</button>
+              <div class="flex gap-2 pt-2">
+                <button
+                  type="button"
+                  (click)="cancelEditMainDossier()"
+                  class="rounded-full border border-[#dce7f3] px-4 py-2 text-sm font-semibold text-[#5b7388]"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="submit"
+                  [disabled]="isSavingMainDossier()"
+                  class="rounded-full bg-[#0a4f8c] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                >
+                  Enregistrer
+                </button>
               </div>
             </form>
           } @else {
-            <div class="mt-5 grid gap-3 sm:grid-cols-2">
-              <div class="rounded-2xl border border-[#e8eef5] bg-[#f9fcff] p-4">
-                <p class="text-xs font-semibold uppercase text-[#5b7388]">Allergies</p>
-                <p class="mt-2 text-sm font-medium text-[#0d3358]">{{ listValue(dossier.allergies) }}</p>
-              </div>
-              <div class="rounded-2xl border border-[#e8eef5] bg-[#f9fcff] p-4">
-                <p class="text-xs font-semibold uppercase text-[#5b7388]">Antécédents</p>
-                <p class="mt-2 text-sm font-medium text-[#0d3358]">{{ listValue(dossier.antecedents) }}</p>
-              </div>
-              <div class="rounded-2xl border border-[#e8eef5] bg-[#f9fcff] p-4">
-                <p class="text-xs font-semibold uppercase text-[#5b7388]">Traitements</p>
-                <p class="mt-2 text-sm font-medium text-[#0d3358]">{{ listValue(dossier.traitements) }}</p>
-              </div>
-              <div class="rounded-2xl border border-[#e8eef5] bg-[#f9fcff] p-4 sm:col-span-2">
-                <p class="text-xs font-semibold uppercase text-[#5b7388]">Notes</p>
-                <p class="mt-2 text-sm font-medium text-[#0d3358]">{{ dossier.note || 'Non renseigné' }}</p>
-              </div>
+          <div class="grid gap-4 md:grid-cols-3">
+            <article class="rounded-2xl border-l-4 border-red-400 bg-[#fff8f8] p-4">
+              <p class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-red-700">
+                <fa-icon [icon]="icons.circleExclamation" />
+                Allergies
+              </p>
+              <p class="mt-1 text-[10px] text-red-800/80">Modifiable par le médecin</p>
+              @if (hasItems(dossier.allergies)) {
+                <ul class="mt-3 flex flex-wrap gap-1.5">
+                  @for (item of dossier.allergies; track item) {
+                    <li class="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-[#0d3358]">{{ item }}</li>
+                  }
+                </ul>
+              } @else {
+                <p class="mt-3 text-sm italic text-[#5b7388]">Non renseigné</p>
+              }
+            </article>
+            <article class="rounded-2xl border-l-4 border-[#0a4f8c] bg-[#f9fcff] p-4">
+              <p class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-[#0a4f8c]">
+                <fa-icon [icon]="icons.fileMedical" />
+                Antécédents
+              </p>
+              <p class="mt-1 text-[10px] text-[#5b7388]">Renseignés par le patient</p>
+              @if (hasItems(dossier.antecedents)) {
+                <ul class="mt-3 flex flex-wrap gap-1.5">
+                  @for (item of dossier.antecedents; track item) {
+                    <li class="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-[#0d3358]">{{ item }}</li>
+                  }
+                </ul>
+              } @else {
+                <p class="mt-3 text-sm italic text-[#5b7388]">Non renseigné</p>
+              }
+            </article>
+            <article class="rounded-2xl border-l-4 border-emerald-500 bg-emerald-50/50 p-4">
+              <p class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-emerald-700">
+                <fa-icon [icon]="icons.plus" />
+                Traitements en cours
+              </p>
+              <p class="mt-1 text-[10px] text-emerald-800/80">Modifiable par le médecin</p>
+              @if (hasItems(dossier.traitements)) {
+                <ul class="mt-3 flex flex-wrap gap-1.5">
+                  @for (item of dossier.traitements; track item) {
+                    <li class="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-[#0d3358]">{{ item }}</li>
+                  }
+                </ul>
+              } @else {
+                <p class="mt-3 text-sm italic text-[#5b7388]">Non renseigné</p>
+              }
+            </article>
+          </div>
+          @if (dossier.note) {
+            <div class="mt-4 rounded-2xl border border-[#e8eef5] bg-[#f9fcff] p-4">
+              <p class="text-xs font-semibold uppercase text-[#5b7388]">Notes patient</p>
+              <p class="mt-2 text-sm text-[#0d3358]">{{ dossier.note }}</p>
             </div>
+          }
           }
         }
       </section>
     }
 
     @if (activeTab() === 'consultations') {
-      <section class="space-y-4">
+      <section class="space-y-6">
         @if (canEdit() && consultationRdvs().length > 0) {
           <div class="rounded-3xl border border-[#e1ebf5] bg-white p-6 shadow-sm">
             <h2 class="text-sm font-bold uppercase tracking-wide text-[#5b7388]">Nouvelle consultation</h2>
-            <p class="mt-1 text-sm text-[#5b7388]">Enregistrer une consultation à partir d'un rendez-vous confirmé.</p>
-            <div class="mt-4 space-y-3">
+            <p class="mt-1 text-sm text-[#5b7388]">À partir d'un rendez-vous confirmé ou terminé.</p>
+            <div class="mt-4 space-y-4">
               @for (rdv of consultationRdvs(); track rdv.uuid) {
-                <article class="rounded-2xl border border-[#e8eef5] p-4">
+                <article class="rounded-2xl border border-[#e8eef5] bg-[#f9fcff] p-5">
                   <div class="flex flex-wrap items-start justify-between gap-3">
-                    <div class="min-w-0 flex-1">
+                    <div>
                       @if (rdv.creneau; as slot) {
-                        <p class="text-sm font-semibold text-[#0d3358]">
+                        <p class="flex items-center gap-2 text-sm font-semibold text-[#0d3358]">
+                          <fa-icon [icon]="icons.calendarDays" class="text-[#0a4f8c]" />
                           {{ formatRdvDate(slot.date_creneau) }} · {{ formatRdvTime(slot.heure_debut) }}
                         </p>
                       }
-                      <p class="text-xs text-[#5b7388]">{{ rdv.motif }}</p>
+                      <p class="mt-1 text-xs text-[#5b7388]">{{ rdv.motif }}</p>
                     </div>
                     <button
                       type="button"
@@ -250,16 +355,28 @@
                       Enregistrer
                     </button>
                   </div>
-                  <label class="mt-3 block">
-                    <span class="text-xs font-semibold uppercase text-[#5b7388]">Compte rendu clinique</span>
-                    <textarea
-                      rows="4"
-                      class="mt-1 w-full resize-y rounded-xl border border-[#e8eef5] px-3 py-2 text-sm"
-                      placeholder="Observations, diagnostic, recommandations..."
-                      [value]="newConsultationNotesFor(rdv.uuid)"
-                      (input)="updateNewConsultationNotes(rdv.uuid, $event)"
-                    ></textarea>
-                  </label>
+                  <div class="mt-4 grid gap-3 md:grid-cols-2">
+                    <label class="block md:col-span-2">
+                      <span class="text-xs font-semibold uppercase text-[#5b7388]">Compte rendu clinique</span>
+                      <textarea
+                        rows="4"
+                        class="mt-1.5 w-full resize-y rounded-xl border border-[#e8eef5] bg-white px-3 py-2 text-sm"
+                        placeholder="Observations, diagnostic, recommandations…"
+                        [value]="newConsultationNotesFor(rdv.uuid)"
+                        (input)="updateNewConsultationNotes(rdv.uuid, $event)"
+                      ></textarea>
+                    </label>
+                    <label class="block md:col-span-2">
+                      <span class="text-xs font-semibold uppercase text-[#5b7388]">Traitements prescrits</span>
+                      <input
+                        type="text"
+                        class="mt-1.5 w-full rounded-xl border border-[#e8eef5] bg-white px-3 py-2 text-sm"
+                        placeholder="Séparer par des virgules"
+                        [value]="newConsultationTraitementsFor(rdv.uuid)"
+                        (input)="updateNewConsultationTraitements(rdv.uuid, $event)"
+                      />
+                    </label>
+                  </div>
                 </article>
               }
             </div>
@@ -269,74 +386,98 @@
         <div class="rounded-3xl border border-[#e1ebf5] bg-white p-6 shadow-sm">
           <h2 class="text-lg font-bold text-[#0d3358]">Historique des consultations</h2>
           @if (consultations().length === 0) {
-            <p class="mt-4 text-sm text-[#5b7388]">Aucune consultation enregistrée.</p>
+            <p class="mt-5 rounded-2xl border border-dashed border-[#dce7f3] py-10 text-center text-sm text-[#5b7388]">
+              Aucune consultation enregistrée.
+            </p>
           } @else {
-            <div class="mt-4 space-y-3">
-              @for (consultation of consultations(); track consultation.id) {
-                <article class="rounded-2xl border border-[#e8eef5] bg-[#f9fcff] p-4">
-                  <div class="flex flex-wrap items-start justify-between gap-3">
-                    <div class="min-w-0 flex-1">
-                      <p class="text-sm font-semibold text-[#0d3358]">
-                        {{ consultation.date_consultation | date: 'dd/MM/yyyy HH:mm' }}
-                      </p>
-                      @if (consultation.motif) {
-                        <p class="text-xs text-[#5b7388]">Motif : {{ consultation.motif }}</p>
-                      }
+            <div class="mt-6 space-y-0">
+              @for (consultation of consultations(); track consultation.id; let last = $last) {
+                <article
+                  class="relative border-l-2 border-[#dce7f3] pb-8 pl-6"
+                  [class.pb-0]="last"
+                >
+                  <span
+                    class="absolute -left-[7px] top-1 h-3 w-3 rounded-full border-2 border-white bg-[#0a4f8c]"
+                  ></span>
+                  <div class="rounded-2xl border border-[#e8eef5] bg-[#f9fcff] p-5">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p class="text-sm font-bold text-[#0d3358]">
+                          {{ consultation.date_consultation | date: 'dd MMMM yyyy · HH:mm' }}
+                        </p>
+                        @if (consultation.motif) {
+                          <p class="mt-0.5 text-xs text-[#5b7388]">Motif : {{ consultation.motif }}</p>
+                        }
+                      </div>
+                      <button
+                        type="button"
+                        (click)="filterOrdonnancesByConsultation(consultation.id); setTab('ordonnances')"
+                        class="inline-flex items-center gap-1 text-xs font-semibold text-[#0a4f8c] hover:underline"
+                      >
+                        Ordonnances
+                        <fa-icon [icon]="icons.chevronRight" />
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      (click)="filterOrdonnancesByConsultation(consultation.id); setTab('ordonnances')"
-                      class="shrink-0 text-xs font-semibold text-[#0a4f8c] hover:underline"
-                    >
-                      Voir ordonnances
-                    </button>
-                  </div>
 
-                  @if (canEdit() && isEditingConsultation(consultation.id)) {
-                    <label class="mt-3 block">
-                      <span class="text-xs font-semibold uppercase text-[#5b7388]">Compte rendu clinique</span>
-                      <textarea
-                        rows="5"
-                        class="mt-1 w-full resize-y rounded-xl border border-[#e8eef5] bg-white px-3 py-2 text-sm"
-                        [formControl]="consultationNotesForm"
-                      ></textarea>
-                    </label>
-                    <div class="mt-3 flex gap-2">
-                      <button
-                        type="button"
-                        (click)="cancelEditConsultation()"
-                        class="rounded-full border border-[#dce7f3] px-4 py-2 text-xs font-semibold text-[#5b7388]"
-                      >
-                        Annuler
-                      </button>
-                      <button
-                        type="button"
-                        [disabled]="isSavingConsultationId() === consultation.id"
-                        (click)="saveConsultationNotes(consultation)"
-                        class="rounded-full bg-[#0a4f8c] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
-                      >
-                        Enregistrer
-                      </button>
-                    </div>
-                  } @else if (canEdit()) {
-                    <label class="mt-3 block">
-                      <span class="text-xs font-semibold uppercase text-[#5b7388]">Compte rendu clinique</span>
-                      <p class="mt-1 rounded-xl border border-[#e8eef5] bg-white px-3 py-2 text-sm text-[#0d3358]">
+                    @if (canEdit() && isEditingConsultation(consultation.id)) {
+                      <div class="mt-4 space-y-3">
+                        <label class="block">
+                          <span class="text-xs font-semibold uppercase text-[#5b7388]">Compte rendu</span>
+                          <textarea
+                            rows="4"
+                            class="mt-1.5 w-full resize-y rounded-xl border border-[#e8eef5] bg-white px-3 py-2 text-sm"
+                            [formControl]="consultationNotesForm"
+                          ></textarea>
+                        </label>
+                        <label class="block">
+                          <span class="text-xs font-semibold uppercase text-[#5b7388]">Traitements</span>
+                          <input
+                            type="text"
+                            class="mt-1.5 w-full rounded-xl border border-[#e8eef5] bg-white px-3 py-2 text-sm"
+                            [formControl]="consultationTraitementsForm"
+                          />
+                        </label>
+                        <div class="flex gap-2">
+                          <button
+                            type="button"
+                            (click)="cancelEditConsultation()"
+                            class="rounded-full border border-[#dce7f3] px-4 py-2 text-xs font-semibold text-[#5b7388]"
+                          >
+                            Annuler
+                          </button>
+                          <button
+                            type="button"
+                            [disabled]="isSavingConsultationId() === consultation.id"
+                            (click)="saveConsultationNotes(consultation)"
+                            class="rounded-full bg-[#0a4f8c] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                          >
+                            Enregistrer
+                          </button>
+                        </div>
+                      </div>
+                    } @else {
+                      <p class="mt-4 text-sm leading-relaxed text-[#0d3358]">
                         {{ consultation.notes || 'Aucune note clinique.' }}
                       </p>
-                    </label>
-                    <button
-                      type="button"
-                      (click)="startEditConsultation(consultation)"
-                      class="mt-3 rounded-full border border-[#dce7f3] px-4 py-2 text-xs font-semibold text-[#0a4f8c] hover:bg-[#eef7ff]"
-                    >
-                      Modifier les notes
-                    </button>
-                  } @else {
-                    <p class="mt-3 text-sm text-[#0d3358]">
-                      {{ consultation.notes || 'Aucune note clinique.' }}
-                    </p>
-                  }
+                      @if (hasItems(consultation.traitements)) {
+                        <div class="mt-3 flex flex-wrap gap-1.5">
+                          @for (t of consultation.traitements; track t) {
+                            <span class="rounded-full bg-white px-2.5 py-1 text-xs text-[#0d3358]">{{ t }}</span>
+                          }
+                        </div>
+                      }
+                      @if (canEdit()) {
+                        <button
+                          type="button"
+                          (click)="startEditConsultation(consultation)"
+                          class="mt-4 inline-flex items-center gap-1 rounded-full border border-[#dce7f3] px-4 py-2 text-xs font-semibold text-[#0a4f8c] hover:bg-[#eef7ff]"
+                        >
+                          <fa-icon [icon]="icons.pencil" />
+                          Modifier
+                        </button>
+                      }
+                    }
+                  </div>
                 </article>
               }
             </div>
@@ -346,47 +487,64 @@
     }
 
     @if (activeTab() === 'ordonnances') {
-      <section class="space-y-4">
+      <section class="grid gap-6 xl:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
         @if (canEdit()) {
-          <div class="rounded-3xl border border-[#e1ebf5] bg-white p-6 shadow-sm">
-            <h2 class="text-lg font-bold text-[#0d3358]">Nouvelle ordonnance</h2>
+          <div class="rounded-3xl border border-[#e1ebf5] bg-white p-6 shadow-sm xl:sticky xl:top-24 xl:self-start">
+            <h2 class="text-lg font-bold text-[#0d3358]">Prescrire</h2>
+            <p class="mt-1 text-sm text-[#5b7388]">
+              Ajoutez un ou plusieurs médicaments à l'ordonnance de la consultation.
+            </p>
             @if (consultations().length === 0) {
-              <p class="mt-2 text-sm text-amber-700">
-                Enregistrez d'abord une consultation pour pouvoir prescrire.
+              <p class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                Enregistrez d'abord une consultation.
               </p>
             } @else {
-              <form class="mt-4 grid gap-3 sm:grid-cols-2" [formGroup]="ordonnanceForm" (ngSubmit)="addOrdonnance()">
-                <label class="block sm:col-span-2">
+              <form class="mt-5 space-y-3" [formGroup]="ordonnanceForm" (ngSubmit)="addOrdonnance()">
+                <label class="block">
                   <span class="text-xs font-semibold uppercase text-[#5b7388]">Consultation</span>
-                  <select formControlName="consultation_uuid" class="mt-1 w-full rounded-xl border border-[#e8eef5] px-3 py-2 text-sm">
+                  <select
+                    formControlName="consultation_uuid"
+                    (change)="onOrdonnanceConsultationChange()"
+                    class="mt-1.5 w-full rounded-xl border border-[#e8eef5] px-3 py-2 text-sm"
+                  >
                     @for (c of consultations(); track c.id) {
                       <option [value]="c.rendez_vous_uuid">
-                        {{ c.date_consultation | date: 'dd/MM/yyyy' }} - {{ c.motif || 'Consultation' }}
+                        {{ c.date_consultation | date: 'dd/MM/yyyy' }} — {{ c.motif || 'Consultation' }}
                       </option>
                     }
                   </select>
                 </label>
+                @if (activeOrdonnanceForForm(); as ordonnance) {
+                  <p class="rounded-xl border border-[#dce7f3] bg-[#eef7ff] px-3 py-2 text-xs text-[#0d3358]">
+                    {{ ordonnance.prescriptions.length }} médicament(s) déjà prescrit(s) — le nouveau sera ajouté.
+                  </p>
+                }
                 <label class="block">
                   <span class="text-xs font-semibold uppercase text-[#5b7388]">Médicament</span>
-                  <input formControlName="medicament" class="mt-1 w-full rounded-xl border border-[#e8eef5] px-3 py-2 text-sm" />
+                  <input formControlName="medicament" class="mt-1.5 w-full rounded-xl border border-[#e8eef5] px-3 py-2 text-sm" />
                 </label>
-                <label class="block">
-                  <span class="text-xs font-semibold uppercase text-[#5b7388]">Dosage</span>
-                  <input formControlName="dosage" class="mt-1 w-full rounded-xl border border-[#e8eef5] px-3 py-2 text-sm" />
-                </label>
-                <label class="block">
-                  <span class="text-xs font-semibold uppercase text-[#5b7388]">Durée</span>
-                  <input formControlName="duree" class="mt-1 w-full rounded-xl border border-[#e8eef5] px-3 py-2 text-sm" />
-                </label>
+                <div class="grid grid-cols-2 gap-3">
+                  <label class="block">
+                    <span class="text-xs font-semibold uppercase text-[#5b7388]">Dosage</span>
+                    <input formControlName="dosage" class="mt-1.5 w-full rounded-xl border border-[#e8eef5] px-3 py-2 text-sm" />
+                  </label>
+                  <label class="block">
+                    <span class="text-xs font-semibold uppercase text-[#5b7388]">Durée</span>
+                    <input formControlName="duree" class="mt-1.5 w-full rounded-xl border border-[#e8eef5] px-3 py-2 text-sm" />
+                  </label>
+                </div>
                 <label class="block">
                   <span class="text-xs font-semibold uppercase text-[#5b7388]">Instructions</span>
-                  <input formControlName="instructions" class="mt-1 w-full rounded-xl border border-[#e8eef5] px-3 py-2 text-sm" />
+                  <input formControlName="instructions" class="mt-1.5 w-full rounded-xl border border-[#e8eef5] px-3 py-2 text-sm" />
                 </label>
-                <div class="sm:col-span-2">
-                  <button type="submit" [disabled]="isSaving()" class="rounded-full bg-[#0a4f8c] px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">
-                    Ajouter l'ordonnance
-                  </button>
-                </div>
+                <button
+                  type="submit"
+                  [disabled]="isSaving()"
+                  class="flex w-full items-center justify-center gap-2 rounded-full bg-[#0a4f8c] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+                >
+                  <fa-icon [icon]="icons.plus" />
+                  {{ activeOrdonnanceForForm() ? 'Ajouter le médicament' : 'Créer l\'ordonnance' }}
+                </button>
               </form>
             }
           </div>
@@ -394,40 +552,62 @@
 
         <div class="rounded-3xl border border-[#e1ebf5] bg-white p-6 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-lg font-bold text-[#0d3358]">Ordonnances</h2>
+            <div>
+              <h2 class="text-lg font-bold text-[#0d3358]">Ordonnances du patient</h2>
+              @if (selectedConsultationId()) {
+                <p class="text-xs text-[#5b7388]">Filtrées par consultation</p>
+              }
+            </div>
             @if (selectedConsultationId()) {
-              <button type="button" (click)="filterOrdonnancesByConsultation(null)" class="text-xs font-semibold text-[#0a4f8c]">
+              <button
+                type="button"
+                (click)="filterOrdonnancesByConsultation(null)"
+                class="text-xs font-semibold text-[#0a4f8c] hover:underline"
+              >
                 Tout afficher
               </button>
             }
           </div>
+
           @if (filteredOrdonnances().length === 0) {
-            <p class="mt-4 text-sm text-[#5b7388]">Aucune ordonnance.</p>
+            <p class="mt-6 rounded-2xl border border-dashed border-[#dce7f3] py-10 text-center text-sm text-[#5b7388]">
+              Aucune ordonnance.
+            </p>
           } @else {
-            <div class="mt-4 space-y-3">
+            <div class="mt-5 space-y-4">
               @for (ordonnance of filteredOrdonnances(); track ordonnance.id) {
-                <article class="rounded-2xl border border-[#e8eef5] p-4">
-                  <div class="flex flex-wrap items-start justify-between gap-3">
+                <article class="overflow-hidden rounded-2xl border border-[#e8eef5]">
+                  <div class="flex items-center justify-between bg-[#eef7ff] px-4 py-3">
                     <div>
-                      <p class="text-sm font-bold text-[#0d3358]">{{ ordonnance.medicament }}</p>
-                      <p class="text-xs text-[#5b7388]">
-                        {{ ordonnance.dosage }} · {{ ordonnance.duree }}
+                      <p class="text-sm font-bold text-[#0d3358]">
+                        {{ ordonnance.created_at | date: 'dd MMMM yyyy' }}
                       </p>
-                      @if (ordonnance.instructions) {
-                        <p class="mt-1 text-xs text-[#5b7388]">{{ ordonnance.instructions }}</p>
-                      }
-                      <p class="mt-1 text-[10px] text-[#8aa3b8]">
-                        {{ ordonnance.created_at | date: 'dd/MM/yyyy' }}
+                      <p class="text-xs text-[#5b7388]">
+                        {{ ordonnance.prescriptions.length }} médicament(s)
                       </p>
                     </div>
-                    @if (canEdit()) {
-                      <button
-                        type="button"
-                        (click)="deleteOrdonnance(ordonnance)"
-                        class="rounded-full border border-red-200 px-3 py-1 text-xs font-semibold text-red-600"
-                      >
-                        Supprimer
-                      </button>
+                    <fa-icon [icon]="icons.fileMedical" class="text-[#0a4f8c]/30" />
+                  </div>
+                  <div class="divide-y divide-[#e8eef5]">
+                    @for (line of ordonnance.prescriptions; track $index) {
+                      <div class="flex flex-wrap items-start justify-between gap-3 px-4 py-3">
+                        <div>
+                          <p class="text-sm font-bold text-[#0d3358]">{{ line.medicament }}</p>
+                          <p class="text-xs text-[#5b7388]">{{ line.dosage }} · {{ line.duree }}</p>
+                          @if (line.instructions) {
+                            <p class="mt-0.5 text-xs italic text-[#5b7388]">{{ line.instructions }}</p>
+                          }
+                        </div>
+                        @if (canEdit()) {
+                          <button
+                            type="button"
+                            (click)="deletePrescriptionLine(ordonnance, $index)"
+                            class="rounded-full border border-red-200 px-3 py-1 text-xs font-semibold text-red-600 hover:bg-red-50"
+                          >
+                            Supprimer
+                          </button>
+                        }
+                      </div>
                     }
                   </div>
                 </article>

@@ -31,6 +31,7 @@ export interface CreneauDto {
   est_passe?: boolean;
   message_statut?: string | null;
   rendez_vous_id?: string | null;
+  rdv_status?: string | null;
 }
 
 export interface CreneauListResponse {

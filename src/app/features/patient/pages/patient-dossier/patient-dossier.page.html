@@ -1,4 +1,11 @@
-<section class="mx-auto w-full max-w-6xl rounded-[2rem] border border-[#e1ebf5] bg-white p-6 shadow-sm">
+<section class="mx-auto w-full max-w-7xl px-1 pb-8">
+  <header class="mb-6">
+    <h1 class="text-2xl font-bold text-[#0d3358]">Mon dossier médical</h1>
+    <p class="mt-1 text-sm text-[#5b7388]">
+      Consultez et gérez votre anamnèse, vos consultations, ordonnances et accès médecins.
+    </p>
+  </header>
+
   @if (error()) {
     <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
       {{ error() }}
@@ -6,227 +13,269 @@
   }
 
   @if (isLoading()) {
-    <div class="space-y-4 py-8">
-      @for (_ of [1, 2, 3]; track $index) {
-        <div class="h-24 animate-pulse rounded-2xl bg-[#f1f5f9]"></div>
-      }
+    <div class="grid gap-4 lg:grid-cols-[280px_1fr]">
+      <div class="h-72 animate-pulse rounded-3xl bg-[#f1f5f9]"></div>
+      <div class="space-y-4">
+        @for (_ of [1, 2, 3]; track $index) {
+          <div class="h-28 animate-pulse rounded-3xl bg-[#f1f5f9]"></div>
+        }
+      </div>
     </div>
   } @else {
-    <div class="grid gap-6 lg:grid-cols-[minmax(280px,280px)_minmax(0,1fr)]">
-      <div class="space-y-6">
-        <div class="rounded-[2rem] border border-[#e8eef5] bg-[#f9fcff] p-6">
-          @if (user(); as currentUser) {
-            <div class="flex items-center gap-4">
-              <span
-                class="grid h-14 w-14 place-items-center rounded-full bg-[#0a4f8c] text-base font-bold text-white"
-              >
-                {{ userInitials() }}
-              </span>
-              <div>
-                <p class="text-xl font-semibold text-[#0d3358]">
-                  {{ currentUser.prenom }} {{ currentUser.nom }}
-                </p>
-                <p class="mt-1 text-sm text-[#5b7388]">{{ currentUser.email }}</p>
+    <div class="grid gap-6 lg:grid-cols-[minmax(260px,280px)_minmax(0,1fr)]">
+      <!-- Sidebar -->
+      <aside class="space-y-4 lg:sticky lg:top-6 lg:self-start">
+        @if (user(); as currentUser) {
+          <div class="overflow-hidden rounded-3xl border border-[#e1ebf5] bg-white shadow-sm">
+            <div class="bg-gradient-to-br from-[#0a4f8c] to-[#0d3358] px-5 py-6 text-white">
+              <div class="flex items-center gap-3">
+                <span
+                  class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/15 text-sm font-bold backdrop-blur"
+                >
+                  {{ userInitials() }}
+                </span>
+                <div class="min-w-0">
+                  <p class="truncate text-base font-semibold">
+                    {{ currentUser.prenom }} {{ currentUser.nom }}
+                  </p>
+                  <p class="truncate text-xs text-white/80">{{ currentUser.email }}</p>
+                </div>
               </div>
             </div>
-            <div class="mt-6 grid gap-3">
-              <div class="rounded-3xl border border-[#e8eef5] bg-white p-4">
-                <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5b7388]">
-                  Date de naissance
-                </p>
-                <p class="mt-2 text-sm font-semibold text-[#0d3358]">
-                  {{ currentUser.birthday ? (currentUser.birthday | date: 'dd/MM/yyyy') : 'Non renseignée' }}
-                </p>
+            <div class="grid grid-cols-2 gap-px bg-[#e8eef5] p-px">
+              <div class="bg-white px-3 py-3 text-center">
+                <p class="text-lg font-bold text-[#0d3358]">{{ clinicalConsultations().length }}</p>
+                <p class="text-[10px] font-semibold uppercase tracking-wide text-[#5b7388]">Consultations</p>
               </div>
-              <div class="rounded-3xl border border-[#e8eef5] bg-white p-4">
-                <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5b7388]">
-                  Sexe
-                </p>
-                <p class="mt-2 text-sm font-semibold text-[#0d3358]">
-                  {{ formatSexe(currentUser.sexe) }}
-                </p>
-              </div>
-              <div class="rounded-3xl border border-[#e8eef5] bg-white p-4">
-                <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5b7388]">
-                  Inscription
-                </p>
-                <p class="mt-2 text-sm font-semibold text-[#0d3358]">
-                  {{ currentUser.created_at | date: 'dd MMMM yyyy' }}
-                </p>
+              <div class="bg-white px-3 py-3 text-center">
+                <p class="text-lg font-bold text-[#0d3358]">{{ totalMedicaments() }}</p>
+                <p class="text-[10px] font-semibold uppercase tracking-wide text-[#5b7388]">Médicaments</p>
               </div>
             </div>
-          }
-        </div>
-
-        @if (pendingRequests().length > 0) {
-          <div class="rounded-[2rem] border border-amber-200 bg-amber-50 p-6">
-            <p class="text-sm font-semibold uppercase tracking-[0.16em] text-amber-800">
-              Demandes en attente
-            </p>
-            <p class="mt-1 text-sm text-amber-700">
-              Des médecins demandent l'accès à votre dossier médical.
-            </p>
-            <div class="mt-4 space-y-3">
-              @for (demande of pendingRequests(); track demande.id) {
-                <article class="rounded-2xl border border-amber-100 bg-white p-4">
-                  <p class="text-sm font-semibold text-[#0d3358]">
-                    Dr {{ demande.medecin_prenom }} {{ demande.medecin_nom }}
-                  </p>
-                  @if (demande.medecin_specialite) {
-                    <p class="text-xs text-[#5b7388]">{{ demande.medecin_specialite }}</p>
-                  }
-                  <p class="mt-2 text-sm text-[#0d3358]">
-                    Demande :
-                    <strong>{{ requestLabels[demande.type_acces_demande] }}</strong>
-                  </p>
-                  @if (demande.motif) {
-                    <p class="mt-1 text-xs text-[#5b7388]">{{ demande.motif }}</p>
-                  }
-                  <div class="mt-3 flex gap-2">
-                    <button
-                      type="button"
-                      class="rounded-full bg-[#0a4f8c] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
-                      [disabled]="isRespondingRequestId() === demande.id"
-                      (click)="respondToRequest(demande, true)"
-                    >
-                      Accepter
-                    </button>
-                    <button
-                      type="button"
-                      class="rounded-full border border-[#dce7f3] px-4 py-2 text-xs font-semibold text-[#5b7388] disabled:opacity-50"
-                      [disabled]="isRespondingRequestId() === demande.id"
-                      (click)="respondToRequest(demande, false)"
-                    >
-                      Refuser
-                    </button>
-                  </div>
-                </article>
-              }
+            <div class="space-y-2 border-t border-[#e8eef5] px-4 py-4 text-xs text-[#5b7388]">
+              <p>
+                <span class="font-semibold text-[#0d3358]">Naissance :</span>
+                {{ currentUser.birthday ? (currentUser.birthday | date: 'dd/MM/yyyy') : 'Non renseignée' }}
+              </p>
+              <p><span class="font-semibold text-[#0d3358]">Sexe :</span> {{ formatSexe(currentUser.sexe) }}</p>
             </div>
           </div>
         }
-      </div>
 
-      <div class="space-y-6">
-        <div class="rounded-[2rem] border border-[#e8eef5] bg-[#f9fcff] p-6">
-          <div class="flex items-center justify-between gap-4">
-            <div>
-              <p class="text-sm font-semibold uppercase tracking-[0.16em] text-[#5b7388]">
-                Dossier médical
-              </p>
-              <p class="mt-1 text-sm text-[#5b7388]">Antécédents, allergies et traitements.</p>
-            </div>
-            @if (mainDossier() && !isEditingAnamnesis()) {
-              <button
-                type="button"
-                class="rounded-full border border-[#dce7f3] bg-white px-4 py-2 text-sm font-semibold text-[#0a4f8c] transition hover:bg-[#eef7ff]"
-                (click)="startEditAnamnesis()"
-              >
-                Modifier
-              </button>
-            }
-          </div>
-
-          @if (mainDossier(); as dossier) {
-            @if (isEditingAnamnesis()) {
-              <form class="mt-5 space-y-4" [formGroup]="anamnesisForm" (ngSubmit)="saveAnamnesis()">
-                <label class="block">
-                  <span class="text-xs font-semibold uppercase tracking-wide text-[#5b7388]">Allergies</span>
-                  <input
-                    formControlName="allergies"
-                    class="mt-1 w-full rounded-xl border border-[#e8eef5] px-3 py-2 text-sm"
-                    placeholder="Séparer par des virgules"
-                  />
-                </label>
-                <label class="block">
-                  <span class="text-xs font-semibold uppercase tracking-wide text-[#5b7388]">Antécédents</span>
-                  <input
-                    formControlName="antecedents"
-                    class="mt-1 w-full rounded-xl border border-[#e8eef5] px-3 py-2 text-sm"
-                    placeholder="Séparer par des virgules"
-                  />
-                </label>
-                <label class="block">
-                  <span class="text-xs font-semibold uppercase tracking-wide text-[#5b7388]">Traitements</span>
-                  <input
-                    formControlName="traitements"
-                    class="mt-1 w-full rounded-xl border border-[#e8eef5] px-3 py-2 text-sm"
-                    placeholder="Séparer par des virgules"
-                  />
-                </label>
-                <label class="block">
-                  <span class="text-xs font-semibold uppercase tracking-wide text-[#5b7388]">Notes</span>
-                  <textarea
-                    formControlName="note"
-                    rows="3"
-                    class="mt-1 w-full resize-none rounded-xl border border-[#e8eef5] px-3 py-2 text-sm"
-                  ></textarea>
-                </label>
-                <div class="flex gap-2">
-                  <button
-                    type="button"
-                    class="rounded-full border border-[#dce7f3] px-4 py-2 text-sm font-semibold text-[#5b7388]"
-                    (click)="cancelEditAnamnesis()"
-                  >
-                    Annuler
-                  </button>
-                  <button
-                    type="submit"
-                    class="rounded-full bg-[#0a4f8c] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
-                    [disabled]="isSavingAnamnesis()"
-                  >
-                    Enregistrer
-                  </button>
-                </div>
-              </form>
-            } @else {
-              <div class="mt-5 grid gap-3 sm:grid-cols-2">
-                <div class="rounded-3xl border border-[#e8eef5] bg-white p-4">
-                  <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#5b7388]">Allergies</p>
-                  <p class="mt-2 text-sm font-semibold text-[#0d3358]">{{ listValue(dossier.allergies) }}</p>
-                </div>
-                <div class="rounded-3xl border border-[#e8eef5] bg-white p-4">
-                  <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#5b7388]">Antécédents</p>
-                  <p class="mt-2 text-sm font-semibold text-[#0d3358]">{{ listValue(dossier.antecedents) }}</p>
-                </div>
-                <div class="rounded-3xl border border-[#e8eef5] bg-white p-4">
-                  <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#5b7388]">Traitements</p>
-                  <p class="mt-2 text-sm font-semibold text-[#0d3358]">{{ listValue(dossier.traitements) }}</p>
-                </div>
-                <div class="rounded-3xl border border-[#e8eef5] bg-white p-4 sm:col-span-2">
-                  <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#5b7388]">Notes</p>
-                  <p class="mt-2 text-sm font-semibold text-[#0d3358]">
-                    {{ dossier.note || 'Non renseigné' }}
-                  </p>
-                </div>
-              </div>
-            }
-          } @else {
-            <p class="mt-5 text-sm text-[#5b7388]">Chargement du dossier…</p>
-          }
-        </div>
-
-        <div class="rounded-[2rem] border border-[#e8eef5] bg-[#f9fcff] p-6">
-          <div class="flex items-center justify-between gap-4">
-            <div>
-              <p class="text-sm font-semibold uppercase tracking-[0.16em] text-[#5b7388]">Consultations</p>
-              <p class="mt-1 text-sm text-[#5b7388]">Historique et rendez-vous liés à votre suivi.</p>
-            </div>
-            <a
-              routerLink="/portail/patient/rendez-vous"
-              class="rounded-full border border-[#dce7f3] bg-white px-4 py-2 text-sm font-semibold text-[#0a4f8c] transition hover:bg-[#eef7ff]"
+        <nav class="rounded-3xl border border-[#e1ebf5] bg-white p-2 shadow-sm">
+          <button
+            type="button"
+            (click)="setTab('anamnese')"
+            class="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm font-semibold transition"
+            [class.bg-[#0a4f8c]]="activeTab() === 'anamnese'"
+            [class.text-white]="activeTab() === 'anamnese'"
+            [class.text-[#5b7388]]="activeTab() !== 'anamnese'"
+          >
+            <fa-icon [icon]="icons.fileMedical" class="w-4" />
+            Anamnèse
+          </button>
+          <button
+            type="button"
+            (click)="setTab('consultations')"
+            class="mt-1 flex w-full items-center justify-between gap-3 rounded-2xl px-3 py-2.5 text-left text-sm font-semibold transition"
+            [class.bg-[#0a4f8c]]="activeTab() === 'consultations'"
+            [class.text-white]="activeTab() === 'consultations'"
+            [class.text-[#5b7388]]="activeTab() !== 'consultations'"
+          >
+            <span class="flex items-center gap-3">
+              <fa-icon [icon]="icons.stethoscope" class="w-4" />
+              Consultations
+            </span>
+            <span
+              class="rounded-full px-2 py-0.5 text-[10px]"
+              [class.bg-white/20]="activeTab() === 'consultations'"
+              [class.bg-[#eef7ff]]="activeTab() !== 'consultations'"
+              [class.text-[#0a4f8c]]="activeTab() !== 'consultations'"
             >
-              Voir tout
-            </a>
-          </div>
+              {{ clinicalConsultations().length }}
+            </span>
+          </button>
+          <button
+            type="button"
+            (click)="setTab('ordonnances')"
+            class="mt-1 flex w-full items-center justify-between gap-3 rounded-2xl px-3 py-2.5 text-left text-sm font-semibold transition"
+            [class.bg-[#0a4f8c]]="activeTab() === 'ordonnances'"
+            [class.text-white]="activeTab() === 'ordonnances'"
+            [class.text-[#5b7388]]="activeTab() !== 'ordonnances'"
+          >
+            <span class="flex items-center gap-3">
+              <fa-icon [icon]="icons.book" class="w-4" />
+              Ordonnances
+            </span>
+            <span
+              class="rounded-full px-2 py-0.5 text-[10px]"
+              [class.bg-white/20]="activeTab() === 'ordonnances'"
+              [class.bg-[#eef7ff]]="activeTab() !== 'ordonnances'"
+              [class.text-[#0a4f8c]]="activeTab() !== 'ordonnances'"
+            >
+              {{ ordonnances().length }}
+            </span>
+          </button>
+          <button
+            type="button"
+            (click)="setTab('acces')"
+            class="mt-1 flex w-full items-center justify-between gap-3 rounded-2xl px-3 py-2.5 text-left text-sm font-semibold transition"
+            [class.bg-[#0a4f8c]]="activeTab() === 'acces'"
+            [class.text-white]="activeTab() === 'acces'"
+            [class.text-[#5b7388]]="activeTab() !== 'acces'"
+          >
+            <span class="flex items-center gap-3">
+              <fa-icon [icon]="icons.lock" class="w-4" />
+              Accès & historique
+            </span>
+            @if (pendingRequests().length > 0) {
+              <span class="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-bold text-amber-950">
+                {{ pendingRequests().length }}
+              </span>
+            }
+          </button>
+        </nav>
 
-          @if (upcomingConsultations().length > 0) {
-            <p class="mt-5 text-xs font-semibold uppercase tracking-wide text-[#5b7388]">À venir</p>
-            <div class="mt-3 space-y-3">
-              @for (rdv of upcomingConsultations(); track rdv.uuid) {
-                <article class="rounded-2xl border border-[#e8eef5] bg-white p-4">
-                  <div class="flex flex-wrap items-start justify-between gap-3">
-                    <div>
+        @if (pendingRequests().length > 0 && activeTab() !== 'acces') {
+          <button
+            type="button"
+            (click)="setTab('acces')"
+            class="w-full rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-left text-xs text-amber-900 transition hover:bg-amber-100"
+          >
+            <fa-icon [icon]="icons.circleExclamation" class="mr-1" />
+            {{ pendingRequests().length }} demande(s) d'accès en attente
+          </button>
+        }
+      </aside>
+
+      <!-- Main content -->
+      <main class="min-w-0 space-y-6">
+        @if (activeTab() === 'anamnese') {
+          <section class="rounded-3xl border border-[#e1ebf5] bg-white p-6 shadow-sm">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <h2 class="text-lg font-bold text-[#0d3358]">Anamnèse</h2>
+                <p class="mt-1 text-sm text-[#5b7388]">
+                  Antécédents et allergies modifiables par vous. Les traitements sont renseignés par votre médecin.
+                </p>
+              </div>
+              @if (mainDossier() && !isEditingAnamnesis()) {
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-2 rounded-full border border-[#dce7f3] px-4 py-2 text-sm font-semibold text-[#0a4f8c] hover:bg-[#eef7ff]"
+                  (click)="startEditAnamnesis()"
+                >
+                  <fa-icon [icon]="icons.pencil" />
+                  Modifier
+                </button>
+              }
+            </div>
+
+            @if (mainDossier(); as dossier) {
+              @if (isEditingAnamnesis()) {
+                <form class="mt-6 space-y-4" [formGroup]="anamnesisForm" (ngSubmit)="saveAnamnesis()">
+                  <label class="block">
+                    <span class="text-xs font-semibold uppercase text-[#5b7388]">Allergies</span>
+                    <input
+                      formControlName="allergies"
+                      class="mt-1.5 w-full rounded-xl border border-[#e8eef5] px-3 py-2.5 text-sm"
+                      placeholder="Ex. Pénicilline, Arachides…"
+                    />
+                  </label>
+                  <label class="block">
+                    <span class="text-xs font-semibold uppercase text-[#5b7388]">Antécédents</span>
+                    <input
+                      formControlName="antecedents"
+                      class="mt-1.5 w-full rounded-xl border border-[#e8eef5] px-3 py-2.5 text-sm"
+                      placeholder="Ex. Asthme, Hypertension…"
+                    />
+                  </label>
+                  <div class="flex gap-2 pt-2">
+                    <button
+                      type="button"
+                      class="rounded-full border border-[#dce7f3] px-4 py-2 text-sm font-semibold text-[#5b7388]"
+                      (click)="cancelEditAnamnesis()"
+                    >
+                      Annuler
+                    </button>
+                    <button
+                      type="submit"
+                      class="rounded-full bg-[#0a4f8c] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                      [disabled]="isSavingAnamnesis()"
+                    >
+                      Enregistrer
+                    </button>
+                  </div>
+                </form>
+              } @else {
+                <div class="mt-6 grid gap-4 md:grid-cols-3">
+                  <article class="rounded-2xl border-l-4 border-red-400 bg-[#fff8f8] p-4">
+                    <p class="text-[11px] font-bold uppercase tracking-wide text-red-700">Allergies</p>
+                    @if (hasItems(dossier.allergies)) {
+                      <ul class="mt-3 flex flex-wrap gap-1.5">
+                        @for (item of dossier.allergies; track item) {
+                          <li class="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-[#0d3358]">{{ item }}</li>
+                        }
+                      </ul>
+                    } @else {
+                      <p class="mt-3 text-sm italic text-[#5b7388]">Non renseigné</p>
+                    }
+                  </article>
+                  <article class="rounded-2xl border-l-4 border-[#0a4f8c] bg-[#f9fcff] p-4">
+                    <p class="text-[11px] font-bold uppercase tracking-wide text-[#0a4f8c]">Antécédents</p>
+                    @if (hasItems(dossier.antecedents)) {
+                      <ul class="mt-3 flex flex-wrap gap-1.5">
+                        @for (item of dossier.antecedents; track item) {
+                          <li class="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-[#0d3358]">{{ item }}</li>
+                        }
+                      </ul>
+                    } @else {
+                      <p class="mt-3 text-sm italic text-[#5b7388]">Non renseigné</p>
+                    }
+                  </article>
+                  <article class="rounded-2xl border-l-4 border-emerald-500 bg-emerald-50/50 p-4">
+                    <p class="text-[11px] font-bold uppercase tracking-wide text-emerald-700">
+                      Traitements en cours
+                    </p>
+                    <p class="mt-1 text-[10px] text-emerald-800/80">Renseignés par votre médecin</p>
+                    @if (hasItems(dossier.traitements)) {
+                      <ul class="mt-3 flex flex-wrap gap-1.5">
+                        @for (item of dossier.traitements; track item) {
+                          <li class="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-[#0d3358]">{{ item }}</li>
+                        }
+                      </ul>
+                    } @else {
+                      <p class="mt-3 text-sm italic text-[#5b7388]">Non renseigné</p>
+                    }
+                  </article>
+                </div>
+              }
+            }
+          </section>
+        }
+
+        @if (activeTab() === 'consultations') {
+          <section class="space-y-6">
+            <div class="rounded-3xl border border-[#e1ebf5] bg-white p-6 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 class="text-lg font-bold text-[#0d3358]">Rendez-vous</h2>
+                  <p class="mt-1 text-sm text-[#5b7388]">Consultations à venir et passées.</p>
+                </div>
+                <a
+                  routerLink="/portail/patient/rendez-vous"
+                  class="inline-flex items-center gap-1 rounded-full border border-[#dce7f3] px-4 py-2 text-xs font-semibold text-[#0a4f8c] hover:bg-[#eef7ff]"
+                >
+                  Voir tout
+                  <fa-icon [icon]="icons.chevronRight" />
+                </a>
+              </div>
+
+              @if (upcomingConsultations().length > 0) {
+                <p class="mt-5 text-xs font-bold uppercase tracking-wide text-[#5b7388]">À venir</p>
+                <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                  @for (rdv of upcomingConsultations(); track rdv.uuid) {
+                    <article class="rounded-2xl border border-[#e8eef5] bg-[#f9fcff] p-4">
                       @if (rdv.medecin; as medecin) {
                         <p class="text-sm font-semibold text-[#0d3358]">
                           Dr {{ medecin.prenom }} {{ medecin.nom }}
@@ -234,222 +283,298 @@
                         <p class="text-xs text-[#5b7388]">{{ medecin.specialite }}</p>
                       }
                       @if (rdv.creneau; as slot) {
-                        <p class="mt-2 text-sm text-[#0d3358]">
-                          {{ formatRdvDate(slot.date_creneau) }} ·
-                          {{ formatRdvTime(slot.heure_debut) }}
+                        <p class="mt-2 flex items-center gap-1.5 text-sm text-[#0d3358]">
+                          <fa-icon [icon]="icons.calendarDays" class="text-[#0a4f8c]" />
+                          {{ formatRdvDate(slot.date_creneau) }} · {{ formatRdvTime(slot.heure_debut) }}
                         </p>
                       }
-                      <p class="mt-1 text-xs text-[#5b7388]">Motif : {{ rdv.motif }}</p>
-                    </div>
-                    <span
-                      class="rounded-full px-3 py-1 text-xs font-semibold text-white"
-                      [style.background-color]="getRdvStatusColor(rdv.status)"
-                    >
-                      {{ getRdvStatusLabel(rdv.status) }}
-                    </span>
-                  </div>
-                </article>
-              }
-            </div>
-          }
-
-          @if (pastConsultations().length > 0) {
-            <p class="mt-5 text-xs font-semibold uppercase tracking-wide text-[#5b7388]">Passées</p>
-            <div class="mt-3 space-y-3">
-              @for (rdv of pastConsultations(); track rdv.uuid) {
-                <article class="rounded-2xl border border-[#e8eef5] bg-white p-4">
-                  @if (rdv.medecin; as medecin) {
-                    <p class="text-sm font-semibold text-[#0d3358]">
-                      Dr {{ medecin.prenom }} {{ medecin.nom }}
-                    </p>
-                  }
-                  @if (rdv.creneau; as slot) {
-                    <p class="mt-1 text-sm text-[#5b7388]">
-                      {{ formatRdvDate(slot.date_creneau) }} · {{ formatRdvTime(slot.heure_debut) }}
-                    </p>
-                  }
-                  <p class="mt-1 text-xs text-[#5b7388]">{{ rdv.motif }}</p>
-                </article>
-              }
-            </div>
-          }
-
-          @if (upcomingConsultations().length === 0 && pastConsultations().length === 0) {
-            <p class="mt-5 text-sm text-[#5b7388]">Aucune consultation enregistrée.</p>
-          }
-
-          @if (clinicalConsultations().length > 0) {
-            <p class="mt-5 text-xs font-semibold uppercase tracking-wide text-[#5b7388]">Comptes rendus</p>
-            <div class="mt-3 space-y-3">
-              @for (consultation of clinicalConsultations(); track consultation.id) {
-                <article class="rounded-2xl border border-[#e8eef5] bg-white p-4">
-                  @if (consultation.medecin_prenom && consultation.medecin_nom) {
-                    <p class="text-xs font-semibold text-[#0a4f8c]">
-                      Dr {{ consultation.medecin_prenom }} {{ consultation.medecin_nom }}
-                      @if (consultation.medecin_specialite) {
-                        <span class="font-normal text-[#5b7388]"> · {{ consultation.medecin_specialite }}</span>
-                      }
-                    </p>
-                  }
-                  <p class="text-sm font-semibold text-[#0d3358]">
-                    {{ consultation.date_consultation | date: 'dd/MM/yyyy HH:mm' }}
-                  </p>
-                  @if (consultation.motif) {
-                    <p class="text-xs text-[#5b7388]">{{ consultation.motif }}</p>
-                  }
-                  <p class="mt-1 text-sm text-[#5b7388]">
-                    {{ consultation.notes || 'Aucune note.' }}
-                  </p>
-                </article>
-              }
-            </div>
-          }
-        </div>
-
-        <div class="rounded-[2rem] border border-[#e8eef5] bg-[#f9fcff] p-6">
-          <div>
-            <p class="text-sm font-semibold uppercase tracking-[0.16em] text-[#5b7388]">
-              Historique des modifications
-            </p>
-            <p class="mt-1 text-sm text-[#5b7388]">
-              Traçabilité des actions réalisées par vos médecins sur votre dossier.
-            </p>
-          </div>
-          <div class="mt-4 space-y-3">
-            @for (entry of dossierHistory(); track entry.id) {
-              <article class="rounded-2xl border border-[#e8eef5] bg-white p-4">
-                <p class="text-sm text-[#0d3358]">{{ entry.description }}</p>
-                <p class="mt-1 text-xs text-[#8aa3b8]">
-                  {{ entry.created_at | date: 'dd/MM/yyyy HH:mm' }}
-                </p>
-              </article>
-            } @empty {
-              <p class="text-sm text-[#5b7388]">
-                Aucune modification enregistrée par un médecin pour le moment.
-              </p>
-            }
-          </div>
-        </div>
-
-        <div class="rounded-[2rem] border border-[#e8eef5] bg-[#f9fcff] p-6">
-          <div>
-            <p class="text-sm font-semibold uppercase tracking-[0.16em] text-[#5b7388]">Ordonnances</p>
-            <p class="mt-1 text-sm text-[#5b7388]">Prescriptions délivrées lors de vos consultations.</p>
-          </div>
-          <div class="mt-4 space-y-3">
-            @for (ordonnance of ordonnances(); track ordonnance.id) {
-              <article class="rounded-2xl border border-[#e8eef5] bg-white p-4">
-                <p class="text-sm font-bold text-[#0d3358]">{{ ordonnance.medicament }}</p>
-                <p class="text-xs text-[#5b7388]">
-                  {{ ordonnance.dosage }} · {{ ordonnance.duree }}
-                </p>
-                @if (ordonnance.instructions) {
-                  <p class="mt-1 text-xs text-[#5b7388]">{{ ordonnance.instructions }}</p>
-                }
-                <p class="mt-1 text-[10px] text-[#8aa3b8]">
-                  {{ ordonnance.created_at | date: 'dd/MM/yyyy' }}
-                </p>
-              </article>
-            } @empty {
-              <p class="text-sm text-[#5b7388]">Aucune ordonnance.</p>
-            }
-          </div>
-        </div>
-
-        <div class="rounded-[2rem] border border-[#e8eef5] bg-[#f9fcff] p-6">
-          <div>
-            <p class="text-sm font-semibold uppercase tracking-[0.16em] text-[#5b7388]">Accès au dossier</p>
-            <p class="mt-1 text-sm text-[#5b7388]">
-              Médecins autorisés à consulter ou modifier votre dossier.
-            </p>
-          </div>
-
-          <div class="mt-6 space-y-3">
-            @for (authorization of accessAuthorizations(); track authorization.id) {
-              <article
-                class="rounded-3xl border border-[#e8eef5] bg-white p-4"
-                [class.opacity-60]="!authorization.est_actif"
-              >
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                  <div class="flex items-start gap-3">
-                    <span
-                      class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#0a4f8c] text-xs font-bold text-white"
-                    >
-                      {{ medecinInitials(authorization.medecin_prenom, authorization.medecin_nom) }}
-                    </span>
-                    <div>
-                      <p class="text-sm font-semibold text-[#0d3358]">
-                        Dr {{ authorization.medecin_prenom }} {{ authorization.medecin_nom }}
-                      </p>
-                      @if (authorization.medecin_specialite) {
-                        <p class="text-xs text-[#5b7388]">{{ authorization.medecin_specialite }}</p>
-                      }
-                      <p class="mt-1 text-xs text-[#8aa3b8]">
-                        {{ accessLabels[authorization.type_acces] }} · depuis le
-                        {{ authorization.date_autorisation | date: 'dd/MM/yyyy' }}
-                      </p>
-                    </div>
-                  </div>
-                  @if (authorization.est_actif) {
-                    <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-                      Actif
-                    </span>
-                  } @else {
-                    <span class="rounded-full bg-[#f1f5f9] px-3 py-1 text-xs font-semibold text-[#5b7388]">
-                      Révoqué
-                    </span>
+                      <p class="mt-1 text-xs text-[#5b7388]">{{ rdv.motif }}</p>
+                      <span
+                        class="mt-3 inline-block rounded-full px-2.5 py-1 text-[10px] font-semibold text-white"
+                        [style.background-color]="getRdvStatusColor(rdv.status)"
+                      >
+                        {{ getRdvStatusLabel(rdv.status) }}
+                      </span>
+                    </article>
                   }
                 </div>
+              }
 
-                @if (authorization.est_actif) {
-                  <div class="mt-4 flex flex-col gap-3 border-t border-[#e8eef5] pt-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div class="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        class="rounded-full px-3 py-1.5 text-xs font-semibold transition"
-                        [class.bg-[#0a4f8c]]="authorization.type_acces === 'lecture'"
-                        [class.text-white]="authorization.type_acces === 'lecture'"
-                        [class.border]="authorization.type_acces !== 'lecture'"
-                        [class.border-[#dce7f3]]="authorization.type_acces !== 'lecture'"
-                        [disabled]="isUpdatingAccessId() === authorization.id"
-                        (click)="changeAccessType(authorization, 'lecture')"
-                      >
-                        Lecture seule
-                      </button>
-                      <button
-                        type="button"
-                        class="rounded-full px-3 py-1.5 text-xs font-semibold transition"
-                        [class.bg-[#0a4f8c]]="authorization.type_acces === 'lecture_ecriture'"
-                        [class.text-white]="authorization.type_acces === 'lecture_ecriture'"
-                        [class.border]="authorization.type_acces !== 'lecture_ecriture'"
-                        [class.border-[#dce7f3]]="authorization.type_acces !== 'lecture_ecriture'"
-                        [disabled]="isUpdatingAccessId() === authorization.id"
-                        (click)="changeAccessType(authorization, 'lecture_ecriture')"
-                      >
-                        Lecture et écriture
-                      </button>
-                    </div>
-                    <button
-                      type="button"
-                      class="inline-flex items-center gap-2 rounded-full border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
-                      [disabled]="isUpdatingAccessId() === authorization.id"
-                      (click)="revokeAccess(authorization)"
+              @if (pastConsultations().length > 0) {
+                <p class="mt-5 text-xs font-bold uppercase tracking-wide text-[#5b7388]">Passées</p>
+                <div class="mt-3 space-y-2">
+                  @for (rdv of pastConsultations(); track rdv.uuid) {
+                    <article class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e8eef5] px-4 py-3">
+                      <div>
+                        @if (rdv.medecin; as medecin) {
+                          <p class="text-sm font-medium text-[#0d3358]">
+                            Dr {{ medecin.prenom }} {{ medecin.nom }}
+                          </p>
+                        }
+                        @if (rdv.creneau; as slot) {
+                          <p class="text-xs text-[#5b7388]">
+                            {{ formatRdvDate(slot.date_creneau) }} · {{ formatRdvTime(slot.heure_debut) }}
+                          </p>
+                        }
+                      </div>
+                      <span class="text-xs text-[#8aa3b8]">{{ rdv.motif }}</span>
+                    </article>
+                  }
+                </div>
+              }
+
+              @if (upcomingConsultations().length === 0 && pastConsultations().length === 0) {
+                <p class="mt-5 rounded-2xl border border-dashed border-[#dce7f3] py-8 text-center text-sm text-[#5b7388]">
+                  Aucun rendez-vous enregistré.
+                </p>
+              }
+            </div>
+
+            <div class="rounded-3xl border border-[#e1ebf5] bg-white p-6 shadow-sm">
+              <h2 class="text-lg font-bold text-[#0d3358]">Comptes rendus cliniques</h2>
+              <p class="mt-1 text-sm text-[#5b7388]">Notes et traitements renseignés par vos médecins.</p>
+
+              @if (clinicalConsultations().length === 0) {
+                <p class="mt-5 rounded-2xl border border-dashed border-[#dce7f3] py-8 text-center text-sm text-[#5b7388]">
+                  Aucun compte rendu pour le moment.
+                </p>
+              } @else {
+                <div class="mt-6 space-y-0">
+                  @for (consultation of clinicalConsultations(); track consultation.id; let last = $last) {
+                    <article
+                      class="relative border-l-2 border-[#dce7f3] pb-8 pl-6"
+                      [class.pb-0]="last"
                     >
-                      <fa-icon [icon]="icons.trash" />
-                      Révoquer
-                    </button>
-                  </div>
-                }
-              </article>
-            } @empty {
-              <p class="rounded-3xl border border-dashed border-[#dce7f3] bg-white p-6 text-center text-sm text-[#5b7388]">
-                Aucun médecin n'a accès à votre dossier. Vous pouvez accorder un accès lors de la prise
-                de rendez-vous ou en acceptant une demande du médecin.
+                      <span
+                        class="absolute -left-[7px] top-1 h-3 w-3 rounded-full border-2 border-white bg-[#0a4f8c]"
+                      ></span>
+                      <div class="rounded-2xl border border-[#e8eef5] bg-[#f9fcff] p-4">
+                        @if (consultation.medecin_prenom && consultation.medecin_nom) {
+                          <p class="text-xs font-semibold text-[#0a4f8c]">
+                            Dr {{ consultation.medecin_prenom }} {{ consultation.medecin_nom }}
+                            @if (consultation.medecin_specialite) {
+                              <span class="font-normal text-[#5b7388]"> · {{ consultation.medecin_specialite }}</span>
+                            }
+                          </p>
+                        }
+                        <p class="mt-1 text-sm font-bold text-[#0d3358]">
+                          {{ consultation.date_consultation | date: 'dd MMMM yyyy · HH:mm' }}
+                        </p>
+                        @if (consultation.motif) {
+                          <p class="mt-1 text-xs text-[#5b7388]">Motif : {{ consultation.motif }}</p>
+                        }
+                        <p class="mt-3 text-sm leading-relaxed text-[#0d3358]">
+                          {{ consultation.notes || 'Aucune note clinique.' }}
+                        </p>
+                        @if (hasItems(consultation.traitements)) {
+                          <div class="mt-3 flex flex-wrap gap-1.5">
+                            @for (t of consultation.traitements; track t) {
+                              <span class="rounded-full bg-white px-2.5 py-1 text-xs text-[#0d3358]">{{ t }}</span>
+                            }
+                          </div>
+                        }
+                      </div>
+                    </article>
+                  }
+                </div>
+              }
+            </div>
+          </section>
+        }
+
+        @if (activeTab() === 'ordonnances') {
+          <section class="rounded-3xl border border-[#e1ebf5] bg-white p-6 shadow-sm">
+            <h2 class="text-lg font-bold text-[#0d3358]">Ordonnances</h2>
+            <p class="mt-1 text-sm text-[#5b7388]">Prescriptions délivrées lors de vos consultations.</p>
+
+            @if (ordonnances().length === 0) {
+              <p class="mt-6 rounded-2xl border border-dashed border-[#dce7f3] py-10 text-center text-sm text-[#5b7388]">
+                Aucune ordonnance disponible.
               </p>
+            } @else {
+              <div class="mt-6 grid gap-4 xl:grid-cols-2">
+                @for (ordonnance of ordonnances(); track ordonnance.id) {
+                  <article class="overflow-hidden rounded-2xl border border-[#e8eef5]">
+                    <div class="flex items-center justify-between bg-[#eef7ff] px-4 py-3">
+                      <div>
+                        <p class="text-sm font-bold text-[#0d3358]">
+                          Ordonnance du {{ ordonnance.created_at | date: 'dd/MM/yyyy' }}
+                        </p>
+                        <p class="text-xs text-[#5b7388]">
+                          {{ ordonnance.prescriptions.length }} médicament(s)
+                        </p>
+                      </div>
+                      <fa-icon [icon]="icons.fileMedical" class="text-[#0a4f8c]/40" />
+                    </div>
+                    <div class="space-y-2 p-4">
+                      @for (line of ordonnance.prescriptions; track $index) {
+                        <div class="rounded-xl border border-[#e8eef5] bg-[#f9fcff] p-3">
+                          <p class="text-sm font-bold text-[#0d3358]">{{ line.medicament }}</p>
+                          <p class="mt-0.5 text-xs text-[#5b7388]">{{ line.dosage }} · {{ line.duree }}</p>
+                          @if (line.instructions) {
+                            <p class="mt-1 text-xs italic text-[#5b7388]">{{ line.instructions }}</p>
+                          }
+                        </div>
+                      }
+                    </div>
+                  </article>
+                }
+              </div>
             }
-          </div>
-        </div>
-      </div>
+          </section>
+        }
+
+        @if (activeTab() === 'acces') {
+          <section class="space-y-6">
+            @if (pendingRequests().length > 0) {
+              <div class="rounded-3xl border border-amber-200 bg-amber-50 p-6">
+                <h2 class="text-sm font-bold uppercase tracking-wide text-amber-800">Demandes en attente</h2>
+                <div class="mt-4 space-y-3">
+                  @for (demande of pendingRequests(); track demande.id) {
+                    <article class="rounded-2xl border border-amber-100 bg-white p-4">
+                      <p class="text-sm font-semibold text-[#0d3358]">
+                        Dr {{ demande.medecin_prenom }} {{ demande.medecin_nom }}
+                      </p>
+                      @if (demande.medecin_specialite) {
+                        <p class="text-xs text-[#5b7388]">{{ demande.medecin_specialite }}</p>
+                      }
+                      <p class="mt-2 text-sm">
+                        Demande : <strong>{{ requestLabels[demande.type_acces_demande] }}</strong>
+                      </p>
+                      <div class="mt-3 flex gap-2">
+                        <button
+                          type="button"
+                          class="rounded-full bg-[#0a4f8c] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                          [disabled]="isRespondingRequestId() === demande.id"
+                          (click)="respondToRequest(demande, true)"
+                        >
+                          Accepter
+                        </button>
+                        <button
+                          type="button"
+                          class="rounded-full border border-[#dce7f3] px-4 py-2 text-xs font-semibold text-[#5b7388] disabled:opacity-50"
+                          [disabled]="isRespondingRequestId() === demande.id"
+                          (click)="respondToRequest(demande, false)"
+                        >
+                          Refuser
+                        </button>
+                      </div>
+                    </article>
+                  }
+                </div>
+              </div>
+            }
+
+            <div class="rounded-3xl border border-[#e1ebf5] bg-white p-6 shadow-sm">
+              <h2 class="text-lg font-bold text-[#0d3358]">Médecins autorisés</h2>
+              <p class="mt-1 text-sm text-[#5b7388]">{{ activeMedecinsCount() }} accès actif(s)</p>
+
+              <div class="mt-5 space-y-3">
+                @for (authorization of accessAuthorizations(); track authorization.id) {
+                  <article
+                    class="rounded-2xl border border-[#e8eef5] p-4"
+                    [class.opacity-60]="!authorization.est_actif"
+                  >
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                      <div class="flex items-start gap-3">
+                        <span
+                          class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#0a4f8c] text-xs font-bold text-white"
+                        >
+                          {{ medecinInitials(authorization.medecin_prenom, authorization.medecin_nom) }}
+                        </span>
+                        <div>
+                          <p class="text-sm font-semibold text-[#0d3358]">
+                            Dr {{ authorization.medecin_prenom }} {{ authorization.medecin_nom }}
+                          </p>
+                          @if (authorization.medecin_specialite) {
+                            <p class="text-xs text-[#5b7388]">{{ authorization.medecin_specialite }}</p>
+                          }
+                          <p class="mt-1 text-xs text-[#8aa3b8]">
+                            {{ accessLabels[authorization.type_acces] }} · depuis le
+                            {{ authorization.date_autorisation | date: 'dd/MM/yyyy' }}
+                          </p>
+                        </div>
+                      </div>
+                      @if (authorization.est_actif) {
+                        <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                          Actif
+                        </span>
+                      } @else {
+                        <span class="rounded-full bg-[#f1f5f9] px-3 py-1 text-xs font-semibold text-[#5b7388]">
+                          Révoqué
+                        </span>
+                      }
+                    </div>
+
+                    @if (authorization.est_actif) {
+                      <div class="mt-4 flex flex-col gap-3 border-t border-[#e8eef5] pt-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            class="rounded-full px-3 py-1.5 text-xs font-semibold transition"
+                            [class.bg-[#0a4f8c]]="authorization.type_acces === 'lecture'"
+                            [class.text-white]="authorization.type_acces === 'lecture'"
+                            [class.border]="authorization.type_acces !== 'lecture'"
+                            [class.border-[#dce7f3]]="authorization.type_acces !== 'lecture'"
+                            [disabled]="isUpdatingAccessId() === authorization.id"
+                            (click)="changeAccessType(authorization, 'lecture')"
+                          >
+                            Lecture seule
+                          </button>
+                          <button
+                            type="button"
+                            class="rounded-full px-3 py-1.5 text-xs font-semibold transition"
+                            [class.bg-[#0a4f8c]]="authorization.type_acces === 'lecture_ecriture'"
+                            [class.text-white]="authorization.type_acces === 'lecture_ecriture'"
+                            [class.border]="authorization.type_acces !== 'lecture_ecriture'"
+                            [class.border-[#dce7f3]]="authorization.type_acces !== 'lecture_ecriture'"
+                            [disabled]="isUpdatingAccessId() === authorization.id"
+                            (click)="changeAccessType(authorization, 'lecture_ecriture')"
+                          >
+                            Lecture et écriture
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          class="inline-flex items-center gap-2 rounded-full border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                          [disabled]="isUpdatingAccessId() === authorization.id"
+                          (click)="revokeAccess(authorization)"
+                        >
+                          <fa-icon [icon]="icons.trash" />
+                          Révoquer
+                        </button>
+                      </div>
+                    }
+                  </article>
+                } @empty {
+                  <p class="rounded-2xl border border-dashed border-[#dce7f3] py-8 text-center text-sm text-[#5b7388]">
+                    Aucun médecin autorisé. Accordez un accès lors d'un rendez-vous ou via une demande.
+                  </p>
+                }
+              </div>
+            </div>
+
+            <div class="rounded-3xl border border-[#e1ebf5] bg-white p-6 shadow-sm">
+              <h2 class="text-lg font-bold text-[#0d3358]">Historique des modifications</h2>
+              <div class="mt-4 space-y-2">
+                @for (entry of dossierHistory(); track entry.id) {
+                  <article class="flex gap-3 rounded-xl border border-[#e8eef5] px-4 py-3">
+                    <fa-icon [icon]="icons.clock" class="mt-0.5 shrink-0 text-[#8aa3b8]" />
+                    <div>
+                      <p class="text-sm text-[#0d3358]">{{ entry.description }}</p>
+                      <p class="mt-0.5 text-xs text-[#8aa3b8]">
+                        {{ entry.created_at | date: 'dd/MM/yyyy HH:mm' }}
+                      </p>
+                    </div>
+                  </article>
+                } @empty {
+                  <p class="text-sm text-[#5b7388]">Aucune modification enregistrée.</p>
+                }
+              </div>
+            </div>
+          </section>
+        }
+      </main>
     </div>
   }
 </section>

@@ -37,6 +37,8 @@ import {
   medecinInitials,
 } from '@shared/utils/rdv.utils';
 
+type PatientDossierTab = 'anamnese' | 'consultations' | 'ordonnances' | 'acces';
+
 @Component({
   selector: 'app-patient-dossier-page',
   imports: [DatePipe, FaIconComponent, ReactiveFormsModule, RouterLink],
@@ -77,12 +79,11 @@ export class PatientDossierPage {
   protected readonly isSavingAnamnesis = signal(false);
   protected readonly isUpdatingAccessId = signal<string | null>(null);
   protected readonly isRespondingRequestId = signal<string | null>(null);
+  protected readonly activeTab = signal<PatientDossierTab>('anamnese');
 
   protected readonly anamnesisForm = new FormGroup({
     allergies: new FormControl('', { nonNullable: true }),
     antecedents: new FormControl('', { nonNullable: true }),
-    traitements: new FormControl('', { nonNullable: true }),
-    note: new FormControl('', { nonNullable: true }),
   });
 
   protected readonly userInitials = computed(() => {
@@ -98,8 +99,24 @@ export class PatientDossierPage {
     this.consultations().filter((rdv) => rdv.status === 'completed'),
   );
 
+  protected readonly totalMedicaments = computed(() =>
+    this.ordonnances().reduce((sum, o) => sum + (o.prescriptions?.length ?? 0), 0),
+  );
+
+  protected readonly activeMedecinsCount = computed(() =>
+    this.accessAuthorizations().filter((a) => a.est_actif).length,
+  );
+
   constructor() {
     this.loadPageData();
+  }
+
+  protected setTab(tab: PatientDossierTab): void {
+    this.activeTab.set(tab);
+  }
+
+  protected hasItems(items: string[] | undefined | null): boolean {
+    return (items?.length ?? 0) > 0;
   }
 
   protected startEditAnamnesis(): void {
@@ -110,8 +127,6 @@ export class PatientDossierPage {
     this.anamnesisForm.setValue({
       allergies: dossier.allergies.join(', '),
       antecedents: dossier.antecedents.join(', '),
-      traitements: dossier.traitements.join(', '),
-      note: dossier.note,
     });
     this.isEditingAnamnesis.set(true);
   }
@@ -135,8 +150,6 @@ export class PatientDossierPage {
     const payload = {
       allergies: splitList(this.anamnesisForm.value.allergies ?? ''),
       antecedents: splitList(this.anamnesisForm.value.antecedents ?? ''),
-      traitements: splitList(this.anamnesisForm.value.traitements ?? ''),
-      note: this.anamnesisForm.value.note?.trim() ?? '',
     };
 
     this.isSavingAnamnesis.set(true);
@@ -232,6 +245,26 @@ export class PatientDossierPage {
     return items.length > 0 ? items.join(', ') : 'Non renseigné';
   }
 
+  private normalizeOrdonnances(items: OrdonnanceDto[]): OrdonnanceDto[] {
+    const byConsultation = new Map<string, OrdonnanceDto>();
+    for (const item of items) {
+      const prescriptions = item.prescriptions ?? [];
+      const existing = byConsultation.get(item.consultation_id);
+      if (!existing) {
+        byConsultation.set(item.consultation_id, {
+          ...item,
+          prescriptions: [...prescriptions],
+        });
+        continue;
+      }
+      byConsultation.set(item.consultation_id, {
+        ...existing,
+        prescriptions: [...(existing.prescriptions ?? []), ...prescriptions],
+      });
+    }
+    return Array.from(byConsultation.values());
+  }
+
   private loadPageData(): void {
     this.isLoading.set(true);
     this.error.set(null);
@@ -291,7 +324,7 @@ export class PatientDossierPage {
           this.pendingRequests.set(requests.demandes);
           this.clinicalConsultations.set(clinical.consultations ?? []);
           this.dossierHistory.set(history.entries ?? []);
-          this.ordonnances.set(ordonnances.ordonnances ?? []);
+          this.ordonnances.set(this.normalizeOrdonnances(ordonnances.ordonnances ?? []));
         },
         error: (err: Error) => this.error.set(err.message),
       });

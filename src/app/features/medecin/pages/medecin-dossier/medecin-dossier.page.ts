@@ -66,12 +66,12 @@ export class MedecinDossierPage {
   protected readonly ordonnances = signal<OrdonnanceDto[]>([]);
   protected readonly patientRdvs = signal<RendezVousDto[]>([]);
   protected readonly activeTab = signal<DossierTab>('anamnese');
-  protected readonly isEditingAnamnesis = signal(false);
   protected readonly isSaving = signal(false);
   protected readonly isCreatingConsultationRdvId = signal<string | null>(null);
   protected readonly isSavingConsultationId = signal<string | null>(null);
   protected readonly editingConsultationId = signal<string | null>(null);
   protected readonly newConsultationNotes = signal<Record<string, string>>({});
+  protected readonly newConsultationTraitements = signal<Record<string, string>>({});
   protected readonly selectedConsultationId = signal<string | null>(null);
   protected readonly contextRdvUuid = signal<string | null>(null);
   protected readonly accessDenied = signal(false);
@@ -107,6 +107,16 @@ export class MedecinDossierPage {
     );
   });
 
+  protected readonly selectedOrdonnanceConsultationUuid = signal('');
+
+  protected readonly activeOrdonnanceForForm = computed(() => {
+    const consultationUuid = this.selectedOrdonnanceConsultationUuid();
+    if (!consultationUuid) {
+      return null;
+    }
+    return this.ordonnances().find((o) => o.consultation_id === consultationUuid) ?? null;
+  });
+
   protected readonly filteredOrdonnances = computed(() => {
     const consultationId = this.selectedConsultationId();
     if (!consultationId) {
@@ -121,11 +131,30 @@ export class MedecinDossierPage {
     );
   });
 
-  protected readonly anamnesisForm = new FormGroup({
+  protected readonly tabCounts = computed(() => ({
+    consultations: this.consultations().length,
+    ordonnances: this.ordonnances().length,
+    medicaments: this.ordonnances().reduce(
+      (sum, o) => sum + (o.prescriptions?.length ?? 0),
+      0,
+    ),
+  }));
+
+  protected readonly patientInitials = computed(() => {
+    const name = this.patientName().trim();
+    if (!name) {
+      return 'PT';
+    }
+    const parts = name.split(/\s+/);
+    return `${parts[0]?.charAt(0) ?? ''}${parts.at(-1)?.charAt(0) ?? ''}`.toUpperCase();
+  });
+
+  protected readonly isEditingAnamnesis = signal(false);
+  protected readonly isSavingMainDossier = signal(false);
+
+  protected readonly mainDossierForm = new FormGroup({
     allergies: new FormControl('', { nonNullable: true }),
-    antecedents: new FormControl('', { nonNullable: true }),
     traitements: new FormControl('', { nonNullable: true }),
-    note: new FormControl('', { nonNullable: true }),
   });
 
   protected readonly ordonnanceForm = new FormGroup({
@@ -137,6 +166,7 @@ export class MedecinDossierPage {
   });
 
   protected readonly consultationNotesForm = new FormControl('', { nonNullable: true });
+  protected readonly consultationTraitementsForm = new FormControl('', { nonNullable: true });
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -160,55 +190,52 @@ export class MedecinDossierPage {
     this.activeTab.set(tab);
   }
 
-  protected startEditAnamnesis(): void {
+  protected splitList(value: string): string[] {
+    return value
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+
+  protected startEditMainDossier(): void {
     const dossier = this.mainDossier();
     if (!dossier || !this.canEdit()) {
       return;
     }
-    this.anamnesisForm.setValue({
+    this.mainDossierForm.setValue({
       allergies: dossier.allergies.join(', '),
-      antecedents: dossier.antecedents.join(', '),
       traitements: dossier.traitements.join(', '),
-      note: dossier.note,
     });
     this.isEditingAnamnesis.set(true);
   }
 
-  protected cancelEditAnamnesis(): void {
+  protected cancelEditMainDossier(): void {
     this.isEditingAnamnesis.set(false);
   }
 
-  protected saveAnamnesis(): void {
+  protected saveMainDossier(): void {
     const dossier = this.mainDossier();
-    if (!dossier || !this.canEdit() || this.isSaving()) {
+    if (!dossier || !this.canEdit() || this.isSavingMainDossier()) {
       return;
     }
 
-    const splitList = (value: string): string[] =>
-      value
-        .split(',')
-        .map((item) => item.trim())
-        .filter(Boolean);
-
     const payload = {
-      allergies: splitList(this.anamnesisForm.value.allergies ?? ''),
-      antecedents: splitList(this.anamnesisForm.value.antecedents ?? ''),
-      traitements: splitList(this.anamnesisForm.value.traitements ?? ''),
-      note: this.anamnesisForm.value.note?.trim() ?? '',
+      allergies: this.splitList(this.mainDossierForm.controls.allergies.value),
+      traitements: this.splitList(this.mainDossierForm.controls.traitements.value),
     };
 
-    this.isSaving.set(true);
+    this.isSavingMainDossier.set(true);
     this.dossierMedicalService
       .updateDossier(dossier.id, payload)
       .pipe(
-        finalize(() => this.isSaving.set(false)),
+        finalize(() => this.isSavingMainDossier.set(false)),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
         next: (updated) => {
           this.mainDossier.set(updated);
           this.isEditingAnamnesis.set(false);
-          this.toastService.success('Dossier mis à jour.');
+          this.toastService.success('Allergies et traitements mis à jour.');
         },
         error: (err: Error) => this.toastService.error(err.message),
       });
@@ -220,9 +247,10 @@ export class MedecinDossierPage {
     }
 
     const notes = this.newConsultationNotes()[rdv.uuid]?.trim() ?? '';
+    const traitements = this.splitList(this.newConsultationTraitements()[rdv.uuid] ?? '');
     this.isCreatingConsultationRdvId.set(rdv.uuid);
     this.consultationService
-      .createConsultation({ rendez_vous_uuid: rdv.uuid, notes })
+      .createConsultation({ rendez_vous_uuid: rdv.uuid, notes, traitements })
       .pipe(
         finalize(() => this.isCreatingConsultationRdvId.set(null)),
         takeUntilDestroyed(this.destroyRef),
@@ -231,6 +259,11 @@ export class MedecinDossierPage {
         next: (consultation) => {
           this.consultations.update((items) => [consultation, ...items]);
           this.newConsultationNotes.update((drafts) => {
+            const next = { ...drafts };
+            delete next[rdv.uuid];
+            return next;
+          });
+          this.newConsultationTraitements.update((drafts) => {
             const next = { ...drafts };
             delete next[rdv.uuid];
             return next;
@@ -260,12 +293,22 @@ export class MedecinDossierPage {
     return this.editingConsultationId() === consultationId;
   }
 
+  protected updateNewConsultationTraitements(rdvUuid: string, event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.newConsultationTraitements.update((drafts) => ({ ...drafts, [rdvUuid]: value }));
+  }
+
+  protected newConsultationTraitementsFor(rdvUuid: string): string {
+    return this.newConsultationTraitements()[rdvUuid] ?? '';
+  }
+
   protected startEditConsultation(consultation: ConsultationDto): void {
     if (!this.canEdit()) {
       return;
     }
     this.editingConsultationId.set(consultation.id);
     this.consultationNotesForm.setValue(consultation.notes);
+    this.consultationTraitementsForm.setValue(consultation.traitements.join(', '));
   }
 
   protected cancelEditConsultation(): void {
@@ -281,6 +324,7 @@ export class MedecinDossierPage {
     this.consultationService
       .updateConsultation(consultation.id, {
         notes: this.consultationNotesForm.value.trim(),
+        traitements: this.splitList(this.consultationTraitementsForm.value),
       })
       .pipe(
         finalize(() => this.isSavingConsultationId.set(null)),
@@ -298,6 +342,12 @@ export class MedecinDossierPage {
       });
   }
 
+  protected onOrdonnanceConsultationChange(): void {
+    this.selectedOrdonnanceConsultationUuid.set(
+      this.ordonnanceForm.controls.consultation_uuid.value,
+    );
+  }
+
   protected addOrdonnance(): void {
     if (!this.canEdit() || this.ordonnanceForm.invalid || this.isSaving()) {
       this.ordonnanceForm.markAllAsTouched();
@@ -305,23 +355,43 @@ export class MedecinDossierPage {
     }
 
     const value = this.ordonnanceForm.getRawValue();
+    const linePayload = {
+      medicament: value.medicament,
+      dosage: value.dosage,
+      duree: value.duree,
+      instructions: value.instructions,
+    };
+    const existing = this.ordonnances().find(
+      (o) => o.consultation_id === value.consultation_uuid,
+    );
+
     this.isSaving.set(true);
-    this.ordonnanceService
-      .createOrdonnance({
-        patient_id: this.patientId(),
-        consultation_id: value.consultation_uuid,
-        medicament: value.medicament,
-        dosage: value.dosage,
-        duree: value.duree,
-        instructions: value.instructions,
-      })
+    const request$ = existing
+      ? this.ordonnanceService.addPrescriptionLine(existing.id, linePayload)
+      : this.ordonnanceService.createOrdonnance({
+          patient_id: this.patientId(),
+          consultation_id: value.consultation_uuid,
+          ...linePayload,
+        });
+
+    request$
       .pipe(
         finalize(() => this.isSaving.set(false)),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
         next: (ordonnance) => {
-          this.ordonnances.update((items) => [ordonnance, ...items]);
+          this.ordonnances.update((items) => {
+            const existingIndex = items.findIndex(
+              (o) => o.consultation_id === ordonnance.consultation_id,
+            );
+            if (existingIndex >= 0) {
+              const next = [...items];
+              next[existingIndex] = ordonnance;
+              return next;
+            }
+            return [ordonnance, ...items];
+          });
           this.ordonnanceForm.reset({
             medicament: '',
             dosage: '',
@@ -329,24 +399,32 @@ export class MedecinDossierPage {
             instructions: '',
             consultation_uuid: value.consultation_uuid,
           });
-          this.toastService.success('Ordonnance ajoutée.');
+          this.toastService.success(
+            existing ? 'Médicament ajouté à l\'ordonnance.' : 'Ordonnance créée.',
+          );
         },
         error: (err: Error) => this.toastService.error(err.message),
       });
   }
 
-  protected deleteOrdonnance(ordonnance: OrdonnanceDto): void {
-    if (!this.canEdit() || !window.confirm('Supprimer cette ordonnance ?')) {
+  protected deletePrescriptionLine(ordonnance: OrdonnanceDto, lineIndex: number): void {
+    if (!this.canEdit() || !window.confirm('Supprimer ce médicament ?')) {
       return;
     }
 
     this.ordonnanceService
-      .deleteOrdonnance(ordonnance.id)
+      .deletePrescriptionLine(ordonnance.id, lineIndex)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => {
-          this.ordonnances.update((items) => items.filter((o) => o.id !== ordonnance.id));
-          this.toastService.success('Ordonnance supprimée.');
+        next: (updated) => {
+          if (updated.prescriptions.length === 0) {
+            this.ordonnances.update((items) => items.filter((o) => o.id !== ordonnance.id));
+          } else {
+            this.ordonnances.update((items) =>
+              items.map((o) => (o.id === updated.id ? updated : o)),
+            );
+          }
+          this.toastService.success('Médicament supprimé.');
         },
         error: (err: Error) => this.toastService.error(err.message),
       });
@@ -393,6 +471,30 @@ export class MedecinDossierPage {
 
   protected listValue(items: string[]): string {
     return items.length > 0 ? items.join(', ') : 'Non renseigné';
+  }
+
+  protected hasItems(items: string[] | undefined | null): boolean {
+    return (items?.length ?? 0) > 0;
+  }
+
+  private normalizeOrdonnances(items: OrdonnanceDto[]): OrdonnanceDto[] {
+    const byConsultation = new Map<string, OrdonnanceDto>();
+    for (const item of items) {
+      const prescriptions = item.prescriptions ?? [];
+      const existing = byConsultation.get(item.consultation_id);
+      if (!existing) {
+        byConsultation.set(item.consultation_id, {
+          ...item,
+          prescriptions: [...prescriptions],
+        });
+        continue;
+      }
+      byConsultation.set(item.consultation_id, {
+        ...existing,
+        prescriptions: [...(existing.prescriptions ?? []), ...prescriptions],
+      });
+    }
+    return Array.from(byConsultation.values());
   }
 
   private loadPageData(patientId: string): void {
@@ -462,12 +564,12 @@ export class MedecinDossierPage {
             allDossiers.find((d) => d.consultation_id === 'main') ?? allDossiers[0] ?? null,
           );
           this.consultations.set(consultations.consultations ?? []);
-          this.ordonnances.set(ordonnances.ordonnances ?? []);
+          this.ordonnances.set(this.normalizeOrdonnances(ordonnances.ordonnances ?? []));
 
           if (this.consultations().length > 0) {
-            this.ordonnanceForm.patchValue({
-              consultation_uuid: this.consultations()[0].rendez_vous_uuid,
-            });
+            const firstUuid = this.consultations()[0].rendez_vous_uuid;
+            this.ordonnanceForm.patchValue({ consultation_uuid: firstUuid });
+            this.selectedOrdonnanceConsultationUuid.set(firstUuid);
           }
         },
         error: (err: Error) => this.error.set(err.message),

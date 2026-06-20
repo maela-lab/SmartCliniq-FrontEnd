@@ -1,18 +1,29 @@
+export interface PrescriptionLineDto {
+  medicament: string;
+  dosage: string;
+  duree: string;
+  instructions: string;
+}
+
 export interface OrdonnanceDto {
   id: string;
   patient_id: string;
   medecin_id: string;
   consultation_id: string;
-  medicament: string;
-  dosage: string;
-  duree: string;
-  instructions: string;
+  prescriptions: PrescriptionLineDto[];
   created_at: string;
   updated_at?: string | null;
 }
 
 export interface OrdonnanceListResponse {
   ordonnances: OrdonnanceDto[];
+}
+
+export interface AddPrescriptionLineRequest {
+  medicament: string;
+  dosage: string;
+  duree: string;
+  instructions?: string;
 }
 
 export interface CreateOrdonnanceRequest {
@@ -25,8 +36,5 @@ export interface CreateOrdonnanceRequest {
 }
 
 export interface UpdateOrdonnanceRequest {
-  medicament?: string;
-  dosage?: string;
-  duree?: string;
-  instructions?: string;
+  prescriptions?: PrescriptionLineDto[];
 }

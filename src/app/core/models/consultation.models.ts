@@ -9,6 +9,7 @@ export interface ConsultationDto {
   rendez_vous_uuid: string;
   date_consultation: string;
   notes: string;
+  traitements: string[];
   dossier_id?: string | null;
   motif?: string | null;
   created_at: string;
@@ -22,8 +23,10 @@ export interface ConsultationListResponse {
 export interface CreateConsultationRequest {
   rendez_vous_uuid: string;
   notes?: string;
+  traitements?: string[];
 }
 
 export interface UpdateConsultationRequest {
   notes?: string;
+  traitements?: string[];
 }

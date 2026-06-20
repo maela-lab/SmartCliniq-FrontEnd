@@ -227,6 +227,9 @@ export class MedecinAvailabilityPage implements OnInit {
   }
 
   protected slotStatusClass(slot: CreneauDto): string {
+    if (slot.rdv_status === 'completed') {
+      return 'text-blue-600';
+    }
     if (slot.est_passe && slot.rendez_vous_id) {
       return 'text-amber-600';
     }

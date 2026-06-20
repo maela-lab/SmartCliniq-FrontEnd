@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, throwError } from 'rxjs';
 
 import {
+  AddPrescriptionLineRequest,
   CreateOrdonnanceRequest,
   OrdonnanceDto,
   OrdonnanceListResponse,
@@ -39,6 +40,15 @@ export class OrdonnanceService {
       .pipe(catchError((error) => throwError(() => this.toError(error))));
   }
 
+  addPrescriptionLine(
+    ordonnanceId: string,
+    body: AddPrescriptionLineRequest,
+  ): Observable<OrdonnanceDto> {
+    return this.http
+      .post<OrdonnanceDto>(`${this.baseUrl}/${ordonnanceId}/prescriptions`, body)
+      .pipe(catchError((error) => throwError(() => this.toError(error))));
+  }
+
   updateOrdonnance(
     ordonnanceId: string,
     body: UpdateOrdonnanceRequest,
@@ -51,6 +61,15 @@ export class OrdonnanceService {
   deleteOrdonnance(ordonnanceId: string): Observable<void> {
     return this.http
       .delete<void>(`${this.baseUrl}/${ordonnanceId}`)
+      .pipe(catchError((error) => throwError(() => this.toError(error))));
+  }
+
+  deletePrescriptionLine(
+    ordonnanceId: string,
+    lineIndex: number,
+  ): Observable<OrdonnanceDto> {
+    return this.http
+      .delete<OrdonnanceDto>(`${this.baseUrl}/${ordonnanceId}/prescriptions/${lineIndex}`)
       .pipe(catchError((error) => throwError(() => this.toError(error))));
   }
 
