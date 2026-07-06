@@ -1,3 +1,5 @@
+import { Sexe } from './sexe.models';
+
 export enum UserRole {
   Patient = 'patient',
   Medecin = 'medecin',
@@ -11,12 +13,14 @@ export interface TokenDto {
 }
 
 export interface UtilisateurDto {
+  id: string;
   nom: string;
   prenom: string;
   email: string;
   telephone: string;
   role: UserRole;
   birthday?: string | null;
+  sexe?: Sexe | null;
   specialite?: string | null;
   numero_ordre?: string | null;
   created_at: string;
@@ -35,6 +39,17 @@ export interface LogoutRequestDto {
 export interface LoginRequestDto {
   email: string;
   mot_de_passe: string;
+  expected_role?: UserRole;
+}
+
+export interface RegisterRequestDto {
+  nom: string;
+  prenom: string;
+  email: string;
+  mot_de_passe: string;
+  telephone: string;
+  birthday: string;
+  sexe: Sexe;
 }
 
 export interface LoginResponseDto {
@@ -51,6 +66,7 @@ export interface VerifyTwoFactorRequestDto {
   email: string;
   verify_token: string;
   code: string;
+  expected_role?: UserRole;
 }
 
 export interface ResendTwoFactorRequestDto {
@@ -58,13 +74,12 @@ export interface ResendTwoFactorRequestDto {
   verify_token: string;
 }
 
-export interface RegisterRequestDto {
-  nom: string;
-  prenom: string;
+export interface VerifyEmailRequestDto {
+  token: string;
+}
+
+export interface ResendVerificationEmailRequestDto {
   email: string;
-  mot_de_passe: string;
-  telephone: string;
-  birthday?: string | null;
 }
 
 export interface ForgotPasswordRequestDto {
@@ -101,5 +116,15 @@ export class AuthPortalMismatchError extends Error {
     super(message);
     this.name = 'AuthPortalMismatchError';
     this.actualRole = actualRole;
+  }
+}
+
+export class AuthEmailNotVerifiedError extends Error {
+  readonly email: string;
+
+  constructor(email: string, message: string) {
+    super(message);
+    this.name = 'AuthEmailNotVerifiedError';
+    this.email = email;
   }
 }

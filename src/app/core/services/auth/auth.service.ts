@@ -4,12 +4,14 @@ import { Router } from '@angular/router';
 import { Observable, catchError, finalize, map, of, throwError } from 'rxjs';
 
 import {
+  AuthEmailNotVerifiedError,
   AuthPortalMismatchError,
   ForgotPasswordRequestDto,
   LoginRequestDto,
   LoginResponseDto,
   LogoutRequestDto,
   RegisterRequestDto,
+  ResendVerificationEmailRequestDto,
   ResetPasswordRequestDto,
   ResponseBaseDto,
   UpdatePasswordRequestDto,
@@ -17,6 +19,7 @@ import {
   UserRole,
   UtilisateurDto,
   ResendTwoFactorRequestDto,
+  VerifyEmailRequestDto,
   VerifyTwoFactorRequestDto,
   TokenDto,
 } from '@core/models/auth.models';
@@ -37,16 +40,60 @@ export class AuthService {
   private readonly toastService = inject(ToastService);
   private readonly webSocketService = inject(WebSocketService);
 
+  private loggingOut = false;
+
   login(email: string, motDePasse: string, expectedRole?: UserRole): Observable<LoginResult> {
     const body: LoginRequestDto = {
       email,
       mot_de_passe: motDePasse,
+      ...(expectedRole ? { expected_role: expectedRole } : {}),
     };
 
     return this.http.post<LoginResponseDto>(`${environment.API_URL}/auth/login`, body).pipe(
       map((response) => this.handleLoginResponse(response, email, expectedRole)),
       catchError((error: unknown) => throwError(() => this.toAuthError(error))),
     );
+  }
+
+  register(data: RegisterRequestDto): Observable<string> {
+    const body: RegisterRequestDto = {
+      ...data,
+      email: data.email.trim().toLowerCase(),
+      nom: data.nom.trim(),
+      prenom: data.prenom.trim(),
+      telephone: data.telephone.trim(),
+    };
+
+    return this.http
+      .post<ResponseBaseDto>(`${environment.API_URL}/auth/register`, body)
+      .pipe(
+        map((response) => this.handleResponseBaseMessage(response)),
+        catchError((error: unknown) => throwError(() => this.toAuthError(error))),
+      );
+  }
+
+  verifyEmail(token: string): Observable<string> {
+    const body: VerifyEmailRequestDto = { token: token.trim() };
+
+    return this.http
+      .post<ResponseBaseDto>(`${environment.API_URL}/auth/verify-email`, body)
+      .pipe(
+        map((response) => this.handleResponseBaseMessage(response)),
+        catchError((error: unknown) => throwError(() => this.toAuthError(error))),
+      );
+  }
+
+  resendVerificationEmail(email: string): Observable<string> {
+    const body: ResendVerificationEmailRequestDto = {
+      email: email.trim().toLowerCase(),
+    };
+
+    return this.http
+      .post<ResponseBaseDto>(`${environment.API_URL}/auth/resend-verification-email`, body)
+      .pipe(
+        map((response) => this.handleResponseBaseMessage(response)),
+        catchError((error: unknown) => throwError(() => this.toAuthError(error))),
+      );
   }
 
   verifyTwoFactorLogin(code: string): Observable<UtilisateurDto> {
@@ -59,17 +106,11 @@ export class AuthService {
       email: context.email,
       verify_token: context.verifyToken,
       code: code.trim().toUpperCase(),
+      ...(context.expectedRole ? { expected_role: context.expectedRole } : {}),
     };
 
     return this.http.post<LoginResponseDto>(`${environment.API_URL}/auth/verify-two-factor`, body).pipe(
       map((response) => this.handleVerifiedLoginResponse(response, context.expectedRole)),
-      catchError((error: unknown) => throwError(() => this.toAuthError(error))),
-    );
-  }
-
-  register(data: RegisterRequestDto): Observable<string> {
-    return this.http.post<ResponseBaseDto>(`${environment.API_URL}/auth/register`, data).pipe(
-      map((response) => this.handleResponseBaseMessage(response)),
       catchError((error: unknown) => throwError(() => this.toAuthError(error))),
     );
   }
@@ -101,7 +142,8 @@ export class AuthService {
   refresh(): Observable<void> {
     const refreshToken = this.authTokenService.getRefreshToken();
     if (!refreshToken) {
-      this.logout();
+      this.clearAuthState();
+      this.webSocketService.disconnect();
       return throwError(() => new Error('Session expirée. Veuillez vous reconnecter.'));
     }
 
@@ -178,11 +220,20 @@ export class AuthService {
     return this.getTwoFactorContext() !== null;
   }
 
-  logout(): void {
+  logout(options?: { silent?: boolean }): void {
+    if (this.loggingOut) {
+      return;
+    }
+
+    this.loggingOut = true;
     this.webSocketService.disconnect();
 
     const refreshToken = this.authTokenService.getRefreshToken();
     const body: LogoutRequestDto | null = refreshToken ? { refresh_token: refreshToken } : null;
+    const silent = options?.silent ?? false;
+    const shouldNavigate = !this.isGuestAccessibleRoute(this.router.url);
+
+    this.clearAuthState();
 
     this.http
       .post<ResponseBaseDto>(`${environment.API_URL}/auth/logout`, body)
@@ -194,12 +245,18 @@ export class AuthService {
           } satisfies ResponseBaseDto),
         ),
         finalize(() => {
-          this.authTokenService.clearSession();
-          void this.router.navigateByUrl('/auth/connexion', { replaceUrl: true });
+          this.loggingOut = false;
+          if (shouldNavigate) {
+            void this.router.navigateByUrl('/auth/connexion', { replaceUrl: true });
+          }
         }),
       )
       .subscribe({
         next: (response) => {
+          if (silent) {
+            return;
+          }
+
           if (response.success) {
             this.toastService.success(response.message ?? 'Déconnexion réussie.');
             return;
@@ -269,6 +326,28 @@ export class AuthService {
     }
   }
 
+  getRoleProfileRoute(role: UserRole): string {
+    switch (role) {
+      case UserRole.Patient:
+        return '/portail/patient/profil';
+      case UserRole.Medecin:
+        return '/portail/medecin/profil';
+      case UserRole.Admin:
+        return '/portail/admin/profil';
+    }
+  }
+
+  getRoleSettingsRoute(role: UserRole): string {
+    switch (role) {
+      case UserRole.Patient:
+        return '/portail/patient/parametres';
+      case UserRole.Medecin:
+        return '/portail/medecin/parametres';
+      case UserRole.Admin:
+        return '/portail/admin/parametres';
+    }
+  }
+
   isPortalMismatchError(error: unknown): error is AuthPortalMismatchError {
     return error instanceof AuthPortalMismatchError;
   }
@@ -283,6 +362,19 @@ export class AuthService {
     return true;
   }
 
+  redirectEmailNotVerified(error: unknown): boolean {
+    if (!(error instanceof AuthEmailNotVerifiedError)) {
+      return false;
+    }
+
+    this.toastService.warning(error.message);
+    void this.router.navigate(['/auth/verification-email'], {
+      queryParams: { email: error.email },
+      replaceUrl: true,
+    });
+    return true;
+  }
+
   private handleRefreshTokenResponse(response: TokenDto) {
 
     if(!response.access_token || !response.refresh_token) {
@@ -292,7 +384,8 @@ export class AuthService {
     const user = this.authTokenService.getUser();
 
     if (!user) {
-      this.logout();
+      this.clearAuthState();
+      this.webSocketService.disconnect();
       throw new Error('Session expirée. Veuillez vous reconnecter.');
     }
 
@@ -434,6 +527,22 @@ export class AuthService {
     this.clearTwoFactorContext();
   }
 
+  private isGuestAccessibleRoute(url: string): boolean {
+    const path = url.split('?')[0] ?? url;
+
+    return (
+      path === '/' ||
+      path === '/auth/connexion' ||
+      path.startsWith('/auth/portail/') ||
+      path === '/auth/mot-de-passe-oublie' ||
+      path === '/reset-password' ||
+      path === '/auth/verify-email' ||
+      path === '/auth/verification-email' ||
+      path === '/auth/inscription' ||
+      path === '/auth/verify-2facteur'
+    );
+  }
+
   private extractRoleFromRedirectUrl(redirectTo: string): UserRole | undefined {
     try {
       const url = redirectTo.includes('://')
@@ -506,6 +615,16 @@ export class AuthService {
 
   private toAuthError(error: unknown): Error {
     if (error instanceof HttpErrorResponse) {
+      const portalMismatch = this.extractPortalMismatchError(error);
+      if (portalMismatch) {
+        return portalMismatch;
+      }
+
+      const emailNotVerified = this.extractEmailNotVerifiedError(error);
+      if (emailNotVerified) {
+        return emailNotVerified;
+      }
+
       const backendMessage = this.extractBackendErrorMessage(error);
 
       if (backendMessage) {
@@ -524,6 +643,64 @@ export class AuthService {
     }
 
     return new Error('Une erreur est survenue. Réessayez plus tard.');
+  }
+
+  private extractPortalMismatchError(error: HttpErrorResponse): AuthPortalMismatchError | null {
+    const body = error.error;
+    if (typeof body !== 'object' || body === null || !('detail' in body)) {
+      return null;
+    }
+
+    const detail = (body as { detail: unknown }).detail;
+    if (typeof detail !== 'object' || detail === null) {
+      return null;
+    }
+
+    const payload = detail as { code?: unknown; role?: unknown; message?: unknown };
+    if (payload.code !== 'portal_mismatch') {
+      return null;
+    }
+
+    const role = this.parseExpectedRole(payload.role);
+    if (!role) {
+      return null;
+    }
+
+    const message =
+      typeof payload.message === 'string' && payload.message.trim()
+        ? payload.message
+        : this.getPortalMismatchMessage(role);
+
+    return new AuthPortalMismatchError(role, message);
+  }
+
+  private extractEmailNotVerifiedError(error: HttpErrorResponse): AuthEmailNotVerifiedError | null {
+    const body = error.error;
+    if (typeof body !== 'object' || body === null || !('detail' in body)) {
+      return null;
+    }
+
+    const detail = (body as { detail: unknown }).detail;
+    if (typeof detail !== 'object' || detail === null) {
+      return null;
+    }
+
+    const payload = detail as { code?: unknown; email?: unknown; message?: unknown };
+    if (payload.code !== 'email_not_verified') {
+      return null;
+    }
+
+    const email = typeof payload.email === 'string' ? payload.email.trim() : '';
+    if (!email) {
+      return null;
+    }
+
+    const message =
+      typeof payload.message === 'string' && payload.message.trim()
+        ? payload.message
+        : 'Veuillez confirmer votre adresse e-mail avant de vous connecter.';
+
+    return new AuthEmailNotVerifiedError(email, message);
   }
 
   private extractBackendErrorMessage(error: HttpErrorResponse): string | null {

@@ -1,0 +1,232 @@
+<section class="overflow-hidden rounded-[2rem] border border-[#d9e8f8] bg-white shadow-[0_24px_60px_rgba(13,51,88,0.10)]">
+  <div class="relative overflow-hidden bg-gradient-to-br from-[#0a4f8c] via-[#1570d8] to-[#2a8df6] px-6 py-8 text-white md:px-8">
+    <div
+      class="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="pointer-events-none absolute -bottom-16 left-1/3 h-48 w-48 rounded-full bg-[#7ec3ff]/20 blur-3xl"
+      aria-hidden="true"
+    ></div>
+
+    <div class="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-2xl">
+        <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-white/90">
+          <fa-icon [icon]="icons.clock" />
+          Automatisation système
+        </div>
+        <h2 class="text-2xl font-black tracking-tight md:text-3xl">Purge intelligente des journaux</h2>
+        <p class="mt-3 max-w-xl text-sm leading-relaxed text-white/80 md:text-base">
+          Planifiez la suppression automatique des anciennes traces d'activité pour alléger la base
+          tout en conservant l'historique utile à l'audit.
+        </p>
+      </div>
+
+      @if (!isLoading() && config(); as current) {
+        <div class="grid min-w-[15rem] grid-cols-2 gap-3 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-white/70">Dernière exécution</p>
+            <p class="mt-1 text-sm font-bold">
+              @if (current.last_run_at) {
+                {{ current.last_run_at | date: 'dd/MM/yyyy HH:mm' }}
+              } @else {
+                Jamais
+              }
+            </p>
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-white/70">Supprimés</p>
+            <p class="mt-1 text-sm font-bold">{{ current.last_deleted_count }}</p>
+          </div>
+          <div class="col-span-2">
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-white/70">Prochaine exécution</p>
+            <p class="mt-1 text-sm font-bold">
+              @if (current.enabled && current.next_run_at) {
+                {{ current.next_run_at | date: 'dd/MM/yyyy HH:mm' }}
+              } @else if (current.enabled) {
+                Planifiée prochainement
+              } @else {
+                Désactivée
+              }
+            </p>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="p-8">
+      <p class="text-sm text-[#5b7388]">Chargement de la configuration de purge...</p>
+    </div>
+  } @else {
+    <div class="space-y-6 p-6 md:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div
+          class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold"
+          [class]="
+            statusBadge().tone === 'active'
+              ? 'bg-[#e8f8ef] text-[#1f7a45]'
+              : 'bg-[#eef3f8] text-[#5b7388]'
+          "
+        >
+          <span
+            class="h-2 w-2 rounded-full"
+            [class]="statusBadge().tone === 'active' ? 'bg-[#2ecc71]' : 'bg-[#b8c9d9]'"
+          ></span>
+          {{ statusBadge().label }}
+        </div>
+
+        <button
+          type="button"
+          class="inline-flex items-center gap-2 rounded-2xl border border-[#dce7f3] bg-white px-4 py-2.5 text-sm font-semibold text-[#0d3358] transition hover:border-[#2a8df6] hover:text-[#1570d8] disabled:opacity-50"
+          [disabled]="isRunning()"
+          (click)="runNow()"
+        >
+          <fa-icon [icon]="icons.trash" />
+          Lancer la purge maintenant
+        </button>
+      </div>
+
+      <div class="rounded-[1.5rem] border border-[#e8eef5] bg-gradient-to-r from-[#f8fbff] to-[#f2f8ff] p-5">
+        <p class="text-xs font-bold uppercase tracking-[0.16em] text-[#5b7388]">Aperçu de la règle</p>
+        <p class="mt-2 text-base font-semibold leading-relaxed text-[#0d3358]">{{ formPreview() }}</p>
+        @if (config(); as current) {
+          <p class="mt-3 text-xs leading-relaxed text-[#5b7388]">
+            Exécution via <span class="font-semibold text-[#0d3358]">{{ current.scheduler_backend }}</span>
+            (tâche <span class="font-mono">{{ current.scheduler_task }}</span>, file
+            <span class="font-mono">{{ current.scheduler_queue }}</span>, contrôle toutes les
+            {{ current.scheduler_poll_seconds }} s).
+          </p>
+        }
+      </div>
+
+      @if (formFeedback(); as feedback) {
+        <div
+          class="rounded-2xl border px-4 py-3 text-sm font-medium"
+          [class]="
+            feedback.type === 'success'
+              ? 'border-[#b8e6cb] bg-[#edfbf3] text-[#1f7a45]'
+              : 'border-[#f5c6cb] bg-[#fff5f5] text-[#c0392b]'
+          "
+          role="alert"
+        >
+          {{ feedback.message }}
+        </div>
+      }
+
+      <form [formGroup]="retentionForm" (ngSubmit)="submit()" class="space-y-6" novalidate>
+        <label
+          class="flex cursor-pointer items-center justify-between gap-4 rounded-[1.5rem] border border-[#e8eef5] bg-[#fbfdff] p-5 transition hover:border-[#c9ddf3]"
+        >
+          <span>
+            <span class="block text-sm font-bold text-[#0d3358]">Activer la purge automatique</span>
+            <span class="mt-1 block text-sm text-[#5b7388]">
+              Le conteneur <span class="font-semibold">celery_beat</span> planifie la tâche, le
+              <span class="font-semibold">celery_worker</span> l'exécute lorsque la prochaine échéance est atteinte.
+            </span>
+          </span>
+          <span class="relative inline-flex h-7 w-12 shrink-0 items-center">
+            <input type="checkbox" formControlName="enabled" class="peer sr-only" />
+            <span
+              class="absolute inset-0 rounded-full bg-[#d7e3ef] transition peer-checked:bg-[#2a8df6]"
+            ></span>
+            <span
+              class="absolute left-1 h-5 w-5 rounded-full bg-white shadow transition peer-checked:translate-x-5"
+            ></span>
+          </span>
+        </label>
+
+        <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+          <article class="rounded-[1.5rem] border border-[#e8eef5] bg-white p-5 shadow-[0_8px_24px_rgba(13,51,88,0.04)]">
+            <div class="mb-5 flex items-center gap-3">
+              <span class="grid h-11 w-11 place-items-center rounded-2xl bg-[#eef6ff] text-[#1570d8]">
+                <fa-icon [icon]="icons.calendarDays" />
+              </span>
+              <div>
+                <h3 class="text-base font-bold text-[#0d3358]">Planification</h3>
+                <p class="text-sm text-[#5b7388]">Fréquence d'exécution du cron de purge</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-[7rem_1fr]">
+              <label class="block">
+                <span class="mb-2 block text-xs font-bold uppercase tracking-wide text-[#5b7388]">Tous les</span>
+                <input
+                  type="number"
+                  min="1"
+                  formControlName="scheduleInterval"
+                  class="w-full rounded-2xl border border-[#dce7f3] bg-[#fbfdff] px-4 py-3 text-sm font-semibold text-[#0d3358] outline-none transition focus:border-[#2a8df6] focus:ring-4 focus:ring-[#2a8df6]/10"
+                />
+              </label>
+
+              <label class="block">
+                <span class="mb-2 block text-xs font-bold uppercase tracking-wide text-[#5b7388]">Période</span>
+                <select
+                  formControlName="scheduleUnit"
+                  class="w-full rounded-2xl border border-[#dce7f3] bg-[#fbfdff] px-4 py-3 text-sm font-semibold text-[#0d3358] outline-none transition focus:border-[#2a8df6] focus:ring-4 focus:ring-[#2a8df6]/10"
+                >
+                  @for (option of timeUnitOptions; track option.value) {
+                    <option [ngValue]="option.value">{{ option.labelPlural }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+          </article>
+
+          <article class="rounded-[1.5rem] border border-[#e8eef5] bg-white p-5 shadow-[0_8px_24px_rgba(13,51,88,0.04)]">
+            <div class="mb-5 flex items-center gap-3">
+              <span class="grid h-11 w-11 place-items-center rounded-2xl bg-[#fff4f1] text-[#d35400]">
+                <fa-icon [icon]="icons.trash" />
+              </span>
+              <div>
+                <h3 class="text-base font-bold text-[#0d3358]">Rétention</h3>
+                <p class="text-sm text-[#5b7388]">Âge maximal conservé avant suppression</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-[7rem_1fr]">
+              <label class="block">
+                <span class="mb-2 block text-xs font-bold uppercase tracking-wide text-[#5b7388]">Conserver</span>
+                <input
+                  type="number"
+                  min="1"
+                  formControlName="retentionValue"
+                  class="w-full rounded-2xl border border-[#dce7f3] bg-[#fbfdff] px-4 py-3 text-sm font-semibold text-[#0d3358] outline-none transition focus:border-[#2a8df6] focus:ring-4 focus:ring-[#2a8df6]/10"
+                />
+              </label>
+
+              <label class="block">
+                <span class="mb-2 block text-xs font-bold uppercase tracking-wide text-[#5b7388]">Période</span>
+                <select
+                  formControlName="retentionUnit"
+                  class="w-full rounded-2xl border border-[#dce7f3] bg-[#fbfdff] px-4 py-3 text-sm font-semibold text-[#0d3358] outline-none transition focus:border-[#2a8df6] focus:ring-4 focus:ring-[#2a8df6]/10"
+                >
+                  @for (option of timeUnitOptions; track option.value) {
+                    <option [ngValue]="option.value">{{ option.labelPlural }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+          </article>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 border-t border-[#e8eef5] pt-6">
+          <p class="max-w-xl text-sm text-[#5b7388]">
+            Les journaux plus anciens que la fenêtre de rétention seront définitivement supprimés.
+            Cette action est irréversible.
+          </p>
+
+          <button
+            type="submit"
+            class="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#1570d8] to-[#2a8df6] px-6 py-3 text-sm font-bold text-white shadow-[0_12px_30px_rgba(42,141,246,0.35)] transition hover:brightness-105 disabled:opacity-50"
+            [disabled]="isSaving()"
+          >
+            <fa-icon [icon]="icons.gear" />
+            Enregistrer la planification
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+</section>

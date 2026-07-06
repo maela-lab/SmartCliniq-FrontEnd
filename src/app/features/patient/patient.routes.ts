@@ -15,10 +15,9 @@ export const patientRoutes: Routes = [
         path: '',
         loadComponent: () =>
           import('./pages/patient-dashboard/patient-dashboard.page').then((m) => m.PatientDashboardPage),
-        title: 'SmartCliniq+ | Mes rendez-vous',
+        title: 'SmartCliniq+ | Tableau de bord',
         data: {
           pageTitle: 'Tableau de bord',
-          searchPlaceholder: 'Rechercher un rendez-vous, un médecin...',
         },
       },
       {
@@ -28,19 +27,44 @@ export const patientRoutes: Routes = [
         title: 'SmartCliniq+ | Mon profil',
         data: {
           pageTitle: 'Mon profil',
-          searchPlaceholder: 'Rechercher dans mon profil...',
+        },
+      },
+      {
+        path: 'parametres',
+        loadComponent: () =>
+          import('./pages/patient-settings/patient-settings.page').then((m) => m.PatientSettingsPage),
+        title: 'SmartCliniq+ | Paramètres',
+        data: {
+          pageTitle: 'Paramètres',
         },
       },
       {
         path: 'notifications',
         loadComponent: () =>
-          import('./pages/patient-notifications/patient-notifications.page').then(
-            (m) => m.PatientNotificationsPage,
+          import('@shared/components/notifications/portal-notifications-page.component').then(
+            (m) => m.PortalNotificationsPageComponent,
           ),
         title: 'SmartCliniq+ | Notifications',
         data: {
           pageTitle: 'Notifications',
-          searchPlaceholder: 'Rechercher une notification...',
+        },
+      },
+      {
+        path: 'rendez-vous',
+        loadComponent: () =>
+          import('./pages/patient-rdv/shell/patient-rdv-shell.page').then((m) => m.PatientRdvShellPage),
+        loadChildren: () =>
+          import('./pages/patient-rdv/patient-rdv.routes').then((m) => m.patientRdvRoutes),
+      },
+      {
+        path: 'messages/contacter-medecin',
+        loadComponent: () =>
+          import('./pages/patient-message-contact-medecin/patient-message-contact-medecin.page').then(
+            (m) => m.PatientMessageContactMedecinPage,
+          ),
+        title: 'SmartCliniq+ | Contacter un médecin',
+        data: {
+          pageTitle: 'Contacter un médecin',
         },
       },
       {
@@ -52,7 +76,24 @@ export const patientRoutes: Routes = [
         title: 'SmartCliniq+ | Messagerie',
         data: {
           pageTitle: 'Messagerie',
-          searchPlaceholder: 'Rechercher une conversation...',
+        },
+      },
+      {
+        path: 'medecins',
+        loadComponent: () =>
+          import('./pages/patient-medecins/patient-medecins.page').then((m) => m.PatientMedecinsPage),
+        title: 'SmartCliniq+ | Mes médecins',
+        data: {
+          pageTitle: 'Mes médecins',
+        }
+      },
+      {
+        path: 'dossier',
+        loadComponent: () =>
+          import('./pages/patient-dossier/patient-dossier.page').then((m) => m.PatientDossierPage),
+        title: 'SmartCliniq+ | Dossier médical',
+        data: {
+          pageTitle: 'Dossier médical',
         },
       },
     ],

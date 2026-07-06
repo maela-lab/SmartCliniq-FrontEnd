@@ -1,0 +1,205 @@
+<div class="flex h-full flex-col gap-6">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-[#0d3358]">Mes patients</h1>
+      <p class="mt-1 text-sm text-[#5b7388]">
+        Patients ayant autorisé l'accès à leur dossier médical.
+      </p>
+    </div>
+    <a
+      routerLink="/portail/medecin/rendez-vous"
+      class="inline-flex items-center gap-2 rounded-2xl border border-[#dce7f3] bg-white px-4 py-2 text-sm font-semibold text-[#0d3358] transition hover:bg-[#f8fafc]"
+    >
+      <fa-icon [icon]="icons.calendarDays" />
+      Voir l'agenda
+    </a>
+  </div>
+
+  @if (error()) {
+    <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+      {{ error() }}
+    </div>
+  }
+
+  <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <article class="rounded-3xl border border-[#e1ebf5] bg-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#5b7388]">Patients</p>
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-[#0d3358]/10 text-[#0d3358]">
+          <fa-icon [icon]="icons.user" class="text-sm" />
+        </span>
+      </div>
+      <p class="mt-3 text-3xl font-black text-[#0d3358]">
+        @if (isLoading()) { - } @else { {{ totalPatients() }} }
+      </p>
+      <p class="mt-1 text-xs text-[#78716c]">accès actifs</p>
+    </article>
+
+    <article class="rounded-3xl border border-[#bfdbfe]/40 bg-linear-to-br from-[#eff6ff] to-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#1e40af]">Lecture</p>
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-[#3b82f6]/15 text-[#3b82f6]">
+          <fa-icon [icon]="icons.lock" class="text-sm" />
+        </span>
+      </div>
+      <p class="mt-3 text-3xl font-black text-[#3b82f6]">
+        @if (isLoading()) { - } @else { {{ readOnlyCount() }} }
+      </p>
+      <p class="mt-1 text-xs text-[#78716c]">lecture seule</p>
+    </article>
+
+    <article class="rounded-3xl border border-[#bbf7d0]/40 bg-linear-to-br from-[#f0fdf4] to-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#166534]">Écriture</p>
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-[#10b981]/15 text-[#10b981]">
+          <fa-icon [icon]="icons.pencil" class="text-sm" />
+        </span>
+      </div>
+      <p class="mt-3 text-3xl font-black text-[#10b981]">
+        @if (isLoading()) { - } @else { {{ writeAccessCount() }} }
+      </p>
+      <p class="mt-1 text-xs text-[#78716c]">lecture et écriture</p>
+    </article>
+
+    <article class="rounded-3xl border border-[#fde68a]/40 bg-linear-to-br from-[#fffbeb] to-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#92400e]">À venir</p>
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-[#f59e0b]/15 text-[#f59e0b]">
+          <fa-icon [icon]="icons.calendarCheck" class="text-sm" />
+        </span>
+      </div>
+      <p class="mt-3 text-3xl font-black text-[#f59e0b]">
+        @if (isLoading()) { - } @else { {{ upcomingRdvCount() }} }
+      </p>
+      <p class="mt-1 text-xs text-[#78716c]">RDV confirmés</p>
+    </article>
+  </div>
+
+  @if (!isLoading() && patients().length > 0) {
+    <section class="rounded-3xl border border-[#e1ebf5] bg-white p-4 shadow-sm">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex flex-wrap rounded-xl border border-[#e8eef5] bg-[#f8fafc] p-1">
+          <button
+            type="button"
+            (click)="setAccessFilter('all')"
+            [class.bg-white]="accessFilter() === 'all'"
+            [class.shadow-sm]="accessFilter() === 'all'"
+            [class.text-[#0d3358]]="accessFilter() === 'all'"
+            [class.text-[#5b7388]]="accessFilter() !== 'all'"
+            class="rounded-lg px-4 py-2 text-xs font-bold transition"
+          >
+            Tous
+          </button>
+          <button
+            type="button"
+            (click)="setAccessFilter('lecture')"
+            [class.bg-white]="accessFilter() === 'lecture'"
+            [class.shadow-sm]="accessFilter() === 'lecture'"
+            [class.text-[#0d3358]]="accessFilter() === 'lecture'"
+            [class.text-[#5b7388]]="accessFilter() !== 'lecture'"
+            class="flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold transition"
+          >
+            <fa-icon [icon]="icons.lock" class="text-[10px]" />
+            Lecture
+          </button>
+          <button
+            type="button"
+            (click)="setAccessFilter('lecture_ecriture')"
+            [class.bg-white]="accessFilter() === 'lecture_ecriture'"
+            [class.shadow-sm]="accessFilter() === 'lecture_ecriture'"
+            [class.text-[#0d3358]]="accessFilter() === 'lecture_ecriture'"
+            [class.text-[#5b7388]]="accessFilter() !== 'lecture_ecriture'"
+            class="flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold transition"
+          >
+            <fa-icon [icon]="icons.pencil" class="text-[10px]" />
+            Écriture
+          </button>
+        </div>
+
+        <label class="relative block min-w-[200px] flex-1 lg:max-w-[360px]">
+          <fa-icon
+            [icon]="icons.magnifyingGlass"
+            class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-[#5b7388]"
+          />
+          <input
+            type="search"
+            placeholder="Rechercher un patient..."
+            class="w-full rounded-2xl border border-[#e8eef5] bg-[#f8fafc] py-2.5 pl-11 pr-4 text-sm text-[#0d3358] placeholder:text-[#a0b4c6] transition focus:border-[#0a4f8c] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0a4f8c]/10"
+            (input)="onSearchChange($event)"
+          />
+        </label>
+      </div>
+    </section>
+  }
+
+  @if (isLoading()) {
+    <div class="space-y-3">
+      @for (_ of [1, 2, 3]; track $index) {
+        <div class="h-20 animate-pulse rounded-2xl bg-[#f1f5f9]"></div>
+      }
+    </div>
+  } @else if (patients().length === 0) {
+    <div class="rounded-3xl border-2 border-dashed border-[#dce7f3] bg-white py-16 text-center">
+      <fa-icon [icon]="icons.user" class="mb-4 text-3xl text-[#c5d9ec]" />
+      <h2 class="text-lg font-bold text-[#0d3358]">Aucun patient autorisé</h2>
+      <p class="mt-1 text-sm text-[#5b7388]">
+        Les patients apparaîtront ici après avoir accordé l'accès à leur dossier.
+      </p>
+      <a
+        routerLink="/portail/medecin/rendez-vous"
+        class="mt-4 inline-block rounded-full bg-[#0a4f8c] px-5 py-2 text-sm font-semibold text-white"
+      >
+        Voir mon agenda
+      </a>
+    </div>
+  } @else if (filteredPatients().length === 0) {
+    <div class="rounded-3xl border border-[#e1ebf5] bg-white py-12 text-center">
+      <p class="text-sm text-[#5b7388]">Aucun patient ne correspond à votre recherche.</p>
+    </div>
+  } @else {
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      @for (patient of filteredPatients(); track patient.id) {
+        <a
+          [routerLink]="['/portail/medecin/dossier', patient.patient_id]"
+          class="rounded-3xl border border-[#e1ebf5] bg-white p-5 shadow-sm transition hover:border-[#b3cfe8] hover:shadow-md"
+        >
+          <div class="flex items-start gap-4">
+            <span
+              class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#0a4f8c] text-sm font-bold text-white"
+            >
+              {{ patientInitials(patient) }}
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-base font-bold text-[#0d3358]">
+                {{ patient.patient_prenom }} {{ patient.patient_nom }}
+              </p>
+              @if (patient.patient_email) {
+                <p class="truncate text-xs text-[#5b7388]">{{ patient.patient_email }}</p>
+              }
+              <div class="mt-2 flex flex-wrap items-center gap-2">
+                <span
+                  class="inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+                  [class.bg-emerald-50]="patient.type_acces === 'lecture_ecriture'"
+                  [class.text-emerald-700]="patient.type_acces === 'lecture_ecriture'"
+                  [class.bg-[#eef7ff]]="patient.type_acces === 'lecture'"
+                  [class.text-[#0a4f8c]]="patient.type_acces === 'lecture'"
+                >
+                  {{ accessLabels[patient.type_acces] }}
+                </span>
+                @if (upcomingRdvFor(patient.patient_id); as rdv) {
+                  <span class="text-[10px] font-semibold text-[#f59e0b]">
+                    RDV {{ rdv.creneau?.date_creneau | date: 'dd/MM' }}
+                  </span>
+                }
+              </div>
+              <p class="mt-2 text-[10px] text-[#8aa3b8]">
+                Accès depuis le {{ patient.date_autorisation | date: 'dd/MM/yyyy' }}
+              </p>
+            </div>
+            <fa-icon [icon]="icons.fileMedical" class="text-[#c5d9ec]" />
+          </div>
+        </a>
+      }
+    </div>
+  }
+</div>

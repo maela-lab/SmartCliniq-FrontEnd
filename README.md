@@ -1,68 +1,122 @@
-# SmartCliniq — Frontend (Angular)
+# SmartCliniq+ — Frontend (Angular)
 
-Interface utilisateur (SPA) du projet **SmartCliniq** : gestion de rendez-vous médicaux et de dossiers médicaux pour un centre de santé.
+Interface utilisateur (SPA) de **SmartCliniq+** : prise de rendez-vous médicaux, dossiers médicaux, messagerie et administration pour un centre de santé.
 
-Ce dépôt correspond au dossier `SmartCliniq-Frontend/` du monorepo. L’API REST est développée dans [`SmartCliniq-Backend`](../SmartCliniq-Backend). La vision globale du produit (acteurs, règles métier, architecture) est décrite dans le [README racine](../README.md).
+**Dépôt GitHub :** [github.com/Agraaa0006/SmartCliniq-FrontEnd](https://github.com/Agraaa0006/SmartCliniq-FrontEnd)
+
+Documentation associée : [README Backend](https://github.com/Agraaa0006/SmartCliniq-BackEnd) (API FastAPI, Docker, Celery).
 
 ---
 
-## Table des matières
+## Aperçu de l'interface
 
-- [Stack technique](#stack-technique)
-- [Prérequis](#prérequis)
-- [Installation et lancement](#installation-et-lancement)
-- [Scripts npm](#scripts-npm)
-- [Alias TypeScript](#alias-typescript)
-- [Structure du projet](#structure-du-projet)
-- [Organisation du code (`src/app`)](#organisation-du-code-srcapp)
-- [Conventions de développement](#conventions-de-développement)
-- [Routage et espaces par rôle](#routage-et-espaces-par-rôle)
-- [Styles et identité visuelle](#styles-et-identité-visuelle)
-- [Environnements et API backend](#environnements-et-api-backend)
-- [Tests](#tests)
-- [Outils éditeur (VS Code)](#outils-éditeur-vs-code)
-- [Génération de code (Angular CLI)](#génération-de-code-angular-cli)
-- [Fichiers de référence](#fichiers-de-référence)
+Captures d'écran issues du dossier [`for-readme/`](./for-readme/) (écrans réels de l'application).
+
+### Page d'accueil publique
+
+Portail d'entrée : inscription patient, connexion et accès aux portails médecin / administrateur.
+
+![Page d'accueil SmartCliniq+](./for-readme/page-accueil.png)
+
+### Espace patient
+
+**Prise de rendez-vous** — recherche de médecin, choix du créneau et confirmation de la demande.
+
+![Prise de rendez-vous patient](./for-readme/page-prise-rdv-patient.png)
+
+**Dossier médical** — identité, consultations, ordonnances, historique et gestion des accès médecins.
+
+![Dossier médical patient](./for-readme/dossier-medical-patient.png)
+
+### Espace médecin
+
+**Agenda et rendez-vous** — validation, refus et suivi des demandes de RDV.
+
+![Gestion des rendez-vous médecin](./for-readme/gestion-de-rdv-medecin.png)
+
+**Disponibilités** — création et gestion des créneaux horaires.
+
+![Créneaux médecin](./for-readme/creneaux-medecin.png)
+
+### Messagerie
+
+Échanges sécurisés entre patients et médecins (pièces jointes, conversations).
+
+![Messagerie](./for-readme/messagerie.png)
+
+### Espace administrateur
+
+**Gestion des utilisateurs** — création de médecins et administrateurs, édition des profils patients / médecins.
+
+![Administration des utilisateurs](./for-readme/page-admin-patient.png)
 
 ---
 
 ## Stack technique
 
-| Technologie | Version (cible) | Rôle |
-|-------------|-----------------|------|
-| **Angular** | 21 | SPA, routage, composants standalone, signals |
+| Technologie | Version | Rôle |
+|-------------|---------|------|
+| **Angular** | 21 | SPA, composants standalone, signals, lazy loading |
 | **TypeScript** | 5.9 | Typage strict |
-| **Tailwind CSS** | 4 | Utilitaires CSS, thème (`@theme`) |
-| **RxJS** | 7.8 | Flux asynchrones (HTTP, événements) |
-| **Vitest** | 4 | Tests unitaires |
-| **Prettier** | 3 | Formatage du code |
+| **Tailwind CSS** | 4 | Styles utilitaires, thème SmartCliniq+ |
+| **RxJS** | 7.8 | Flux HTTP et événements |
+| **Font Awesome** | 7 | Icônes |
+| **ApexCharts** | 5 | Graphiques (dashboard admin, statistiques) |
 
-Communication avec le backend : **REST + JWT** (voir backend : `http://localhost:8000/docs`).
+Communication avec le backend : **REST + JWT** et **WebSocket** pour les notifications temps réel.
 
 ---
 
 ## Prérequis
 
-- **Node.js** 20 ou supérieur
-- **npm** 11+ (le projet fixe `packageManager: npm@11.7.0` dans `package.json`)
-- API backend en cours d’exécution pour les fonctionnalités connectées (optionnel au démarrage UI seule)
+- **Node.js** 20+
+- **npm** 11+ (`packageManager: npm@11.7.0` dans `package.json`)
+- API backend sur `http://localhost:8000` pour les fonctionnalités connectées
 
 ---
 
 ## Installation et lancement
 
 ```bash
-# Depuis la racine du monorepo
 cd SmartCliniq-Frontend
-
-# Première fois (ou après mise à jour des dépendances)
 npm install
-
-# Serveur de développement
 npm start
 ```
 
-L’application est disponible sur **http://localhost:4200/**.
+Application disponible sur **http://localhost:4200/**.
+
+---
+
+## Portails et liens de connexion
+
+En développement local (`npm start`), les URL suivantes permettent d'accéder à chaque espace :
+
+| Rôle | Page de connexion | Espace après authentification |
+|------|-------------------|-------------------------------|
+| **Patient** | http://localhost:4200/auth/connexion | http://localhost:4200/portail/patient |
+| **Patient** (inscription) | http://localhost:4200/auth/inscription | — |
+| **Médecin** | http://localhost:4200/auth/portail/medecin | http://localhost:4200/portail/medecin |
+| **Administrateur** | http://localhost:4200/auth/portail/administration | http://localhost:4200/portail/admin |
+
+Pages publiques utiles :
+
+| Page | URL |
+|------|-----|
+| Accueil | http://localhost:4200/ |
+| Mot de passe oublié | http://localhost:4200/auth/mot-de-passe-oublie |
+| Vérification 2FA | http://localhost:4200/auth/verify-2facteur |
+
+### Comptes de démonstration
+
+Après avoir lancé le backend et exécuté le script de seed (`python -m scripts.seed_users` dans le dépôt backend), les identifiants suivants sont disponibles :
+
+| Rôle | E-mail | Mot de passe |
+|------|--------|--------------|
+| Administrateur | `admin@smartcliniq.com` | `SmartCliniq2026!` |
+| Médecin | `medecin@smartcliniq.com` | `SmartCliniq2026!` |
+| Patient | `patient@smartcliniq.com` | `SmartCliniq2026!` |
+
+> Les e-mails sont marqués comme vérifiés : connexion directe possible sans étape de confirmation.
 
 Build de production :
 
@@ -76,50 +130,103 @@ Artefacts générés dans `dist/`.
 
 ## Scripts npm
 
-| Commande | Équivalent | Description |
-|----------|------------|-------------|
-| `npm start` | `ng serve` | Serveur de dev (configuration `development`, rechargement à chaud) |
-| `npm run build` | `ng build` | Build production (budgets, hash des fichiers) |
-| `npm run watch` | `ng build --watch --configuration development` | Recompilation continue en mode dev |
-| `npm test` | `ng test` | Lance les tests unitaires (Vitest) |
-| `npm run ng -- <args>` | `ng <args>` | Passe une commande au CLI Angular |
+| Commande | Description |
+|----------|-------------|
+| `npm start` | Serveur de développement (`ng serve`) |
+| `npm run build` | Build production |
+| `npm run watch` | Recompilation continue (mode dev) |
+| `npm run ng -- <args>` | Passe une commande au CLI Angular |
 
-Exemples utiles :
+---
 
-```bash
-# Serveur sur un autre port
-npm run ng -- serve --port 4300
+## Configuration API
 
-# Build explicite en mode développement
-npm run ng -- build --configuration development
+Fichier `src/environments/environment.ts` :
+
+```typescript
+export const environment = {
+  API_URL: 'http://localhost:8000/api/v1',
+  WS_CONNECT_URL: 'ws://localhost:8000/api/v1/ws/connect',
+  // ...
+};
 ```
 
-Nom du projet Angular (dans `angular.json`) : **SmartCliniq**. Préfixe des sélecteurs de composants : **`app`**.
+Le backend doit autoriser l'origine `http://localhost:4200` (CORS configuré dans `main.py`).
 
 ---
 
 ## Alias TypeScript
 
-Les imports absolus sont configurés dans `tsconfig.json` (`compilerOptions.paths`). **Toujours les utiliser** à la place des chemins relatifs longs (`../../../`).
-
-| Alias | Chemin physique | Usage |
-|-------|-----------------|--------|
-| `@core/*` | `src/app/core/*` | Auth, guards, interceptors, services globaux |
-| `@shared/*` | `src/app/shared/*` | Composants, directives et pipes réutilisables |
-| `@data/*` | `src/app/data/*` | Modèles TypeScript et énumérations (contrats API) |
-| `@features/*` | `src/app/features/*` | Fonctionnalités par domaine / rôle (lazy loading) |
-| `@layout/*` | `src/app/layout/*` | Gabarits de page (sidebar, navbar, auth) |
-| `@assets/*` | `src/assets/*` | Images, icônes, fichiers i18n |
+| Alias | Chemin | Usage |
+|-------|--------|--------|
+| `@core/*` | `src/app/core/*` | Guards, interceptors, services, modèles |
+| `@shared/*` | `src/app/shared/*` | Composants réutilisables (profil, messagerie, toasts) |
+| `@features/*` | `src/app/features/*` | Pages par rôle (lazy loading) |
+| `@environments/*` | `src/environments/*` | URL API, WebSocket |
+| `@assets/*` | `src/assets/*` | Ressources statiques |
 
 Exemple :
 
 ```typescript
-import { AppointmentStatus } from '@data/enums/appointment-status.enum';
-import { AuthService } from '@core/auth/auth.service';
-import { SpinnerComponent } from '@shared/components/spinner/spinner.component';
+import { AuthService } from '@core/services/auth/auth.service';
+import { UserRole } from '@core/models/auth.models';
 ```
 
-> Les dossiers `core`, `shared`, `data`, `features` et `layout` sont la **structure cible** du projet. Ils doivent être créés au fil des développements ; les alias sont déjà prêts dans la configuration.
+---
+
+## Routage et espaces par rôle
+
+| Préfixe | Rôle | Exemples de routes |
+|---------|------|-------------------|
+| `/` | Public | Accueil, inscription, connexion, 2FA, reset mot de passe |
+| `/portail/patient` | Patient | Dashboard, RDV, dossier, médecins, messagerie, profil |
+| `/portail/medecin` | Médecin | Agenda, disponibilités, patients, dossier patient, messagerie |
+| `/portail/admin` | Admin | Dashboard, utilisateurs, activité / logs, purge journaux |
+
+Chaque espace est protégé par `authGuard` + `roleGuard`. Les routes sont chargées en **lazy loading** depuis `app.routes.ts`.
+
+### Pages publiques principales
+
+| Route | Page |
+|-------|------|
+| `/` | Accueil |
+| `/auth/inscription` | Inscription patient (date de naissance, sexe obligatoires) |
+| `/auth/connexion` | Connexion patient |
+| `/auth/portail/medecin` | Connexion médecin |
+| `/auth/portail/administration` | Connexion administrateur |
+| `/auth/verify-2facteur` | Vérification 2FA |
+
+### Espace patient (`/portail/patient`)
+
+| Route | Fonctionnalité |
+|-------|----------------|
+| `/` | Tableau de bord |
+| `/rendez-vous` | Liste, réservation, report |
+| `/dossier` | Dossier médical (identité, consultations, ordonnances) |
+| `/medecins` | Médecins consultés, historique, autorisations d'accès |
+| `/messages` | Messagerie |
+| `/profil` | Profil (sexe, date de naissance en lecture seule) |
+| `/parametres` | Sécurité, suppression de compte |
+
+### Espace médecin (`/portail/medecin`)
+
+| Route | Fonctionnalité |
+|-------|----------------|
+| `/rendez-vous` | Agenda et gestion des demandes |
+| `/disponibilites` | Créneaux horaires |
+| `/patients` | Liste des patients |
+| `/dossier/:patientId` | Consultation du dossier (avec autorisation patient) |
+| `/messages` | Messagerie |
+| `/profil` | Profil professionnel |
+
+### Espace admin (`/portail/admin`)
+
+| Route | Fonctionnalité |
+|-------|----------------|
+| `/` | Dashboard (stats infra, utilisateurs) |
+| `/utilisateurs` | CRUD utilisateurs, création médecin (sexe obligatoire) |
+| `/activite` | Journaux applicatifs et graphiques |
+| `/purge-journaux` | Politique de rétention des logs |
 
 ---
 
@@ -127,244 +234,174 @@ import { SpinnerComponent } from '@shared/components/spinner/spinner.component';
 
 ```
 SmartCliniq-Frontend/
-├── public/                    # Fichiers copiés tels quels à la racine du build (ex. favicon.ico)
+├── for-readme/                         # Captures d'écran (documentation uniquement)
+├── public/                             # Fichiers statiques copiés à la racine du build
 ├── src/
-│   ├── index.html             # Page HTML shell
-│   ├── main.ts                # Bootstrap de l'application (standalone)
-│   ├── styles.css             # Styles globaux + thème Tailwind
-│   ├── assets/                # Ressources servies sous /assets (images, i18n, etc.)
-│   └── app/                   # Code applicatif Angular (voir ci-dessous)
-├── angular.json               # Configuration build / serve / test
-├── tsconfig.json              # TypeScript + alias de chemins
-├── tsconfig.app.json          # Config compilateur pour l'app
-├── tsconfig.spec.json         # Config compilateur pour les tests
-├── package.json               # Dépendances et scripts npm
-├── .postcssrc.json            # PostCSS (plugin Tailwind v4)
-├── .prettierrc                # Règles de formatage
-├── .editorconfig              # Conventions d'édition (indentation, quotes)
-├── AGENTS.md                  # Règles détaillées pour les assistants IA / revue de code
-└── .vscode/                   # Tâches et lancement debug (partiellement versionné)
+│   ├── index.html                      # Page HTML shell
+│   ├── main.ts                         # Bootstrap standalone (bootstrapApplication)
+│   ├── styles.css                      # Tailwind v4 + thème SmartCliniq+
+│   ├── assets/
+│   │   └── images/                     # Images servies sous /assets
+│   ├── environments/
+│   │   └── environment.ts              # API_URL, WS_CONNECT_URL
+│   └── app/
+│       ├── app.ts                      # Composant racine
+│       ├── app.html
+│       ├── app.routes.ts               # Routage principal (lazy loading)
+│       ├── app.config.ts               # Providers globaux (router, HTTP)
+│       ├── core/                       # Couche transverse singleton
+│       │   ├── guards/                 # auth, role, guest, two-factor
+│       │   ├── interceptors/           # auth.interceptor (JWT)
+│       │   ├── icons/                    # Font Awesome (fontawesome.icons)
+│       │   ├── models/                   # Contrats TypeScript alignés sur l'API
+│       │   └── services/               # Appels HTTP (auth, rdv, dossier, …)
+│       ├── data/                       # (réservé) enums / modèles partagés legacy
+│       ├── shared/                     # Composants réutilisables entre features
+│       │   ├── components/             # profil, messagerie, notifications, toasts
+│       │   ├── layout/                 # footer
+│       │   ├── models/                 # modèles UI partagés
+│       │   └── utils/                  # helpers (rdv, créneaux, routes portail)
+│       └── features/                   # Fonctionnalités par acteur (lazy loading)
+│           ├── public/                 # Pages sans authentification
+│           │   ├── pages/              # accueil, login, inscription, 2FA, reset
+│           │   └── public.routes.ts
+│           ├── patient/
+│           │   ├── layout/             # patient-shell (sidebar + topbar)
+│           │   ├── components/         # sidebar, topbar
+│           │   ├── pages/              # dashboard, rdv, dossier, médecins, …
+│           │   └── patient.routes.ts
+│           ├── medecin/
+│           │   ├── layout/             # medecin-shell
+│           │   ├── components/
+│           │   ├── pages/              # agenda, disponibilités, patients, dossier
+│           │   └── medecin.routes.ts
+│           └── admin/
+│               ├── layout/             # admin-shell
+│               ├── components/         # sidebar, topbar, panneaux admin
+│               ├── pages/              # dashboard, utilisateurs, activité, logs
+│               ├── services/           # services HTTP spécifiques admin
+│               └── admin.routes.ts
+├── angular.json
+├── tsconfig.json                       # Alias @core, @shared, @features, …
+├── package.json
+├── AGENTS.md                           # Bonnes pratiques Angular du projet
+└── README.md
 ```
 
-### Rôle des fichiers à la racine
+### Organisation des dossiers
 
-| Fichier / dossier | Rôle |
-|-------------------|------|
-| `angular.json` | Cibles `build`, `serve`, `test` ; assets (`public/`, `src/assets/`) |
-| `tsconfig*.json` | Strict mode, alias, séparation app / tests |
-| `src/main.ts` | Point d’entrée : `bootstrapApplication(App, appConfig)` |
-| `src/app/app.config.ts` | Providers globaux (router, interceptors à ajouter) |
-| `src/app/app.routes.ts` | Définition des routes racine et lazy loading |
-| `AGENTS.md` | Référence des bonnes pratiques Angular du projet |
+| Dossier | Rôle | Contenu typique |
+|---------|------|-----------------|
+| **`core/`** | Logique globale unique à l'application | Guards de route, intercepteur JWT, services HTTP, modèles API (`auth.models.ts`, `rdv.models.ts`, …) |
+| **`shared/`** | UI et utilitaires partagés entre patient, médecin et admin | Profil, paramètres, messagerie, notifications, toasts, footer |
+| **`features/`** | Modules fonctionnels par acteur | Chaque feature = `layout/` + `components/` + `pages/` + `*.routes.ts` |
+| **`features/public/`** | Zone publique (guest) | Accueil, inscription patient, connexions par portail, vérification e-mail, 2FA |
+| **`features/patient/`** | Espace patient authentifié | Dashboard, RDV (sous-routes imbriquées), dossier, médecins, messagerie |
+| **`features/medecin/`** | Espace médecin | Agenda, créneaux, liste patients, consultation dossier patient |
+| **`features/admin/`** | Espace administrateur | Dashboard infra, gestion utilisateurs, journaux, rétention |
+| **`environments/`** | Configuration par environnement | URL de l'API REST et du WebSocket |
+| **`assets/`** | Ressources statiques servies | Images, icônes |
+| **`for-readme/`** | Documentation | Captures d'écran (non incluses dans le build applicatif) |
 
----
+### Organisation interne d'une feature
 
-## Organisation du code (`src/app`)
-
-Architecture par **couches transverses** et par **fonctionnalités / rôles**. Chaque feature expose ses routes et reste autonome (pages, composants locaux, services métier UI).
+Chaque espace (`patient`, `medecin`, `admin`) suit le même schéma :
 
 ```
-src/app/
-├── core/                              # Singleton — une seule instance dans toute l'app
-│   ├── auth/                          # Login, logout, stockage token, état session
-│   ├── guards/                        # role.guard, auth.guard, admin.guard, …
-│   ├── interceptors/                  # jwt.interceptor, error.interceptor, …
-│   └── services/                      # api.service, logger, thème, …
-│
-├── shared/                            # Réutilisable par plusieurs features
-│   ├── components/                    # Boutons, modales, spinners, formulaires génériques
-│   ├── directives/                    # Directives DOM (ex. masque de saisie)
-│   └── pipes/                         # date-fr, libellés statuts, …
-│
-├── data/                              # Contrats de données (alignés sur l'API FastAPI)
-│   ├── models/                        # user.model.ts, appointment.model.ts, …
-│   └── enums/                         # user-role, appointment-status, …
-│
-├── features/                          # Lazy loading par espace métier
-│   ├── public/                        # Pages sans authentification (accueil, login)
-│   ├── patient/                       # RDV, dossier, ordonnances (lecture)
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   └── patient.routes.ts
-│   ├── medecin/                       # Planning, validation RDV, consultation
-│   │   └── medecin.routes.ts
-│   └── admin/                         # Utilisateurs, logs, supervision
-│       └── admin.routes.ts
-│
-├── layout/                            # Enveloppes visuelles (pas de logique métier lourde)
-│   ├── auth-layout/                   # Connexion / inscription
-│   ├── portal-layout/                 # Patient & médecin
-│   └── admin-layout/                  # Administration
-│
-├── app.ts                             # Composant racine
-├── app.html
-├── app.routes.ts                      # Routes principales → loadChildren des features
-└── app.config.ts
+features/<role>/
+├── layout/<role>-shell/        # Enveloppe : navigation latérale + barre supérieure
+├── components/                 # Composants propres à la feature (sidebar, topbar)
+├── pages/                      # Pages routées (une page = un dossier *.page.ts/html)
+├── services/                   # (optionnel) services HTTP locaux (ex. admin)
+└── <role>.routes.ts            # Définition des routes lazy-loaded
 ```
 
-### Où placer quoi ?
+**Règle de placement :**
 
-| Besoin | Emplacement | Ne pas mettre dans |
-|--------|-------------|-------------------|
-| Service HTTP JWT, guard de route | `core/` | `features/` (sauf service strictement local à une page) |
-| Bouton, carte, tableau générique | `shared/components/` | `features/*/pages/` |
-| Interface `User`, enum de statut RDV | `data/` | Composants ou services |
-| Page « Mes rendez-vous » patient | `features/patient/pages/` | `core/` |
-| Sidebar admin | `layout/admin-layout/` | `shared/` (sauf widgets extraits) |
+| Besoin | Emplacement |
+|--------|-------------|
+| Guard, interceptor, service API global | `core/` |
+| Page « Mes rendez-vous », « Dossier médical » | `features/<role>/pages/` |
+| Messagerie commune patient / médecin | `shared/components/messages/` |
+| Modèle TypeScript partagé avec l'API | `core/models/` |
+| Shell avec sidebar | `features/<role>/layout/` |
 
-Règle simple : **`data`** décrit *ce qu’on manipule*, **`core`** *comment l’app fonctionne globalement*, **`features`** *ce que voit chaque acteur*, **`shared`** *ce qui se répète partout*, **`layout`** *le cadre visuel des pages*.
+### Contenu de `core/models/`
+
+| Fichier | Domaine |
+|---------|---------|
+| `auth.models.ts` | Utilisateur, rôles, login, register |
+| `rdv.models.ts` | Rendez-vous, médecin, statuts |
+| `dossier-medical.models.ts` | Dossier patient, demandes d'accès |
+| `dossier-access.models.ts` | Autorisations médecin → dossier |
+| `consultation.models.ts` | Consultations |
+| `ordonnance.models.ts` | Ordonnances et prescriptions |
+| `messagerie.models.ts` | Conversations et messages |
+| `notification.models.ts` | Notifications |
+| `admin-users.models.ts` | Gestion utilisateurs (admin) |
+| `admin-dashboard.models.ts` | Stats dashboard admin |
+| `sexe.models.ts` | Enum sexe (MASCULIN, FEMININ, AUTRE) |
+
+### Contenu de `core/services/`
+
+| Service | Responsabilité |
+|---------|----------------|
+| `auth/` | Login, register, refresh, profil, logout |
+| `rendez-vous/` | CRUD rendez-vous |
+| `creneau/` | Créneaux médecin |
+| `dossier-medical/` | Dossier, autorisations, historique |
+| `consultation/` | Consultations |
+| `ordonnance/` | Ordonnances et PDF |
+| `message/` | Messagerie REST |
+| `notification/` | Centre de notifications |
+| `websocket/` | Connexion temps réel |
+| `account/` | Paramètres compte, suppression |
 
 ---
 
 ## Conventions de développement
 
-Ces règles définissent notre façon de travailler sur ce frontend. Le détail complet est dans [`AGENTS.md`](./AGENTS.md).
+- Composants **standalone** (Angular 21)
+- État local : **signals** (`signal`, `computed`)
+- `input()` / `output()` plutôt que `@Input` / `@Output`
+- `ChangeDetectionStrategy.OnPush`
+- Control flow natif : `@if`, `@for`, `@switch`
+- Formulaires **réactifs** (Reactive Forms)
+- Injection via `inject()`
+- Formatage : **Prettier** (`.prettierrc`)
 
-### Angular
-
-- Composants **standalone** (défaut Angular 21 — ne pas ajouter `standalone: true` dans le décorateur).
-- État local : **signals** (`signal`, `computed`, `update` / `set` — pas `mutate`).
-- Entrées / sorties : `input()` et `output()` (pas les décorateurs `@Input` / `@Output`).
-- `changeDetection: ChangeDetectionStrategy.OnPush` sur les composants.
-- Templates : control flow natif (`@if`, `@for`, `@switch`), pas `*ngIf` / `*ngFor`.
-- Pas de `ngClass` / `ngStyle` : bindings `class` et `style`.
-- Formulaires **réactifs** (Reactive Forms).
-- Images statiques : `NgOptimizedImage` (sauf base64 inline).
-- Host bindings : propriété `host` du décorateur (pas `@HostBinding` / `@HostListener`).
-- Injection : `inject()` plutôt que constructeur.
-- Services singleton : `providedIn: 'root'`.
-
-### TypeScript
-
-- Mode **strict** activé.
-- Pas de `any` ; préférer `unknown` si le type est incertain.
-- Modèles dans `@data/models` partagés entre features.
-
-### Accessibilité
-
-- Conformité **WCAG AA** (contraste, focus, ARIA).
-- Vérifier les écrans avec les outils AXE / Lighthouse avant merge des écrans clés.
-
-### Formatage
-
-- **Prettier** : largeur 100, guillemets simples, parser Angular pour les `.html`.
-- **EditorConfig** : 2 espaces, UTF-8, fin de ligne cohérente.
-
-### Git / collaboration (recommandé)
-
-- Une branche par sujet : `feature/...`, `fix/...`, `chore/...`.
-- PR petite, revue par un pair ; pas de secrets dans le dépôt (`.env` local uniquement).
-- Aligner les modèles frontend sur les schémas Pydantic du backend avant d’implémenter les écrans.
-
----
-
-## Routage et espaces par rôle
-
-Le routage principal vit dans `app.routes.ts`. Chaque espace (`patient`, `medecin`, `admin`, `public`) expose un fichier `*.routes.ts` chargé en **lazy loading** :
-
-```typescript
-// Exemple cible dans app.routes.ts
-{
-  path: 'patient',
-  loadChildren: () => import('@features/patient/patient.routes').then((m) => m.PATIENT_ROUTES),
-  canActivate: [roleGuard],
-  data: { roles: ['PATIENT'] },
-}
-```
-
-Les **guards** dans `@core/guards` centralisent l’authentification et les rôles (Médecin, Patient, Administrateur), en cohérence avec le JWT émis par l’API.
+Détail des bonnes pratiques : [`AGENTS.md`](./AGENTS.md).
 
 ---
 
 ## Styles et identité visuelle
 
-- **Tailwind CSS v4** importé dans `src/styles.css` via `@import 'tailwindcss'`.
-- Thème **SmartCliniq** (`@theme` dans `styles.css`) :
-  - `--color-primary` : `#1a2536`
-  - `--color-secondary` : `#00a896`
-  - `--color-accent` : `#ff5a5f`
-  - Tokens surface, carte, bordures — utilisables via Tailwind (`bg-primary`, `text-muted`, etc.)
-- Polices : **Inter** et **Montserrat** (Google Fonts).
-
-Utiliser les classes utilitaires Tailwind et les variables de thème plutôt que du CSS ad hoc dans chaque composant, sauf cas très spécifique.
+- **Tailwind CSS v4** (`src/styles.css`)
+- Couleurs principales : `#1a2536` (primary), `#00a896` (secondary), `#ff5a5f` (accent)
+- Polices : **Inter** et **Montserrat**
 
 ---
 
-## Environnements et API backend
+## Démarrage complet (frontend + backend)
 
-Dossier prévu : `src/environments/` (à créer lors de la connexion à l’API).
+1. Démarrer l'infrastructure backend : voir le [README Backend](https://github.com/Agraaa0006/SmartCliniq-BackEnd)
+2. Lancer l'API : `uvicorn main:app --reload --port 8000`
+3. Lancer le frontend : `npm start` dans ce dossier
+4. Ouvrir http://localhost:4200
 
-| Fichier | Usage |
-|---------|--------|
-| `environment.ts` | Développement (`apiUrl: 'http://localhost:8000'`) |
-| `environment.prod.ts` | Production (URL déployée) |
-
-Ne versionner **aucune** clé secrète. Seules les URLs publiques et flags de debug appartiennent au frontend.
-
-CORS : configurer `CORS_ORIGINS` côté backend pour inclure `http://localhost:4200`.
-
----
-
-## Tests
-
-```bash
-npm test
-```
-
-- Framework : **Vitest** (`tsconfig.spec.json`, types `vitest/globals`).
-- Fichiers : `*.spec.ts` à côté du code testé (ex. `app.spec.ts`).
-- Privilégier les tests des services, guards et logique pure ; tests de composants pour les flux critiques (auth, prise de RDV).
-
----
-
-## Outils éditeur (VS Code)
-
-Extensions recommandées (`.vscode/extensions.json`) :
-
-- [Angular Language Service](https://marketplace.visualstudio.com/items?itemName=Angular.ng-template)
-
-Configurations de lancement (`.vscode/launch.json`) :
-
-| Configuration | Action |
-|---------------|--------|
-| **ng serve** | Démarre `npm start` puis ouvre Chrome sur `http://localhost:4200/` |
-| **ng test** | Démarre les tests puis ouvre le runner |
-
----
-
-## Génération de code (Angular CLI)
-
-Toujours générer dans le bon dossier pour respecter l’architecture :
-
-```bash
-# Composant partagé
-npm run ng -- g c shared/components/spinner --change-detection OnPush
-
-# Page feature patient
-npm run ng -- g c features/patient/pages/book-appointment --change-detection OnPush
-
-# Service core
-npm run ng -- g s core/auth/auth --skip-tests false
-
-# Guard
-npm run ng -- g guard core/guards/role
-```
-
-Après génération : ajuster les imports vers les alias `@core`, `@shared`, etc., et déplacer le fichier si le CLI l’a créé au mauvais endroit.
-
----
-
-## Fichiers de référence
-
-| Document | Contenu |
-|----------|---------|
-| [README racine](../README.md) | Contexte métier, acteurs, règles de gestion, architecture globale |
-| [README Backend](../SmartCliniq-Backend/README.md) | Docker, API, variables d’environnement |
-| [`AGENTS.md`](./AGENTS.md) | Bonnes pratiques Angular / TypeScript / a11y pour le projet |
+Pour les e-mails en développement (vérification, reset mot de passe) : interface Mailpit sur http://localhost:8025.
 
 ---
 
 ## Contexte académique
 
-Projet **WE4B-SI40** — digitalisation d’un centre de santé (**SmartCliniq**).
+Projet **WE4B-SI40** — UTBM - digitalisation d'un centre de santé (**SmartCliniq+**).
+
+### Contributeurs
+
+| Nom | Profil GitHub |
+|-----|---------------|
+| Marcel Fassou HABA | [Marcel-Fassou-28](https://github.com/Marcel-Fassou-28) |
+| Maëla MENDJE TCHEMTCHOUA | [maela-lab](https://github.com/maela-lab) |
+| Mawunyo ETOH | [Agraaa0006](https://github.com/Agraaa0006) |
+| Robert BABAKA | [ro77-b](https://github.com/ro77-b) |

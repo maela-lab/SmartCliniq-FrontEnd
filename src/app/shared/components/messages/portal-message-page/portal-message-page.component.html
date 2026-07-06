@@ -1,4 +1,4 @@
-<section class="flex h-full min-h-0 gap-3 md:gap-4 lg:gap-5 xl:grid xl:grid-cols-[18rem_minmax(0,1fr)_24rem] xl:gap-5 2xl:grid-cols-[20rem_minmax(0,1fr)_26rem]">
+<section class="relative flex h-full min-h-0 gap-3 md:gap-4 lg:gap-5 xl:grid xl:grid-cols-[18rem_minmax(0,1fr)_24rem] xl:gap-5 2xl:grid-cols-[20rem_minmax(0,1fr)_26rem]">
   <aside
     class="flex h-full min-h-0 w-full shrink-0 flex-col overflow-hidden rounded-2xl border border-[#e8eef5] bg-white shadow-[0_4px_20px_rgba(13,51,88,0.05)] md:w-56 lg:w-64 xl:w-auto"
     [class.max-md:hidden]="mobilePanel() === 'thread'"
@@ -9,23 +9,51 @@
         type="button"
         class="grid h-8 w-8 place-items-center rounded-full bg-[#2a8df6] text-white transition hover:bg-[#1570d8]"
         aria-label="Nouvelle discussion"
+        (click)="openNewConversationPicker()"
       >
         <fa-icon [icon]="icons.plus" class="text-sm" />
       </button>
     </header>
 
+    <div class="shrink-0 space-y-2 px-3 pb-2">
+      <label class="sr-only" for="inbox-search">Rechercher une conversation</label>
+      <input
+        id="inbox-search"
+        type="search"
+        class="w-full rounded-xl border border-[#e8eef5] bg-[#f7fbff] px-3 py-2 text-sm text-[#0d3358] outline-none transition placeholder:text-[#8aa3b8] focus:border-[#2a8df6]"
+        placeholder="Rechercher..."
+        [ngModel]="inboxSearch()"
+        (ngModelChange)="inboxSearch.set($event)"
+      />
+      @if (isPatientPortal()) {
+        <a
+          routerLink="/portail/patient/messages/contacter-medecin"
+          class="flex w-full items-center justify-center gap-2 rounded-xl border border-[#cfe3f7] bg-[#f0f7ff] px-3 py-2.5 text-sm font-semibold text-[#0d3358] transition hover:bg-[#e3f0ff]"
+        >
+          <fa-icon [icon]="icons.userDoctor" class="text-sm text-[#2a8df6]" />
+          Contacter un médecin
+        </a>
+      }
+    </div>
+
     <div class="scrollbar-hidden flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain px-2 pb-3">
       @if (isLoadingInbox()) {
         <p class="px-3 py-6 text-center text-sm text-[#8aa3b8]">Chargement des conversations…</p>
       } @else {
-        @for (contact of contacts(); track contact.id) {
+        @for (contact of filteredContacts(); track contact.id) {
           <app-one-message
             [contact]="contact"
             [selected]="selectedContactUserId() === contact.id"
             (contactSelect)="selectConversation($event)"
           />
         } @empty {
-          <p class="px-3 py-6 text-center text-sm text-[#8aa3b8]">Aucune conversation.</p>
+          <p class="px-3 py-6 text-center text-sm text-[#8aa3b8]">
+            @if (inboxSearch()) {
+              Aucun contact ne correspond à votre recherche.
+            } @else {
+              Aucune conversation.
+            }
+          </p>
         }
       }
     </div>
@@ -45,17 +73,29 @@
         >
           <fa-icon [icon]="icons.arrowLeft" class="text-sm" />
         </button>
-        <h2 class="min-w-0 flex-1 truncate text-base font-bold text-[#0d3358]">{{ contact.name }}</h2>
-        <button
-          type="button"
-          class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#8aa3b8] transition hover:bg-[#f7fbff] hover:text-[#2a8df6]"
-          aria-label="Plus d'options"
-        >
-          <fa-icon [icon]="icons.ellipsisVertical" class="text-sm" />
-        </button>
+        <div class="min-w-0 flex-1">
+          <h2 class="truncate text-base font-bold text-[#0d3358]">{{ contact.name }}</h2>
+          @if (contact.role) {
+            <p class="truncate text-xs text-[#8aa3b8]">{{ contact.role }}</p>
+          }
+        </div>
+        @if (contact.discussionId) {
+          <button
+            type="button"
+            class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#8aa3b8] transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+            aria-label="Supprimer la conversation"
+            [disabled]="isDeletingConversation()"
+            (click)="deleteConversation()"
+          >
+            <fa-icon [icon]="icons.trash" class="text-sm" />
+          </button>
+        }
       </header>
 
-      <div class="scrollbar-hidden flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain bg-[#f3f6fa] px-3 py-4 md:px-5 md:py-5">
+      <div
+        #threadContainer
+        class="scrollbar-hidden flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain bg-[#f3f6fa] px-3 py-4 md:px-5 md:py-5"
+      >
         @if (isLoadingThread()) {
           <p class="py-6 text-center text-sm text-[#8aa3b8]">Chargement du fil…</p>
         } @else {
@@ -63,6 +103,7 @@
             <app-thread-message-bubble
               [message]="message"
               [senderInitials]="selectedContactInitials()"
+              (messageUpdated)="onThreadMessageUpdated($event)"
             />
           } @empty {
             <p class="py-6 text-center text-sm text-[#8aa3b8]">Aucun message. Envoyez le premier.</p>
@@ -85,16 +126,75 @@
     class="hidden h-full min-h-0 shrink-0 flex-col overflow-hidden rounded-3xl border border-[#e8eef5] bg-white p-4 shadow-[0_4px_20px_rgba(13,51,88,0.05)] xl:flex xl:w-auto"
   >
     <header class="mb-4 flex shrink-0 items-center justify-between">
-      <p class="text-sm font-bold text-[#0d3358]">Details</p>
-      <button
-        type="button"
-        class="grid h-7 w-7 place-items-center rounded-full text-[#8aa3b8] transition hover:bg-[#f7fbff]"
-        aria-label="Agrandir le panneau"
-      >
-        <fa-icon [icon]="icons.chevronRight" class="text-xs" />
-      </button>
+      <p class="text-sm font-bold text-[#0d3358]">Détails</p>
     </header>
 
     <app-conversation-details-panel [contact]="selectedContact()" />
   </aside>
+
+  @if (newConversationOpen()) {
+    <div
+      class="fixed inset-0 z-50 flex items-end justify-center bg-[#0d3358]/40 p-4 sm:items-center"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="new-conversation-title"
+      (click)="closeNewConversationPicker()"
+    >
+      <div
+        class="flex max-h-[80vh] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-white shadow-xl"
+        (click)="$event.stopPropagation()"
+      >
+        <header class="flex items-center justify-between border-b border-[#e8eef5] px-4 py-3">
+          <h3 id="new-conversation-title" class="text-base font-bold text-[#0d3358]">
+            Nouvelle discussion
+          </h3>
+          <button
+            type="button"
+            class="grid h-8 w-8 place-items-center rounded-full text-[#8aa3b8] transition hover:bg-[#f7fbff]"
+            aria-label="Fermer"
+            (click)="closeNewConversationPicker()"
+          >
+            <fa-icon [icon]="icons.xmark" class="text-sm" />
+          </button>
+        </header>
+
+        <div class="shrink-0 px-4 py-3">
+          <input
+            type="search"
+            class="w-full rounded-xl border border-[#e8eef5] bg-[#f7fbff] px-3 py-2 text-sm text-[#0d3358] outline-none transition placeholder:text-[#8aa3b8] focus:border-[#2a8df6]"
+            placeholder="Rechercher un contact..."
+            [ngModel]="inboxSearch()"
+            (ngModelChange)="inboxSearch.set($event)"
+          />
+        </div>
+
+        <div class="scrollbar-hidden min-h-0 flex-1 overflow-y-auto px-2 pb-3">
+          @for (contact of newConversationContacts(); track contact.id) {
+            <button
+              type="button"
+              class="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-[#f7fbff]"
+              (click)="selectConversation(contact.id)"
+            >
+              <span
+                class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#7eb8ff] to-[#2a8df6] text-xs font-bold text-white"
+                aria-hidden="true"
+              >
+                {{ contact.name.slice(0, 2).toUpperCase() }}
+              </span>
+              <span class="min-w-0">
+                <span class="block truncate text-sm font-semibold text-[#0d3358]">{{ contact.name }}</span>
+                @if (contact.role) {
+                  <span class="block truncate text-xs text-[#8aa3b8]">{{ contact.role }}</span>
+                }
+              </span>
+            </button>
+          } @empty {
+            <p class="px-3 py-6 text-center text-sm text-[#8aa3b8]">
+              Tous vos contacts ont déjà une discussion en cours.
+            </p>
+          }
+        </div>
+      </div>
+    </div>
+  }
 </section>

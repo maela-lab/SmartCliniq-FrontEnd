@@ -1,0 +1,95 @@
+<div class="flex w-full flex-col gap-5 pb-4 sm:gap-6">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 items-start gap-3">
+      <a
+        routerLink="/portail/patient/rendez-vous"
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#e1ebf5] bg-white text-[#5b7388] shadow-sm transition hover:bg-[#f0f7ff] hover:text-[#0d3358]"
+      >
+        <fa-icon [icon]="icons.arrowLeft" class="text-sm" />
+      </a>
+      <div class="min-w-0">
+        <h1 class="text-lg font-bold text-[#0d3358] sm:text-2xl">Prendre rendez-vous</h1>
+        <p class="text-xs text-[#5b7388] sm:text-sm">Étape {{ currentStep() }} sur 3 - suivez le parcours guidé</p>
+      </div>
+    </div>
+    <span class="w-fit rounded-2xl bg-[#f0f7ff] px-4 py-2 text-xs font-bold text-[#0d3358]">
+      Réservation en ligne
+    </span>
+  </div>
+
+  <!-- Stepper -->
+  <nav class="grid grid-cols-3 gap-2 rounded-2xl bg-[#f8fafc] p-2 sm:gap-3">
+    @for (step of steps; track step.n) {
+      @if (step.n === 1) {
+        <a
+          routerLink="/portail/patient/rendez-vous/nouveau"
+          class="flex flex-col items-center gap-1 rounded-xl py-3 text-center transition sm:flex-row sm:justify-center sm:gap-2"
+          [class.bg-white]="currentStep() === 1"
+          [class.shadow-sm]="currentStep() === 1"
+          [class.text-[#0d3358]]="currentStep() >= 1"
+          [class.text-[#a0b4c6]]="currentStep() < 1"
+        >
+          <span
+            class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold"
+            [class.bg-[#0d3358]]="currentStep() >= 1"
+            [class.text-white]="currentStep() >= 1"
+            [class.bg-[#e1ebf5]]="currentStep() < 1"
+          >1</span>
+          <span class="text-[10px] font-bold sm:text-xs">{{ step.label }}</span>
+        </a>
+      } @else if (step.n === 2) {
+        @if (medecinId(); as id) {
+          <a
+            [routerLink]="['/portail/patient/rendez-vous/nouveau', id]"
+            class="flex flex-col items-center gap-1 rounded-xl py-3 text-center transition sm:flex-row sm:justify-center sm:gap-2"
+            [class.bg-white]="currentStep() === 2"
+            [class.shadow-sm]="currentStep() === 2"
+            [class.text-[#0d3358]]="currentStep() >= 2"
+            [class.text-[#a0b4c6]]="currentStep() < 2"
+          >
+            <span
+              class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold"
+              [class.bg-[#0d3358]]="currentStep() >= 2"
+              [class.text-white]="currentStep() >= 2"
+              [class.bg-[#e1ebf5]]="currentStep() < 2"
+            >2</span>
+            <span class="text-[10px] font-bold sm:text-xs">{{ step.label }}</span>
+          </a>
+        } @else {
+          <span class="flex flex-col items-center gap-1 rounded-xl py-3 text-center text-[#c5d9ec] sm:flex-row sm:justify-center sm:gap-2">
+            <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#e1ebf5] text-xs font-bold">2</span>
+            <span class="text-[10px] font-bold sm:text-xs">{{ step.label }}</span>
+          </span>
+        }
+      } @else {
+        @if (medecinId() && creneauId()) {
+          <a
+            [routerLink]="['/portail/patient/rendez-vous/nouveau', medecinId(), 'creneau', creneauId()]"
+            class="flex flex-col items-center gap-1 rounded-xl py-3 text-center transition sm:flex-row sm:justify-center sm:gap-2"
+            [class.bg-white]="currentStep() === 3"
+            [class.shadow-sm]="currentStep() === 3"
+            [class.text-[#0d3358]]="currentStep() >= 3"
+            [class.text-[#a0b4c6]]="currentStep() < 3"
+          >
+            <span
+              class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold"
+              [class.bg-[#0d3358]]="currentStep() >= 3"
+              [class.text-white]="currentStep() >= 3"
+              [class.bg-[#e1ebf5]]="currentStep() < 3"
+            >3</span>
+            <span class="text-[10px] font-bold sm:text-xs">{{ step.label }}</span>
+          </a>
+        } @else {
+          <span class="flex flex-col items-center gap-1 rounded-xl py-3 text-center text-[#c5d9ec] sm:flex-row sm:justify-center sm:gap-2">
+            <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#e1ebf5] text-xs font-bold">3</span>
+            <span class="text-[10px] font-bold sm:text-xs">{{ step.label }}</span>
+          </span>
+        }
+      }
+    }
+  </nav>
+
+  <div class="rounded-3xl border border-[#e1ebf5] bg-white p-5 shadow-sm sm:p-6">
+    <router-outlet />
+  </div>
+</div>

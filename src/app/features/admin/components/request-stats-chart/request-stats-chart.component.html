@@ -1,0 +1,59 @@
+<section class="rounded-3xl border border-[#e1ebf5] bg-white p-5 shadow-sm">
+  <div class="mb-4 flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h3 class="text-base font-semibold text-[#0d3358]">Évolution des requêtes</h3>
+      <p class="text-sm text-[#5b7388]">
+        {{ total() }} requête(s) {{ granularityLabel() }} - vue générale sur toute la période
+      </p>
+    </div>
+
+    <div
+      class="inline-flex rounded-xl border border-[#d7e4f2] bg-[#f8fbff] p-1"
+      role="group"
+      aria-label="Période d'affichage du graphique"
+    >
+      @for (option of granularityOptions; track option.value) {
+        <button
+          type="button"
+          class="rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:px-4 sm:text-sm"
+          [class.bg-[#0a4f8c]]="granularity() === option.value"
+          [class.text-white]="granularity() === option.value"
+          [class.shadow-sm]="granularity() === option.value"
+          [class.text-[#4f6980]]="granularity() !== option.value"
+          [class.hover:bg-[#eef7ff]]="granularity() !== option.value"
+          (click)="selectGranularity(option.value)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="flex h-[320px] items-center justify-center rounded-2xl border border-[#edf3f9] bg-gradient-to-b from-[#fbfdff] to-[#f4f9ff]">
+      <p class="text-sm text-[#5b7388]">Chargement du graphique...</p>
+    </div>
+  } @else if (!points().length) {
+    <div class="flex h-[320px] items-center justify-center rounded-2xl border border-[#edf3f9] bg-gradient-to-b from-[#fbfdff] to-[#f4f9ff]">
+      <p class="text-sm text-[#5b7388]">Aucune donnée disponible pour cette période.</p>
+    </div>
+  } @else {
+    <div class="rounded-2xl border border-[#edf3f9] bg-gradient-to-b from-[#fbfdff] to-[#f4f9ff] p-2 sm:p-4">
+      <apx-chart
+        [series]="chartSeries()"
+        [chart]="chartConfig()"
+        [colors]="chartColors()"
+        [stroke]="chartStroke()"
+        [markers]="chartMarkers()"
+        [plotOptions]="chartPlotOptions()"
+        [dataLabels]="chartDataLabels()"
+        [fill]="chartFill()"
+        [xaxis]="chartXAxis()"
+        [yaxis]="chartYAxis()"
+        [grid]="chartGrid()"
+        [legend]="chartLegend()"
+        [tooltip]="chartTooltip()"
+      />
+    </div>
+  }
+</section>

@@ -1,18 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 
 import { icons } from '@core/icons/fontawesome.icons';
 import { AuthService } from '@core/services/auth/auth.service';
+import { PatientNavItem } from '@shared/models/shared.models';
 
-interface PatientNavItem {
-  label: string;
-  icon: IconDefinition;
-  showOnMobile?: boolean;
-  route?: string;
-  exact?: boolean;
-}
 
 @Component({
   selector: 'app-patient-sidebar',
@@ -27,10 +20,12 @@ export class PatientSidebarComponent {
 
   protected readonly navItems: PatientNavItem[] = [
     { label: 'Accueil', route: '/portail/patient', icon: icons.grip, exact: true, showOnMobile: true },
-    { label: 'RDV', icon: icons.calendarDays, showOnMobile: true },
+    { label: 'RDV', icon: icons.calendarDays, route: '/portail/patient/rendez-vous', showOnMobile: true },
     { label: 'Messages', icon: icons.comment, route: '/portail/patient/messages', showOnMobile: true },
-    { label: 'Dossier', icon: icons.stethoscope, showOnMobile: true },
-    { label: 'Ressources', icon: icons.book, showOnMobile: true },
+    { label: 'Dossier', icon: icons.stethoscope, route: '/portail/patient/dossier', showOnMobile: true },
+    { label: 'Medecins', icon: icons.userDoctor, route: '/portail/patient/medecins', showOnMobile: true },
+    //{ label: 'Dossier', icon: icons.stethoscope, route: '/portail/patient/dossier', showOnMobile: true },
+    //{ label: 'Ressources', icon: icons.book, showOnMobile: true },
   ];
   protected readonly mobileNavItems: PatientNavItem[] = this.navItems
     .filter((item) => item.showOnMobile)

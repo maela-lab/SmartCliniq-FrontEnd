@@ -100,7 +100,7 @@
             </div>
 
             @if (role() === UserRole.Patient) {
-              <div class="md:col-span-2">
+              <div>
                 <label for="profile-birthday" class="mb-2 block text-sm font-semibold text-[#244766]">
                   Date de naissance
                 </label>
@@ -113,6 +113,17 @@
                   } @else {
                     Non renseignée
                   }
+                </p>
+              </div>
+              <div>
+                <label for="profile-sexe" class="mb-2 block text-sm font-semibold text-[#244766]">
+                  Sexe
+                </label>
+                <p
+                  id="profile-sexe"
+                  class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f3f6fa] px-4 py-3 text-sm text-[#5b7388] md:max-w-sm"
+                >
+                  {{ formatSexe(currentUser.sexe) }}
                 </p>
               </div>
             } @else if (role() === UserRole.Medecin) {
@@ -137,6 +148,17 @@
                   formControlName="numeroOrdre"
                   class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f7fbff] px-4 py-3 text-sm text-[#0d3358] outline-none transition focus:border-[#2a8df6]"
                 />
+              </div>
+              <div>
+                <label for="profile-sexe-medecin" class="mb-2 block text-sm font-semibold text-[#244766]">
+                  Sexe
+                </label>
+                <p
+                  id="profile-sexe-medecin"
+                  class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f3f6fa] px-4 py-3 text-sm text-[#5b7388]"
+                >
+                  {{ formatSexe(currentUser.sexe) }}
+                </p>
               </div>
             }
           </div>
@@ -195,87 +217,27 @@
           </div>
         </div>
       </article>
-      
+
       <article class="rounded-3xl border border-[#e8eef5] bg-white p-6 shadow-[0_4px_20px_rgba(13,51,88,0.05)]">
-        <h2 class="mb-6 flex items-center text-lg font-bold text-[#0d3358]">
-          <fa-icon [icon]="icons.lock" class="mr-3 text-[#0a4f8c]" />
-          Changer le mot de passe
-        </h2>
-
-        <form [formGroup]="passwordForm" (ngSubmit)="submitPasswordChange()">
-          <div class="grid grid-cols-1 gap-4">
-            <div>
-              <label for="current-password" class="mb-2 block text-sm font-semibold text-[#244766]">
-                Mot de passe actuel <span class="text-[#c33636]">*</span>
-              </label>
-              <input
-                id="current-password"
-                type="password"
-                formControlName="currentPassword"
-                autocomplete="current-password"
-                placeholder="Entrez votre mot de passe actuel"
-                class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f7fbff] px-4 py-3 text-sm text-[#0d3358] outline-none transition focus:border-[#2a8df6]"
-              />
-              @if (
-                passwordForm.controls.currentPassword.touched &&
-                passwordForm.controls.currentPassword.hasError('required')
-              ) {
-                <p class="mt-1.5 text-sm text-[#c33636]">Champ obligatoire.</p>
-              }
-            </div>
-
-            <div>
-              <label for="new-password" class="mb-2 block text-sm font-semibold text-[#244766]">
-                Nouveau mot de passe <span class="text-[#c33636]">*</span>
-              </label>
-              <input
-                id="new-password"
-                type="password"
-                formControlName="newPassword"
-                autocomplete="new-password"
-                placeholder="Minimum 8 caractères"
-                class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f7fbff] px-4 py-3 text-sm text-[#0d3358] outline-none transition focus:border-[#2a8df6]"
-              />
-              @if (
-                passwordForm.controls.newPassword.touched &&
-                passwordForm.controls.newPassword.hasError('minlength')
-              ) {
-                <p class="mt-1.5 text-sm text-[#c33636]">Minimum 8 caractères.</p>
-              }
-            </div>
-
-            <div>
-              <label for="confirm-password" class="mb-2 block text-sm font-semibold text-[#244766]">
-                Confirmer le nouveau mot de passe <span class="text-[#c33636]">*</span>
-              </label>
-              <input
-                id="confirm-password"
-                type="password"
-                formControlName="confirmPassword"
-                autocomplete="new-password"
-                placeholder="Confirmez le nouveau mot de passe"
-                class="w-full rounded-2xl border-2 border-[#e8eef5] bg-[#f7fbff] px-4 py-3 text-sm text-[#0d3358] outline-none transition focus:border-[#2a8df6]"
-              />
-              @if (passwordForm.controls.confirmPassword.touched && passwordForm.hasError('passwordMismatch')) {
-                <p class="mt-1.5 text-sm text-[#c33636]">Les mots de passe ne correspondent pas.</p>
-              }
-            </div>
-          </div>
-
-          <div class="mt-6">
-            <button
-              type="submit"
-              class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#2a8df6] px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#1570d8] disabled:cursor-not-allowed disabled:opacity-50"
-              [disabled]="isSavingPassword()"
-            >
-              <fa-icon [icon]="icons.lock" class="text-sm" />
-              Changer le mot de passe
-            </button>
-          </div>
-        </form>
+        <h3 class="mb-3 flex items-center text-lg font-bold text-[#0d3358]">
+          <fa-icon [icon]="icons.gear" class="mr-2 text-[#0a4f8c]" />
+          Paramètres du compte
+        </h3>
+        <p class="mb-4 text-sm text-[#5b7388]">
+          @if (role() === UserRole.Patient) {
+            Mot de passe, double authentification, notifications et suppression du compte.
+          } @else {
+            Mot de passe, notifications et sécurité du compte.
+          }
+        </p>
+        <a
+          [routerLink]="settingsRoute()"
+          class="inline-flex items-center gap-2 rounded-2xl bg-[#eef7ff] px-5 py-3 text-sm font-semibold text-[#0a4f8c] transition hover:bg-[#dceeff]"
+        >
+          <fa-icon [icon]="icons.gear" class="text-sm" />
+          Ouvrir les paramètres
+        </a>
       </article>
-
-      
     </aside>
   </div>
 } @else {

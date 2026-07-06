@@ -1,0 +1,368 @@
+<div class="flex h-full flex-col gap-6">
+  <ng-template #dossierActions let-rdv="rdv">
+    @if (hasDossierAccess(rdv)) {
+      <a
+        [routerLink]="dossierLink(rdv)"
+        [queryParams]="dossierQueryParams(rdv)"
+        class="flex items-center gap-1 rounded-xl border border-[#dce7f3] bg-[#f8fafc] px-3.5 py-2 text-xs font-bold text-[#0d3358] transition hover:bg-[#eef7ff]"
+      >
+        <fa-icon [icon]="icons.fileMedical" />
+        Dossier
+        @if (getPatientAuthorization(rdv); as auth) {
+          <span class="font-normal text-[#5b7388]">· {{ accessLabels[auth.type_acces] }}</span>
+        }
+      </a>
+      @if (hasReadOnlyAccess(rdv)) {
+        @if (hasPendingWriteRequest(rdv)) {
+          <span class="rounded-xl bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-700">
+            Écriture demandée
+          </span>
+        } @else {
+          <button
+            type="button"
+            [disabled]="isRequestingAccessPatientId() === rdv.patient_id"
+            (click)="requestDossierAccess(rdv, 'lecture_ecriture')"
+            class="flex items-center gap-1 rounded-xl border border-[#dce7f3] px-3 py-2 text-xs font-bold text-[#0d3358] transition hover:bg-[#f8fafc] disabled:opacity-50"
+          >
+            <fa-icon [icon]="icons.pencil" />
+            Demander l'écriture
+          </button>
+        }
+      }
+    } @else if (hasPendingAccessRequest(rdv)) {
+      <span class="rounded-xl bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-700">
+        Accès demandé
+      </span>
+    } @else {
+      <button
+        type="button"
+        [disabled]="isRequestingAccessPatientId() === rdv.patient_id"
+        (click)="requestDossierAccess(rdv, 'lecture')"
+        class="flex items-center gap-1 rounded-xl border border-[#dce7f3] px-3 py-2 text-xs font-bold text-[#0d3358] transition hover:bg-[#f8fafc] disabled:opacity-50"
+      >
+        <fa-icon [icon]="icons.lock" />
+        Demander la lecture
+      </button>
+      <button
+        type="button"
+        [disabled]="isRequestingAccessPatientId() === rdv.patient_id"
+        (click)="requestDossierAccess(rdv, 'lecture_ecriture')"
+        class="flex items-center gap-1 rounded-xl border border-[#dce7f3] px-3 py-2 text-xs font-bold text-[#0d3358] transition hover:bg-[#f8fafc] disabled:opacity-50"
+      >
+        <fa-icon [icon]="icons.pencil" />
+        Demander l'écriture
+      </button>
+    }
+  </ng-template>
+
+  <!-- En-tête -->
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-[#0d3358] tracking-tight">Mon agenda</h1>
+      <p class="mt-1 text-sm text-[#5b7388]">
+        {{ confirmedRdvs().length }} consultation(s) confirmée(s) ·
+        {{ pendingRequests().length }} demande(s) en attente
+      </p>
+    </div>
+    <a
+      routerLink="/portail/medecin/disponibilites"
+      class="flex items-center gap-2 rounded-2xl border border-[#e1ebf5] bg-white px-4 py-2.5 text-sm font-semibold text-[#0d3358] shadow-sm transition hover:border-[#b3cfe8] hover:shadow-md"
+    >
+      <fa-icon [icon]="icons.clock" class="text-xs" />
+      Gérer mes créneaux
+    </a>
+  </div>
+
+  <!-- Statistiques -->
+  <div class="grid grid-cols-2 gap-4 sm:grid-cols-5">
+    <button type="button" (click)="quickFilter('pending')" class="rounded-3xl border border-[#e1ebf5] bg-white p-5 text-left shadow-sm transition hover:border-[#b3cfe8] hover:shadow-md">
+      <p class="text-xs font-semibold uppercase tracking-wider text-[#5b7388]">En attente</p>
+      <p class="mt-2 text-3xl font-black text-[#f59e0b]">{{ countByStatus('pending') }}</p>
+    </button>
+    <button type="button" (click)="quickFilter('confirmed')" class="rounded-3xl border border-[#e1ebf5] bg-white p-5 text-left shadow-sm transition hover:border-[#b3cfe8] hover:shadow-md">
+      <p class="text-xs font-semibold uppercase tracking-wider text-[#5b7388]">Confirmés</p>
+      <p class="mt-2 text-3xl font-black text-[#10b981]">{{ countByStatus('confirmed') }}</p>
+    </button>
+    <button type="button" (click)="quickFilter('completed')" class="rounded-3xl border border-[#e1ebf5] bg-white p-5 text-left shadow-sm transition hover:border-[#b3cfe8] hover:shadow-md">
+      <p class="text-xs font-semibold uppercase tracking-wider text-[#5b7388]">Terminés</p>
+      <p class="mt-2 text-3xl font-black text-[#3b82f6]">{{ countByStatus('completed') }}</p>
+    </button>
+    <button type="button" (click)="quickFilter('refused')" class="rounded-3xl border border-[#e1ebf5] bg-white p-5 text-left shadow-sm transition hover:border-[#b3cfe8] hover:shadow-md">
+      <p class="text-xs font-semibold uppercase tracking-wider text-[#5b7388]">Refusés</p>
+      <p class="mt-2 text-3xl font-black text-[#ef4444]">{{ countByStatus('refused') }}</p>
+    </button>
+    <button type="button" (click)="quickFilter('cancelled')" class="rounded-3xl border border-[#e1ebf5] bg-white p-5 text-left shadow-sm transition hover:border-[#b3cfe8] hover:shadow-md">
+      <p class="text-xs font-semibold uppercase tracking-wider text-[#5b7388]">Annulés</p>
+      <p class="mt-2 text-3xl font-black text-[#6b7280]">{{ countByStatus('cancelled') }}</p>
+    </button>
+  </div>
+
+  <!-- Onglets + recherche -->
+  <div class="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#e1ebf5] bg-white p-4 shadow-sm">
+    <div class="flex flex-wrap rounded-xl bg-[#f1f5f9] p-1">
+      <button
+        (click)="setTab('agenda')"
+        [class.bg-white]="activeTab() === 'agenda'"
+        [class.shadow-sm]="activeTab() === 'agenda'"
+        [class.text-[#0d3358]]="activeTab() === 'agenda'"
+        [class.text-[#5b7388]]="activeTab() !== 'agenda'"
+        class="flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition"
+      >
+        <fa-icon [icon]="icons.calendarDays" />
+        Agenda
+      </button>
+      <button
+        (click)="setTab('requests')"
+        [class.bg-white]="activeTab() === 'requests'"
+        [class.shadow-sm]="activeTab() === 'requests'"
+        [class.text-[#0d3358]]="activeTab() === 'requests'"
+        [class.text-[#5b7388]]="activeTab() !== 'requests'"
+        class="relative flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition"
+      >
+        <fa-icon [icon]="icons.bell" />
+        Demandes
+        @if (pendingRequests().length > 0) {
+          <span class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
+            {{ pendingRequests().length }}
+          </span>
+        }
+      </button>
+      <button
+        (click)="setTab('history')"
+        [class.bg-white]="activeTab() === 'history'"
+        [class.shadow-sm]="activeTab() === 'history'"
+        [class.text-[#0d3358]]="activeTab() === 'history'"
+        [class.text-[#5b7388]]="activeTab() !== 'history'"
+        class="flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition"
+      >
+        <fa-icon [icon]="icons.calendarCheck" />
+        Historique
+      </button>
+    </div>
+
+    <div class="relative min-w-[200px] flex-1 max-w-[360px]">
+      <fa-icon
+        [icon]="icons.magnifyingGlass"
+        class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-[#5b7388]"
+      />
+      <input
+        type="search"
+        placeholder="Rechercher un patient ou un motif..."
+        (input)="onSearchChange($event)"
+        class="w-full rounded-2xl border border-[#e1ebf5] bg-[#f8fafc] py-2.5 pl-10 pr-4 text-sm text-[#0d3358] placeholder:text-[#a0b4c6] focus:border-[#0d3358] focus:bg-white focus:outline-none transition-all"
+      />
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="flex items-center gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+      <fa-icon [icon]="icons.circleExclamation" />
+      {{ error() }}
+    </div>
+  }
+  @if (successMessage()) {
+    <div class="flex items-center gap-2.5 rounded-2xl border border-green-200 bg-green-50 p-4 text-sm text-green-700">
+      <fa-icon [icon]="icons.circleCheck" />
+      {{ successMessage() }}
+    </div>
+  }
+
+  @if (isLoading()) {
+    <div class="flex flex-col gap-4">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="animate-pulse rounded-3xl border border-[#e1ebf5] bg-white p-6">
+          <div class="mb-3 h-4 w-1/3 rounded bg-[#e1ebf5]"></div>
+          <div class="h-3 w-1/2 rounded bg-[#e1ebf5]"></div>
+        </div>
+      }
+    </div>
+  } @else {
+    <!-- AGENDA : RDV confirmés groupés par date -->
+    @if (activeTab() === 'agenda') {
+      @if (groupedConfirmedRdvs().length === 0) {
+        <div class="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#c5d9ec] bg-white py-16 text-center">
+          <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#f0f7ff]">
+            <fa-icon [icon]="icons.calendarDays" class="text-2xl text-[#0d3358]" />
+          </div>
+          <h2 class="text-lg font-bold text-[#0d3358]">Aucune consultation programmée</h2>
+          <p class="mt-1 max-w-sm px-4 text-sm text-[#5b7388]">
+            Vos rendez-vous confirmés apparaîtront ici. Consultez l'onglet Demandes pour traiter les nouvelles requêtes.
+          </p>
+        </div>
+      } @else {
+        <div class="space-y-6">
+          @for (group of groupedConfirmedRdvs(); track group.date) {
+            <div class="space-y-3">
+              <h3 class="pl-1 pt-2 text-xs font-bold uppercase tracking-wider text-[#0d3358]">
+                {{ formatDate(group.date) }}
+              </h3>
+              <div class="grid gap-4 sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
+                @for (rdv of group.items; track rdv.id) {
+                  <article class="group relative overflow-hidden rounded-3xl border border-[#e1ebf5] bg-white p-6 shadow-sm transition duration-300 hover:border-[#b3cfe8] hover:shadow-md">
+                    <div class="absolute left-0 top-0 h-full w-1.5 bg-[#10b981]"></div>
+                    <div class="flex h-full flex-col justify-between gap-4 pl-2">
+                      <div class="space-y-1">
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#10b981]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#10b981]">
+                          {{ formatTime(rdv.creneau?.heure_debut ?? '') }} - {{ formatTime(rdv.creneau?.heure_fin ?? '') }}
+                        </span>
+                        <h4 class="pt-2 text-base font-bold text-[#0d3358]">
+                          {{ rdv.patient?.prenom }} {{ rdv.patient?.nom }}
+                        </h4>
+                        <p class="text-xs font-medium text-[#5b7388]">{{ rdv.patient?.email }}</p>
+                        <p class="mt-2 text-xs font-semibold text-[#0d3358]">
+                          Motif : <span class="font-medium text-[#5b7388]">{{ rdv.motif }}</span>
+                        </p>
+                      </div>
+                      <div class="flex flex-wrap items-center justify-end gap-2 border-t border-[#f1f5f9] pt-3">
+                        <ng-container
+                          [ngTemplateOutlet]="dossierActions"
+                          [ngTemplateOutletContext]="{ rdv: rdv }"
+                        />
+                        <button
+                          [disabled]="isActionPending() === rdv.id"
+                          (click)="completeRdv(rdv)"
+                          class="rounded-xl bg-[#0d3358] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#1a4a7a] disabled:opacity-50"
+                        >
+                          Terminer
+                        </button>
+                        <button
+                          [disabled]="isActionPending() === rdv.id"
+                          (click)="cancelRdv(rdv)"
+                          class="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-bold text-red-600 transition hover:bg-red-100 disabled:opacity-50"
+                        >
+                          Annuler
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+
+    <!-- DEMANDES EN ATTENTE -->
+    @if (activeTab() === 'requests') {
+      @if (pendingRequests().length === 0) {
+        <div class="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#c5d9ec] bg-white py-16 text-center">
+          <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#f0f7ff]">
+            <fa-icon [icon]="icons.bell" class="text-2xl text-[#0d3358]" />
+          </div>
+          <h2 class="text-lg font-bold text-[#0d3358]">Aucune demande en attente</h2>
+          <p class="mt-1 max-w-sm px-4 text-sm text-[#5b7388]">
+            Toutes les demandes de rendez-vous ont été traitées.
+          </p>
+        </div>
+      } @else {
+        <div class="grid gap-4 sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
+          @for (rdv of pendingRequests(); track rdv.id) {
+            <article class="group relative overflow-hidden rounded-3xl border border-[#e1ebf5] bg-white p-6 shadow-sm transition hover:border-[#b3cfe8] hover:shadow-md">
+              <div class="absolute left-0 top-0 h-full w-1.5 bg-[#f59e0b]"></div>
+              <div class="flex h-full flex-col justify-between gap-4 pl-2">
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-[#f59e0b]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#f59e0b]">
+                      Demande
+                    </span>
+                    <span class="text-xs font-semibold text-[#5b7388]">
+                      {{ rdv.creneau ? formatDate(rdv.creneau.date_creneau) : '' }} à
+                      {{ rdv.creneau ? formatTime(rdv.creneau.heure_debut) : '' }}
+                    </span>
+                  </div>
+                  <h4 class="pt-2 text-base font-bold text-[#0d3358]">
+                    {{ rdv.patient?.prenom }} {{ rdv.patient?.nom }}
+                  </h4>
+                  <p class="text-xs font-medium text-[#5b7388]">{{ rdv.patient?.email }}</p>
+                  <p class="mt-2 text-xs font-semibold text-[#0d3358]">
+                    Motif : <span class="font-medium text-[#5b7388]">{{ rdv.motif }}</span>
+                  </p>
+                </div>
+                <div class="flex items-center justify-end gap-2 border-t border-[#f1f5f9] pt-3">
+                  <button
+                    [disabled]="isActionPending() === rdv.id"
+                    (click)="acceptRdv(rdv)"
+                    class="flex items-center gap-1 rounded-xl bg-[#10b981] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#059669] disabled:opacity-50"
+                  >
+                    <fa-icon [icon]="icons.check" />
+                    Accepter
+                  </button>
+                  <button
+                    [disabled]="isActionPending() === rdv.id"
+                    (click)="refuseRdv(rdv)"
+                    class="flex items-center gap-1 rounded-xl bg-red-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-red-700 disabled:opacity-50"
+                  >
+                    <fa-icon [icon]="icons.xmark" />
+                    Refuser
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    }
+
+    <!-- HISTORIQUE / TOUS LES RDV -->
+    @if (activeTab() === 'history') {
+      <div class="flex flex-wrap gap-2">
+        @for (tab of filterTabs; track tab.value) {
+          <button
+            (click)="setFilter(tab.value)"
+            [class.bg-[#0d3358]]="statusFilter() === tab.value"
+            [class.text-white]="statusFilter() === tab.value"
+            [class.text-[#5b7388]]="statusFilter() !== tab.value"
+            class="rounded-xl border border-[#e1ebf5] px-3 py-1.5 text-xs font-semibold transition hover:bg-[#f8fafc]"
+          >
+            {{ tab.label }}
+          </button>
+        }
+      </div>
+
+      @if (filteredRdvs().length === 0) {
+        <div class="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#c5d9ec] bg-white py-16 text-center">
+          <fa-icon [icon]="icons.calendarCheck" class="mb-4 text-3xl text-[#c5d9ec]" />
+          <h2 class="text-lg font-bold text-[#0d3358]">Aucun rendez-vous trouvé</h2>
+          <p class="mt-1 text-sm text-[#5b7388]">Modifiez vos filtres ou votre recherche.</p>
+        </div>
+      } @else {
+        <div class="grid gap-4 sm:grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
+          @for (rdv of filteredRdvs(); track rdv.id) {
+            <article class="relative overflow-hidden rounded-3xl border border-[#e1ebf5] bg-white p-5 shadow-sm">
+              <div
+                class="absolute left-0 top-0 h-full w-1.5"
+                [style.background-color]="getStatusColor(rdv.status)"
+              ></div>
+              <div class="space-y-2 pl-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span
+                    class="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+                    [style.background-color]="getStatusColor(rdv.status) + '18'"
+                    [style.color]="getStatusColor(rdv.status)"
+                  >
+                    {{ getStatusLabel(rdv.status) }}
+                  </span>
+                  @if (rdv.creneau) {
+                    <span class="text-xs font-semibold text-[#5b7388]">
+                      {{ formatDate(rdv.creneau.date_creneau) }}
+                    </span>
+                  }
+                </div>
+                <h4 class="font-bold text-[#0d3358]">
+                  {{ rdv.patient?.prenom }} {{ rdv.patient?.nom }}
+                </h4>
+                @if (rdv.creneau) {
+                  <p class="text-xs text-[#5b7388]">
+                    {{ formatTime(rdv.creneau.heure_debut) }} - {{ formatTime(rdv.creneau.heure_fin) }}
+                  </p>
+                }
+                <p class="text-xs text-[#5b7388]">{{ rdv.motif }}</p>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    }
+  }
+</div>

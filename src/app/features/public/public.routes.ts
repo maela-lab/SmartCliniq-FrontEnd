@@ -19,6 +19,29 @@ export const publicRoutes: Routes = [
     title: 'SmartCliniq+ | Connexion',
   },
   {
+    path: 'auth/inscription',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./pages/public-register/public-register.page').then((m) => m.PublicRegisterPage),
+    title: 'SmartCliniq+ | Inscription patient',
+  },
+  {
+    path: 'auth/verify-email',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./pages/verify-email/verify-email.page').then((m) => m.VerifyEmailPage),
+    title: 'SmartCliniq+ | Confirmation e-mail',
+  },
+  {
+    path: 'auth/verification-email',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./pages/verification-email/verification-email.page').then(
+        (m) => m.VerificationEmailPage,
+      ),
+    title: 'SmartCliniq+ | Vérification e-mail',
+  },
+  {
     path: 'auth/portail/administration',
     canActivate: [guestGuard],
     loadComponent: () =>
@@ -31,13 +54,6 @@ export const publicRoutes: Routes = [
     loadComponent: () =>
       import('./pages/medecin-login/medecin-login.page').then((m) => m.MedecinLoginPage),
     title: 'SmartCliniq+ | Portail Médecin',
-  },
-  {
-    path: 'auth/inscription',
-    canActivate: [guestGuard],
-    loadComponent: () =>
-      import('./pages/register/register.page').then((m) => m.RegisterPage),
-    title: 'SmartCliniq+ | Inscription',
   },
   {
     path: 'auth/mot-de-passe-oublie',

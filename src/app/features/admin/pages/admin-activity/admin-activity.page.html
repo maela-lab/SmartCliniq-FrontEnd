@@ -1,0 +1,84 @@
+<section class="mx-auto flex w-full max-w-7xl flex-col gap-6">
+  <header
+    class="relative overflow-hidden rounded-3xl border border-[#dbe7f3] bg-gradient-to-br from-[#f6fbff] via-white to-[#eef7ff] p-6 shadow-sm"
+  >
+    <div
+      class="pointer-events-none absolute -top-10 -right-8 h-40 w-40 rounded-full bg-[#dceeff]/70 blur-2xl"
+    ></div>
+    <div class="relative z-10 flex flex-wrap items-start justify-between gap-4">
+      <div class="max-w-2xl">
+        <p class="mb-2 inline-flex rounded-full bg-[#eaf4ff] px-3 py-1 text-xs font-semibold text-[#0a4f8c]">
+          Administration • Observabilité
+        </p>
+        <h2 class="text-2xl font-bold tracking-tight text-[#0d3358]">Activité & journaux système</h2>
+        <p class="mt-2 text-sm text-[#5b7388]">
+          Visualisez les requêtes, les traces et les utilisateurs à l'origine de chaque action.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="rounded-xl bg-[#0a4f8c] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#083b68]"
+        (click)="refresh()"
+      >
+        Actualiser
+      </button>
+    </div>
+  </header>
+
+  <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <article class="rounded-2xl border border-[#e2edf8] bg-white p-4 shadow-sm">
+      <p class="text-xs font-medium uppercase tracking-wide text-[#6f879a]">Requêtes affichées</p>
+      <p class="mt-2 text-2xl font-bold text-[#0d3358]">{{ logs().length }}</p>
+      <p class="mt-1 text-xs text-[#5b7388]">sur {{ logsTotal() }} au total</p>
+    </article>
+    <article class="rounded-2xl border border-[#e2edf8] bg-white p-4 shadow-sm">
+      <p class="text-xs font-medium uppercase tracking-wide text-[#6f879a]">Taux de succès</p>
+      <p class="mt-2 text-2xl font-bold text-[#12774f]">{{ successRate() }}%</p>
+      <p class="mt-1 text-xs text-[#5b7388]">statuts HTTP &lt; 400</p>
+    </article>
+    <article class="rounded-2xl border border-[#e2edf8] bg-white p-4 shadow-sm">
+      <p class="text-xs font-medium uppercase tracking-wide text-[#6f879a]">Erreurs détectées</p>
+      <p class="mt-2 text-2xl font-bold text-[#c0392b]">{{ totalErrors() }}</p>
+      <p class="mt-1 text-xs text-[#5b7388]">statuts HTTP &gt;= 400</p>
+    </article>
+    <article class="rounded-2xl border border-[#e2edf8] bg-white p-4 shadow-sm">
+      <p class="text-xs font-medium uppercase tracking-wide text-[#6f879a]">Latence moyenne</p>
+      <p class="mt-2 text-2xl font-bold text-[#0d3358]">{{ averageDurationMs() | number: '1.0-1' }} ms</p>
+      <p class="mt-1 text-xs text-[#5b7388]">temps de réponse moyen</p>
+    </article>
+  </section>
+
+  <section class="rounded-2xl border border-[#e2edf8] bg-white p-4 shadow-sm">
+    <label class="mb-1 block text-sm font-medium text-[#4f6980]" for="search-input">Recherche</label>
+    <input
+      id="search-input"
+      type="search"
+      class="w-full rounded-xl border border-[#d7e4f2] bg-[#fbfdff] px-4 py-2 text-sm text-[#0d3358] outline-none focus:border-[#0a4f8c]"
+      placeholder="URL, description, e-mail..."
+      [ngModel]="searchQuery()"
+      (ngModelChange)="onSearchInput($event)"
+      name="search"
+    />
+  </section>
+
+  <app-request-stats-chart
+    [points]="statsPoints()"
+    [total]="statsTotal()"
+    [loading]="loadingStats()"
+    [granularity]="granularity()"
+    (granularityChange)="onGranularityChange($event)"
+  />
+
+  <app-logs-table
+    [logs]="logs()"
+    [total]="logsTotal()"
+    [loading]="loadingLogs()"
+    [pageIndex]="pageIndex()"
+    [pageSize]="pageSize()"
+    [pageSizeOptions]="pageSizeOptions"
+    (pageSizeChange)="onPageSizeChange($event)"
+    (previousPage)="goToPreviousPage()"
+    (nextPage)="goToNextPage()"
+  />
+</section>

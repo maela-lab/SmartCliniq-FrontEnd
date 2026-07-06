@@ -12,13 +12,41 @@ export const adminRoutes: Routes = [
       import('./layout/admin-shell/admin-shell.component').then((m) => m.AdminShellComponent),
     children: [
       {
+        path: 'purge-journaux',
+        loadComponent: () =>
+          import('./pages/admin-log-retention/admin-log-retention.page').then(
+            (m) => m.AdminLogRetentionPage,
+          ),
+        title: 'SmartCliniq+ | Purge des journaux',
+        data: {
+          pageTitle: 'Purge des journaux',
+        },
+      },
+      {
         path: '',
         loadComponent: () =>
           import('./pages/admin-dashboard/admin-dashboard.page').then((m) => m.AdminDashboardPage),
-        title: 'SmartCliniq+ | Administration',
+        title: 'SmartCliniq+ | Tableau de bord',
         data: {
-          pageTitle: 'Administration',
-          searchPlaceholder: 'Rechercher un utilisateur, une activité...',
+          pageTitle: 'Tableau de bord',
+        },
+      },
+      {
+        path: 'utilisateurs',
+        loadComponent: () =>
+          import('./pages/admin-users/admin-users.page').then((m) => m.AdminUsersPage),
+        title: 'SmartCliniq+ | Utilisateurs',
+        data: {
+          pageTitle: 'Gestion des utilisateurs',
+        },
+      },
+      {
+        path: 'activite',
+        loadComponent: () =>
+          import('./pages/admin-activity/admin-activity.page').then((m) => m.AdminActivityPage),
+        title: 'SmartCliniq+ | Activité',
+        data: {
+          pageTitle: 'Activité & journaux',
         },
       },
       {
@@ -28,7 +56,26 @@ export const adminRoutes: Routes = [
         title: 'SmartCliniq+ | Mon profil',
         data: {
           pageTitle: 'Mon profil',
-          searchPlaceholder: 'Rechercher dans mon profil...',
+        },
+      },
+      {
+        path: 'parametres',
+        loadComponent: () =>
+          import('./pages/admin-settings/admin-settings.page').then((m) => m.AdminSettingsPage),
+        title: 'SmartCliniq+ | Paramètres',
+        data: {
+          pageTitle: 'Paramètres',
+        },
+      },
+      {
+        path: 'notifications',
+        loadComponent: () =>
+          import('@shared/components/notifications/portal-notifications-page.component').then(
+            (m) => m.PortalNotificationsPageComponent,
+          ),
+        title: 'SmartCliniq+ | Notifications',
+        data: {
+          pageTitle: 'Notifications',
         },
       },
     ],

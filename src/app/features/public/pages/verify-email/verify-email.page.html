@@ -1,0 +1,50 @@
+<div class="flex min-h-dvh items-center bg-[#b7e2ff] py-8">
+  <main class="mx-auto w-full max-w-2xl px-4 sm:px-6">
+    <section class="rounded-4xl border border-[#d9e6f3] bg-white p-6 shadow-[0_22px_60px_rgba(24,76,123,0.12)] sm:p-10">
+      <a
+        routerLink="/auth/connexion"
+        class="mb-6 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-[#0a4f8c] no-underline hover:underline"
+      >
+        <fa-icon [icon]="icons.arrowLeft" class="text-xs" />
+        Retour à la connexion
+      </a>
+
+      <h1 class="text-2xl font-bold text-[#0d3358] sm:text-3xl">Confirmation de l'e-mail</h1>
+
+      @if (isLoading()) {
+        <p class="mt-4 text-[#4f677b]">Vérification de votre adresse e-mail en cours...</p>
+      } @else if (!verificationToken()) {
+        <p class="mt-4 rounded-2xl border border-[#f3c4c4] bg-[#fff5f5] px-4 py-3 text-sm text-[#c33636]" role="alert">
+          Lien de confirmation invalide ou incomplet.
+        </p>
+        <a
+          routerLink="/auth/verification-email"
+          class="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-full border border-transparent bg-linear-to-br from-[#2a8df6] to-[#1570d8] px-5 py-3 text-base font-semibold text-white no-underline"
+        >
+          Demander un nouveau lien
+        </a>
+      } @else if (successMessage(); as message) {
+        <p class="mt-4 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700" role="status">
+          {{ message }}
+        </p>
+        <a
+          routerLink="/auth/connexion"
+          [queryParams]="{ verified: '1' }"
+          class="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-full border border-transparent bg-linear-to-br from-[#2a8df6] to-[#1570d8] px-5 py-3 text-base font-semibold text-white no-underline"
+        >
+          Se connecter
+        </a>
+      } @else if (errorMessage(); as message) {
+        <p class="mt-4 rounded-2xl border border-[#f3c4c4] bg-[#fff5f5] px-4 py-3 text-sm text-[#c33636]" role="alert">
+          {{ message }}
+        </p>
+        <a
+          routerLink="/auth/verification-email"
+          class="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-full border border-transparent bg-linear-to-br from-[#2a8df6] to-[#1570d8] px-5 py-3 text-base font-semibold text-white no-underline"
+        >
+          Renvoyer un e-mail de confirmation
+        </a>
+      }
+    </section>
+  </main>
+</div>

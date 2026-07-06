@@ -1,0 +1,75 @@
+<div class="space-y-6">
+  @if (medecin(); as doc) {
+    <div class="flex items-center gap-4 rounded-2xl border border-[#e1ebf5] bg-[#f8fafc] p-4">
+      <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#0d3358] to-[#1a5a9e] text-sm font-bold text-white">
+        {{ initials(doc.prenom, doc.nom) }}
+      </div>
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#5b7388]">Médecin sélectionné</p>
+        <h2 class="font-bold text-[#0d3358]">Dr {{ doc.prenom }} {{ doc.nom }}</h2>
+        <p class="text-xs text-[#5b7388]">{{ doc.specialite }}</p>
+      </div>
+    </div>
+  }
+
+  <div>
+    <h2 class="text-lg font-bold text-[#0d3358]">Choisissez un créneau</h2>
+    <p class="mt-1 text-sm text-[#5b7388]">Sélectionnez la date et l'heure qui vous conviennent.</p>
+  </div>
+
+  @if (error()) {
+    <div class="flex items-center gap-2 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+      <fa-icon [icon]="icons.circleExclamation" />
+      {{ error() }}
+    </div>
+  }
+
+  @if (isLoading()) {
+    <div class="space-y-3">
+      @for (i of [1, 2]; track i) {
+        <div class="h-28 animate-pulse rounded-2xl bg-[#f1f5f9]"></div>
+      }
+    </div>
+  } @else if (groupedCreneaux().length === 0) {
+    <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center text-sm text-[#b25e00]">
+      <fa-icon [icon]="icons.circleExclamation" class="mb-2 text-lg" />
+      <p class="font-semibold">Aucun créneau disponible</p>
+      <p class="mt-1 text-xs">Ce médecin n'a pas de disponibilités ouvertes pour le moment.</p>
+      <a
+        routerLink="/portail/patient/rendez-vous/nouveau"
+        class="mt-4 inline-block text-xs font-bold text-[#0d3358] underline"
+      >
+        Choisir un autre médecin
+      </a>
+    </div>
+  } @else {
+    <div class="max-h-[420px] space-y-4 overflow-y-auto pr-1">
+      @for (group of groupedCreneaux(); track group.date) {
+        <section class="rounded-2xl border border-[#e1ebf5] bg-[#f8fafc] p-4">
+          <h3 class="mb-3 text-xs font-bold uppercase tracking-wider text-[#0d3358]">
+            {{ formatDate(group.date) }}
+          </h3>
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+            @for (creneau of group.slots; track creneau.id) {
+              <button
+                type="button"
+                (click)="selectCreneau(creneau)"
+                class="rounded-xl border border-[#e1ebf5] bg-white py-2.5 text-center text-xs font-bold text-[#0d3358] shadow-sm transition hover:border-[#0d3358] hover:bg-[#0d3358] hover:text-white"
+              >
+                {{ formatTime(creneau.heure_debut) }} – {{ formatTime(creneau.heure_fin) }}
+              </button>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  }
+
+  <a
+    routerLink="/portail/patient/rendez-vous/nouveau"
+    class="inline-flex items-center gap-1 text-xs font-bold text-[#0d3358] hover:underline"
+  >
+    <fa-icon [icon]="icons.arrowLeft" />
+    Retour au choix du médecin
+  </a>
+</div>

@@ -1,0 +1,158 @@
+@if (isLoading()) {
+  <div class="h-40 animate-pulse rounded-2xl bg-[#f1f5f9]"></div>
+} @else {
+  <div class="grid gap-6 lg:grid-cols-5">
+    <!-- Récapitulatif -->
+    <aside class="space-y-4 rounded-2xl border border-[#e1ebf5] bg-gradient-to-b from-[#f0f7ff] to-white p-5 lg:col-span-2">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-[#5b7388]">Récapitulatif</h2>
+
+      @if (medecin(); as doc) {
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0d3358] text-xs font-bold text-white">
+            {{ initials(doc.prenom, doc.nom) }}
+          </div>
+          <div>
+            <p class="font-bold text-[#0d3358]">Dr {{ doc.prenom }} {{ doc.nom }}</p>
+            <p class="text-xs text-[#5b7388]">{{ doc.specialite }}</p>
+          </div>
+        </div>
+      }
+
+      @if (creneau(); as slot) {
+        <div class="space-y-2 border-t border-[#e1ebf5] pt-4 text-sm">
+          <div class="flex items-center gap-2 text-[#0d3358]">
+            <fa-icon [icon]="icons.calendarDays" class="text-[#5b7388]" />
+            <span class="font-semibold">{{ formatDate(slot.date_creneau) }}</span>
+          </div>
+          <div class="flex items-center gap-2 text-[#0d3358]">
+            <fa-icon [icon]="icons.clock" class="text-[#5b7388]" />
+            <span class="font-semibold">{{ formatTime(slot.heure_debut) }} - {{ formatTime(slot.heure_fin) }}</span>
+          </div>
+        </div>
+      }
+
+      <a
+        [routerLink]="['/portail/patient/rendez-vous/nouveau', medecinId()]"
+        class="inline-flex items-center gap-1 text-xs font-bold text-[#0d3358] hover:underline"
+      >
+        <fa-icon [icon]="icons.pencil" class="text-[10px]" />
+        Modifier le créneau
+      </a>
+    </aside>
+
+    <!-- Motif -->
+    <form class="space-y-5 lg:col-span-3" [formGroup]="motifForm" (ngSubmit)="submit()">
+      <div>
+        <h2 class="text-lg font-bold text-[#0d3358]">Motif de consultation</h2>
+        <p class="mt-1 text-sm text-[#5b7388]">Décrivez brièvement la raison de votre visite.</p>
+      </div>
+
+      <textarea
+        formControlName="motif"
+        rows="5"
+        placeholder="Ex. : contrôle annuel, renouvellement d'ordonnance, douleurs persistantes..."
+        class="w-full resize-none rounded-2xl border border-[#e1ebf5] bg-[#f8fafc] px-4 py-3 text-sm text-[#0d3358] placeholder:text-[#a0b4c6] focus:border-[#0d3358] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0d3358]/5"
+      ></textarea>
+
+      <div class="flex justify-between text-xs">
+        <span class="text-[#889cb0]">Minimum 10 caractères</span>
+        @if (motifForm.controls.motif.touched && motifForm.controls.motif.errors?.['minlength']) {
+          <span class="font-semibold text-red-500">Veuillez préciser davantage.</span>
+        }
+      </div>
+
+      <section class="rounded-2xl border border-[#e1ebf5] bg-[#f8fafc] p-4">
+        <div class="flex items-start gap-3">
+          <fa-icon [icon]="icons.fileMedical" class="mt-0.5 text-[#2a8df6]" />
+          <div class="min-w-0 flex-1">
+            <h3 class="text-sm font-bold text-[#0d3358]">Accès au dossier médical</h3>
+            @if (existingAccess(); as access) {
+              @if (access.est_actif) {
+                <p class="mt-1 text-xs leading-relaxed text-[#5b7388]">
+                  Ce médecin dispose déjà d'un accès
+                  (<strong>{{ accessLabels[access.type_acces] }}</strong>).
+                  Vous pouvez le conserver, le modifier ou le retirer pour ce rendez-vous.
+                </p>
+              } @else {
+                <p class="mt-1 text-xs leading-relaxed text-[#5b7388]">
+                  Un accès précédent avec ce médecin a été révoqué.
+                  Vous pouvez le rétablir ou en définir un nouveau pour ce rendez-vous.
+                </p>
+              }
+            } @else {
+              <p class="mt-1 text-xs leading-relaxed text-[#5b7388]">
+                Autorisez le médecin à consulter ou mettre à jour votre dossier pour préparer la consultation.
+                Vous pourrez modifier ou révoquer cet accès à tout moment.
+              </p>
+            }
+          </div>
+        </div>
+
+        <div class="mt-4 space-y-2">
+          <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-transparent bg-white px-3 py-2.5 transition hover:border-[#cfe3f7]">
+            <input
+              type="radio"
+              formControlName="dossierAccess"
+              value="none"
+              class="accent-[#0d3358]"
+            />
+            <span class="text-sm text-[#0d3358]">
+              @if (existingAccess()?.est_actif) {
+                Conserver l'accès actuel
+              } @else {
+                Aucun accès
+              }
+            </span>
+          </label>
+          <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-transparent bg-white px-3 py-2.5 transition hover:border-[#cfe3f7]">
+            <input
+              type="radio"
+              formControlName="dossierAccess"
+              value="lecture"
+              class="accent-[#0d3358]"
+            />
+            <span class="text-sm text-[#0d3358]">Lecture seule</span>
+          </label>
+          <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-transparent bg-white px-3 py-2.5 transition hover:border-[#cfe3f7]">
+            <input
+              type="radio"
+              formControlName="dossierAccess"
+              value="lecture_ecriture"
+              class="accent-[#0d3358]"
+            />
+            <span class="text-sm text-[#0d3358]">Lecture et écriture</span>
+          </label>
+        </div>
+      </section>
+
+      @if (error()) {
+        <div class="flex items-center gap-2 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <fa-icon [icon]="icons.circleExclamation" />
+          {{ error() }}
+        </div>
+      }
+
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <a
+          [routerLink]="['/portail/patient/rendez-vous/nouveau', medecinId()]"
+          class="flex flex-1 items-center justify-center rounded-2xl border border-[#e1ebf5] py-3 text-sm font-semibold text-[#5b7388] transition hover:bg-[#f8fafc]"
+        >
+          Retour
+        </a>
+        <button
+          type="submit"
+          [disabled]="motifForm.invalid || isSubmitting() || !creneau()"
+          class="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#0d3358] py-3 text-sm font-semibold text-white shadow-md transition hover:bg-[#1a4a7a] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          @if (isSubmitting()) {
+            <span class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"></span>
+            Envoi...
+          } @else {
+            <fa-icon [icon]="icons.calendarCheck" />
+            Confirmer le rendez-vous
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+}

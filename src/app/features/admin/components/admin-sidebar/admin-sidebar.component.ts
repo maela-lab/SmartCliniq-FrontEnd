@@ -27,14 +27,22 @@ export class AdminSidebarComponent {
 
   protected readonly navItems: AdminNavItem[] = [
     { label: 'Accueil', route: '/portail/admin', icon: icons.grip, exact: true, showOnMobile: true },
-    { label: 'Centre', icon: icons.gear, showOnMobile: true },
-    { label: 'Équipe', icon: icons.user, showOnMobile: true },
-    { label: 'Activité', icon: icons.calendarDays, showOnMobile: true },
-    { label: 'Paramètres', icon: icons.gear, showOnMobile: true },
+    { label: 'Utilisateurs', route: '/portail/admin/utilisateurs', icon: icons.user, showOnMobile: true },
+    { label: 'Activité', route: '/portail/admin/activite', icon: icons.calendarDays, showOnMobile: true },
+    {
+      label: 'Purge',
+      route: '/portail/admin/purge-journaux',
+      icon: icons.clock,
+      showOnMobile: true,
+    },
+    {
+      label: 'Paramètres',
+      route: '/portail/admin/parametres',
+      icon: icons.gear,
+      showOnMobile: true,
+    },
   ];
-  protected readonly mobileNavItems: AdminNavItem[] = this.navItems
-    .filter((item) => item.showOnMobile)
-    .slice(0, 5);
+  protected readonly mobileNavItems: AdminNavItem[] = this.navItems.filter((item) => item.showOnMobile);
 
   protected readonly bottomNavItems: AdminNavItem[] = [
     { label: 'Déconnexion', icon: icons.rightFromBracket },

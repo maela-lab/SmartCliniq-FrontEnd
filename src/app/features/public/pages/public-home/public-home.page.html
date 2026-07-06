@@ -13,13 +13,21 @@
           </div>
         </div>
 
-        <a
-          routerLink="/auth/connexion"
-          class="inline-flex items-center gap-2 rounded-full bg-[#0a4f8c] px-5 py-2.5 text-sm font-semibold text-white no-underline shadow-[0_10px_25px_rgba(10,79,140,0.25)] transition hover:bg-[#083d6c]"
-        >
-          <fa-icon [icon]="icons.user" class="text-base" />
-          Connexion
-        </a>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <a
+            routerLink="/auth/inscription"
+            class="inline-flex items-center gap-2 rounded-full border border-[#0a4f8c] bg-white/80 px-4 py-2.5 text-sm font-semibold text-[#0a4f8c] no-underline shadow-sm transition hover:bg-white sm:px-5"
+          >
+            Inscription
+          </a>
+          <a
+            routerLink="/auth/connexion"
+            class="inline-flex items-center gap-2 rounded-full bg-[#0a4f8c] px-4 py-2.5 text-sm font-semibold text-white no-underline shadow-[0_10px_25px_rgba(10,79,140,0.25)] transition hover:bg-[#083d6c] sm:px-5"
+          >
+            <fa-icon [icon]="icons.user" class="text-base" />
+            Connexion
+          </a>
+        </div>
       </header>
     </div>
   </div>
@@ -53,12 +61,18 @@
             Une expérience simple pour les patients et efficace pour l'équipe soignante.
           </p>
 
-          <div class="mt-6">
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a
+              routerLink="/auth/inscription"
+              class="inline-flex h-12 items-center justify-center rounded-xl border border-[#0a4f8c] bg-white px-6 text-sm font-semibold text-[#0a4f8c] no-underline shadow-sm transition hover:bg-[#f0f7ff]"
+            >
+              S'inscrire
+            </a>
             <a
               routerLink="/auth/connexion"
               class="inline-flex h-12 items-center justify-center rounded-xl bg-[#0a4f8c] px-6 text-sm font-semibold text-white no-underline shadow-[0_14px_30px_rgba(10,79,140,0.3)] transition hover:bg-[#083d6c]"
             >
-              Accéder maintenant
+              Se connecter
             </a>
           </div>
         </div>

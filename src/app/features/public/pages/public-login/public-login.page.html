@@ -79,6 +79,15 @@
           </p>
         </div>
 
+        @if (successMessage(); as success) {
+          <p
+            class="mb-4 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+            role="status"
+          >
+            {{ success }}
+          </p>
+        }
+
         @if (errorMessage(); as message) {
           <p class="mb-4 rounded-2xl border border-[#f3c4c4] bg-[#fff5f5] px-4 py-3 text-sm text-[#c33636]" role="alert">
             {{ message }}
@@ -170,6 +179,16 @@
             </a>
           </p>
         </form>
+
+        <p class="mt-6 text-center text-sm text-[#4f677b]">
+          Vous n'avez pas de compte ?
+          <a
+            routerLink="/auth/inscription"
+            class="font-semibold text-[#0a4f8c] underline-offset-4 hover:underline"
+          >
+            Inscrivez-vous
+          </a>
+        </p>
       </section>
     </div>
   </main>

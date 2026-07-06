@@ -1,0 +1,68 @@
+<div class="space-y-5">
+  <div>
+    <h2 class="text-lg font-bold text-[#0d3358]">Choisissez votre médecin</h2>
+    <p class="mt-1 text-sm text-[#5b7388]">Sélectionnez le praticien avec lequel vous souhaitez consulter.</p>
+  </div>
+
+  @if (error()) {
+    <div class="flex items-center gap-2 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+      <fa-icon [icon]="icons.circleExclamation" />
+      {{ error() }}
+    </div>
+  }
+
+  <div class="flex flex-col gap-3 sm:flex-row">
+    <div class="relative min-w-0 flex-1">
+      <fa-icon
+        [icon]="icons.magnifyingGlass"
+        class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#5b7388]"
+      />
+      <input
+        type="search"
+        placeholder="Rechercher par nom ou spécialité..."
+        (input)="onSearchChange($event)"
+        class="w-full rounded-2xl border border-[#e1ebf5] bg-[#f8fafc] py-2.5 pl-10 pr-4 text-sm focus:border-[#0d3358] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0d3358]/5"
+      />
+    </div>
+    <select
+      (change)="setSpecialty($any($event.target).value)"
+      class="rounded-2xl border border-[#e1ebf5] bg-[#f8fafc] px-4 py-2.5 text-sm font-semibold text-[#0d3358] focus:outline-none"
+    >
+      @for (spec of specialties(); track spec) {
+        <option [value]="spec">{{ spec === 'Tous' ? 'Toutes les spécialités' : spec }}</option>
+      }
+    </select>
+  </div>
+
+  @if (isLoading()) {
+    <div class="grid gap-3 sm:grid-cols-2">
+      @for (i of [1, 2, 4]; track i) {
+        <div class="h-24 animate-pulse rounded-2xl bg-[#f1f5f9]"></div>
+      }
+    </div>
+  } @else if (filteredMedecins().length === 0) {
+    <p class="py-8 text-center text-sm text-[#5b7388]">Aucun médecin ne correspond à votre recherche.</p>
+  } @else {
+    <div class="grid gap-3 sm:grid-cols-2">
+      @for (medecin of filteredMedecins(); track medecin.id) {
+        <button
+          type="button"
+          (click)="selectMedecin(medecin)"
+          class="group flex items-center gap-4 rounded-2xl border border-[#e1ebf5] bg-[#f8fafc] p-4 text-left transition hover:border-[#0d3358] hover:bg-white hover:shadow-md"
+        >
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0d3358] to-[#1a5a9e] text-sm font-bold text-white shadow-md">
+            {{ initials(medecin.prenom, medecin.nom) }}
+          </div>
+          <div class="min-w-0 flex-1">
+            <h3 class="truncate font-bold text-[#0d3358]">Dr {{ medecin.prenom }} {{ medecin.nom }}</h3>
+            <p class="text-xs font-medium text-[#5b7388]">{{ medecin.specialite }}</p>
+            @if (medecin.numero_ordre) {
+              <p class="mt-0.5 text-[10px] text-[#889cb0]">N° ordre {{ medecin.numero_ordre }}</p>
+            }
+          </div>
+          <fa-icon [icon]="icons.chevronRight" class="shrink-0 text-xs text-[#a0b4c6] transition group-hover:text-[#0d3358]" />
+        </button>
+      }
+    </div>
+  }
+</div>

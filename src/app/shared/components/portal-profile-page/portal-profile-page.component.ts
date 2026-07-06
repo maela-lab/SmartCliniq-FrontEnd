@@ -2,26 +2,20 @@ import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
+  DestroyRef,
   inject,
   input,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
-import {
-  AbstractControl,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  ValidationErrors,
-  Validators,
-} from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { RouterLink } from '@angular/router';
 
 import { icons } from '@core/icons/fontawesome.icons';
+import { formatSexe } from '@core/models/sexe.models';
 import { UserRole, UtilisateurDto } from '@core/models/auth.models';
 import { AuthService } from '@core/services/auth/auth.service';
 import { ToastService } from '@shared/components/toast/toast.service';
@@ -45,10 +39,10 @@ export class PortalProfilePageComponent {
 
   protected readonly icons = icons;
   protected readonly UserRole = UserRole;
+  protected readonly formatSexe = formatSexe;
 
   protected readonly user = signal<UtilisateurDto | null>(this.authService.getCurrentUser());
   protected readonly isSavingProfile = signal(false);
-  protected readonly isSavingPassword = signal(false);
 
   protected readonly userInitials = computed(() => {
     const currentUser = this.user();
@@ -82,13 +76,15 @@ export class PortalProfilePageComponent {
   protected readonly introText = computed(() => {
     switch (this.role()) {
       case UserRole.Patient:
-        return 'Gérez vos informations personnelles et votre mot de passe.';
+        return 'Gérez vos informations personnelles. La sécurité du compte se configure dans les paramètres.';
       case UserRole.Medecin:
-        return 'Consultez et mettez à jour vos informations professionnelles et votre sécurité.';
+        return 'Consultez et mettez à jour vos informations professionnelles. La sécurité se configure dans les paramètres.';
       case UserRole.Admin:
-        return 'Administrez les paramètres de votre compte et votre sécurité.';
+        return 'Consultez vos informations de compte. La sécurité se configure dans les paramètres.';
     }
   });
+
+  protected readonly settingsRoute = computed(() => this.authService.getRoleSettingsRoute(this.role()));
 
   protected readonly breadcrumbHome = computed(() => {
     switch (this.role()) {
@@ -121,24 +117,6 @@ export class PortalProfilePageComponent {
     specialite: new FormControl(''),
     numeroOrdre: new FormControl(''),
   });
-
-  protected readonly passwordForm = new FormGroup(
-    {
-      currentPassword: new FormControl('', {
-        nonNullable: true,
-        validators: [Validators.required, Validators.minLength(8)],
-      }),
-      newPassword: new FormControl('', {
-        nonNullable: true,
-        validators: [Validators.required, Validators.minLength(8)],
-      }),
-      confirmPassword: new FormControl('', {
-        nonNullable: true,
-        validators: [Validators.required],
-      }),
-    },
-    { validators: PortalProfilePageComponent.passwordsMatchValidator },
-  );
 
   constructor() {
     this.authService
@@ -179,32 +157,6 @@ export class PortalProfilePageComponent {
       });
   }
 
-  protected submitPasswordChange(): void {
-    this.passwordForm.markAllAsTouched();
-    if (this.passwordForm.invalid) {
-      return;
-    }
-
-    const { currentPassword, newPassword } = this.passwordForm.getRawValue();
-
-    this.isSavingPassword.set(true);
-    this.authService
-      .modifyPassword(currentPassword, newPassword)
-      .pipe(
-        finalize(() => this.isSavingPassword.set(false)),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: (message) => {
-          this.toastService.success(message);
-          this.passwordForm.reset();
-        },
-        error: (error: Error) => {
-          this.toastService.error(error.message);
-        },
-      });
-  }
-
   private patchPersonalInfoForm(user: UtilisateurDto): void {
     this.personalInfoForm.patchValue({
       prenom: user.prenom,
@@ -214,16 +166,5 @@ export class PortalProfilePageComponent {
       specialite: user.specialite ?? '',
       numeroOrdre: user.numero_ordre ?? '',
     });
-  }
-
-  private static passwordsMatchValidator(control: AbstractControl): ValidationErrors | null {
-    const newPassword = control.get('newPassword')?.value;
-    const confirmPassword = control.get('confirmPassword')?.value;
-
-    if (typeof newPassword !== 'string' || typeof confirmPassword !== 'string' || !confirmPassword) {
-      return null;
-    }
-
-    return newPassword === confirmPassword ? null : { passwordMismatch: true };
   }
 }
